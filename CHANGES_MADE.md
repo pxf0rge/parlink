@@ -294,6 +294,33 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
 - **Result:** The AI Laws assistant now retrieves exact matching laws quickly across all 61,263 records instead of returning unrelated recent laws or "قانون مرتبطی پیدا نشد".
 
+---
+
+### Change #10
+
+- **Date:** 2026-12-08 19:00 (+03:30)
+- **Request:** Fix "بخش گفتگو با دفتر خطا میده مینویسه درخواست نا موفق بود" (`GET /parlink_backend/api/office-chats/929/messages` failing with `SQLSTATE[42S22]: Column not found: 1054 Unknown column 'seen_at' in 'where clause'`).
+- **Objective:** Apply the pending `office_chat_seen_migration.sql` schema migration on production MySQL so `office_chat_messages` has `seen_at` and `idx_office_chat_seen`.
+- **Modified Files:**
+  - `c:\Parlink\CHANGES_MADE.md` (no code changes needed; `database/office_chat_seen_migration.sql`, `models/OfficeChatMessage.php`, `services/OfficeChatService.php`, and `services/NotificationService.php` already included `seen_at` support)
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Production Database (`office_chat_messages` table), Office Chat API (`/api/office-chats/*`), and `NotificationService`.
+- **Technical Details:**
+  - Verified production `office_chat_messages` schema via `SHOW COLUMNS FROM office_chat_messages` — `seen_at` was missing while production PHP code already queried `seen_at`.
+  - Executed `database/office_chat_seen_migration.sql` on production MySQL:
+    `ALTER TABLE office_chat_messages ADD COLUMN seen_at TIMESTAMP NULL DEFAULT NULL AFTER body, ADD KEY idx_office_chat_seen (representative_user_id, citizen_user_id, seen_at)`.
+- **Dependencies:** `models/OfficeChatMessage.php`, `services/OfficeChatService.php`, `services/NotificationService.php`.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after production DB migration verification (`CHANGES_MADE.md`).
+- **Tests & Post-Deployment Verification:**
+  - Verified `SHOW COLUMNS FROM office_chat_messages` on production now includes `seen_at | timestamp`.
+  - Verified `SELECT COUNT(*) FROM office_chat_messages WHERE seen_at IS NULL` executed without SQL errors (`COUNT_UNSEEN: 3`).
+- **Deployment:** **Database Migration Applied Successfully** on `parlinkapp.ir` MySQL (`office_chat_messages`).
+- **Result:** Resolved `SQLSTATE[42S22] Unknown column 'seen_at'` in `/api/office-chats/{peerId}/messages` and related office chat/notification queries.
+
+
 
 
 
