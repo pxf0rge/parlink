@@ -87,14 +87,12 @@ class _MediaInterviewPageState extends State<MediaInterviewPage> {
     return result;
   }
 
-  bool _hasActiveInterviewFor(RepPageSummary? rep) {
-    if (rep == null) return false;
+  bool get _hasAnyActiveInterview {
     return MediaStore.instance.interviews.any(
       (r) =>
-          r.repUserId == rep.id &&
-          (r.status == MediaInterviewStatus.pending ||
-              r.status == MediaInterviewStatus.approved ||
-              r.status == MediaInterviewStatus.scheduled),
+          r.status == MediaInterviewStatus.pending ||
+          r.status == MediaInterviewStatus.approved ||
+          r.status == MediaInterviewStatus.scheduled,
     );
   }
 
@@ -161,11 +159,11 @@ class _MediaInterviewPageState extends State<MediaInterviewPage> {
       );
       return;
     }
-    if (_hasActiveInterviewFor(rep)) {
+    if (_hasAnyActiveInterview) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'شما در حال حاضر یک درخواست مصاحبه فعال با این نماینده دارید و تا زمان تعیین تکلیف امکان ارسال درخواست جدید نیست.',
+            'شما در حال حاضر یک درخواست مصاحبه فعال دارید و تا زمان تعیین تکلیف امکان ارسال درخواست جدید نیست.',
           ),
         ),
       );
@@ -345,36 +343,66 @@ class _MediaInterviewPageState extends State<MediaInterviewPage> {
                 ),
               ],
               const SizedBox(height: 16),
-              _RequestFormCard(
-                formKey: _formKey,
-                loadingReps: _loadingReps,
-                reps: _reps,
-                selectedRep: _selectedRep,
-                lockRepresentative: _lockRep,
-                onRepSelected: (rep) => setState(() => _selectedRep = rep),
-                type: _type,
-                onTypeChanged: (type) => setState(() => _type = type),
-                subjectController: _subjectController,
-                questionsController: _questionsController,
-                workingDays: _workingDays(),
-                selectedDayIndex: _selectedDayIndex,
-                onDaySelected: (i) => setState(() => _selectedDayIndex = i),
-                fromHour: _fromHour,
-                toHour: _toHour,
-                onFromHourChanged: (h) {
-                  setState(() {
-                    _fromHour = h;
-                    if (_toHour <= _fromHour) {
-                      _toHour = (_fromHour + 1).clamp(9, 20);
-                    }
-                  });
-                },
-                onToHourChanged: (h) => setState(() => _toHour = h),
-                hasActiveRequest: _hasActiveInterviewFor(_selectedRep),
-                onSubmit: isVerified && !_hasActiveInterviewFor(_selectedRep)
-                    ? _submit
-                    : null,
-              ),
+              if (_hasAnyActiveInterview)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF7E6),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFFBD38D)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.hourglass_top_rounded,
+                        color: Color(0xFFB7791F),
+                        size: 20,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'شما در حال حاضر یک درخواست مصاحبه فعال دارید. تا زمان تعیین تکلیف آن، فرم ثبت درخواست بسته است و فقط می‌توانید وضعیت درخواست‌های خود را در زیر مشاهده کنید.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFFB7791F),
+                            height: 1.55,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                _RequestFormCard(
+                  formKey: _formKey,
+                  loadingReps: _loadingReps,
+                  reps: _reps,
+                  selectedRep: _selectedRep,
+                  lockRepresentative: _lockRep,
+                  onRepSelected: (rep) => setState(() => _selectedRep = rep),
+                  type: _type,
+                  onTypeChanged: (type) => setState(() => _type = type),
+                  subjectController: _subjectController,
+                  questionsController: _questionsController,
+                  workingDays: _workingDays(),
+                  selectedDayIndex: _selectedDayIndex,
+                  onDaySelected: (i) => setState(() => _selectedDayIndex = i),
+                  fromHour: _fromHour,
+                  toHour: _toHour,
+                  onFromHourChanged: (h) {
+                    setState(() {
+                      _fromHour = h;
+                      if (_toHour <= _fromHour) {
+                        _toHour = (_fromHour + 1).clamp(9, 20);
+                      }
+                    });
+                  },
+                  onToHourChanged: (h) => setState(() => _toHour = h),
+                  hasActiveRequest: false,
+                  onSubmit: isVerified ? _submit : null,
+                ),
               const SizedBox(height: 18),
               Text(
                 'درخواست‌های من',

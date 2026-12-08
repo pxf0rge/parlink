@@ -56,10 +56,10 @@ final class MediaInterviewService
 
         $activeStmt = $this->db->prepare(
             "SELECT COUNT(*) FROM media_interviews
-             WHERE media_id = :mid AND rep_user_id = :rid
+             WHERE media_id = :mid
                AND status IN ('pending', 'approved', 'scheduled')"
         );
-        $activeStmt->execute(['mid' => (int) $media['id'], 'rid' => $repUserId]);
+        $activeStmt->execute(['mid' => (int) $media['id']]);
         if ((int) $activeStmt->fetchColumn() > 0) {
             throw new RuntimeException('INTERVIEW_ACTIVE_EXISTS');
         }

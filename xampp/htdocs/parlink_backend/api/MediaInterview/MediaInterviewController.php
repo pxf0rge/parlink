@@ -97,7 +97,7 @@ final class MediaInterviewController
             'MEDIA_NOT_FOUND' => [404, 'ابتدا حساب رسانه ثبت کنید.'],
             'MEDIA_NOT_VERIFIED' => [400, 'رسانه شما هنوز تأیید نشده است.'],
             'REP_NOT_SELECTED' => [422, 'نماینده موردنظر را انتخاب کنید.'],
-            'INTERVIEW_ACTIVE_EXISTS' => [409, 'شما یک درخواست مصاحبه فعال با این نماینده دارید.'],
+            'INTERVIEW_ACTIVE_EXISTS' => [409, 'شما در حال حاضر یک درخواست مصاحبه فعال دارید. تا زمان تعیین تکلیف آن، امکان ثبت درخواست جدید وجود ندارد.'],
             'INTERVIEW_INVALID_TYPE' => [422, 'نوع مصاحبه معتبر نیست.'],
             'INTERVIEW_NOT_FOUND' => [404, 'درخواست مصاحبه یافت نشد.'],
             'INTERVIEW_INVALID_STATUS' => [400, 'وضعیت درخواستی معتبر نیست.'],

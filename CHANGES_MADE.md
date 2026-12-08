@@ -478,6 +478,36 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/admin/` — 4 JS files selectively deployed).
 - **Result:** Media logo and license images in the admin panel now resolve to `/parlink_backend/uploads/media/...` and load properly.
 
+---
+
+### Change #17
+
+- **Date:** 2026-12-08 19:50 (+03:30)
+- **Request:** Prevent spam in media interview requests and hide the request form whenever an active request exists ("در ثبت درخواست مصاحبه برای رسانه ها امکان اسپم وجود دارد، باید تا وقتی که درخواست فعال دارد نتواند درخواست ارسال کند. وقتی یک درخواست فعال داشت فرم ثبت درخواست بسته بشه و فقط درخواست های من دیده بشه").
+- **Objective:** Enforce a single active interview request per media organization (`pending`, `approved`, or `scheduled`) on the backend and close the submission form in `MediaInterviewPage` so only "درخواست‌های من" is visible while an active request exists.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\MediaInterviewService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\MediaInterview\MediaInterviewController.php`
+  - `c:\Parlink\parlink\lib\features\media\presentation\pages\media_interview_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Media Interview Requests (`MediaInterviewService.php`, `MediaInterviewController.php`, `parlink/lib/features/media/`).
+- **Technical Details:**
+  - Diff against production revealed `parlinkapp.ir` did not yet have `INTERVIEW_ACTIVE_EXISTS` deployed. Updated `MediaInterviewService::createRequest()` to check `WHERE media_id = :mid AND status IN ('pending', 'approved', 'scheduled')` (single active interview request per media organization across all reps) and updated `MediaInterviewController.php` (`INTERVIEW_ACTIVE_EXISTS` -> HTTP `409`).
+  - Updated `MediaInterviewPage` (`media_interview_page.dart`) to check `_hasAnyActiveInterview` (`pending`, `approved`, or `scheduled`): when true, `_RequestFormCard` is completely hidden/closed, a clear status notice is displayed, and only the «درخواست‌های من» list is shown; `_submit()` also blocks submission if `_hasAnyActiveInterview`.
+  - Selectively deployed `services/MediaInterviewService.php` and `api/MediaInterview/MediaInterviewController.php` via `tools/deploy_backend.py`.
+- **Dependencies:** Backend guard takes effect immediately on production; Flutter form-hiding UI takes effect on the next APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment and verification.
+- **Tests & Post-Deployment Verification:**
+  - Local and remote `php -l` on `MediaInterviewService.php` and `MediaInterviewController.php` — passed; `deploy_backend.py` backed up 2 files, uploaded 2 files, Health HTTP `200`.
+  - `flutter analyze --no-pub lib/features/media/presentation/pages/media_interview_page.dart` — verified.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
+- **Result:** Media organizations can no longer spam interview requests, and the submission form closes whenever an active request exists.
+
+
 
 
 
