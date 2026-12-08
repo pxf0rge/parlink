@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:parlink/core/network/api_exception.dart';
 import 'package:parlink/core/theme/app_colors.dart';
+import 'package:parlink/core/utils/persian_digits.dart';
+import 'package:parlink/core/widgets/glass_widgets.dart';
 import 'package:parlink/features/auth/domain/models/auth_models.dart';
 import 'package:parlink/features/auth/presentation/widgets/province_city_pickers.dart';
 import 'package:parlink/features/profile/data/profile_repository.dart';
@@ -126,176 +128,408 @@ class _InterestsPageState extends State<InterestsPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('حوزه و علاقه‌مندی‌ها'),
+      appBar: parlinkAppBar(
+        context,
+        title: 'حوزه و علاقه‌مندی‌ها',
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
           : _error != null
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!, style: textTheme.bodyMedium),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: _load,
-                        child: const Text('تلاش دوباره'),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                  children: [
-                    Text(
-                      'حوزه انتخابیه',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'با انتخاب شهر، حوزه انتخابیه شما مشخص می‌شود و محتوا/نمایندگان مرتبط‌تر نمایش داده می‌شوند.',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ProvinceCityPickers(
-                      initialProvinceId: _data?.provinceId,
-                      initialCityId: _data?.cityId,
-                      onCityChanged: (city) => setState(() => _selectedCity = city),
-                    ),
-                    if (district != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.25),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: const BoxDecoration(
+                            color: AppColors.backgroundAccent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.cloud_off_rounded,
+                            size: 28,
+                            color: AppColors.primaryDark,
                           ),
                         ),
-                        child: Row(
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                          ),
+                          onPressed: _load,
+                          child: const Text('تلاش دوباره'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: RefreshIndicator(
+                        color: AppColors.primary,
+                        onRefresh: _load,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           children: [
-                            const Icon(
-                              Icons.map_outlined,
-                              color: AppColors.primaryDark,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            // کارت خلاصه بالای صفحه
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                  colors: [
+                                    Color(0xFFE3F7F4),
+                                    Color(0xFFD9F0ED),
+                                    Color(0xFFDCEEFB),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color:
+                                      AppColors.primary.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              child: Row(
                                 children: [
-                                  Text(
-                                    'حوزه انتخابیه',
-                                    style: textTheme.labelMedium?.copyWith(
-                                      color: AppColors.textMuted,
-                                      fontWeight: FontWeight.w700,
+                                  Container(
+                                    width: 46,
+                                    height: 46,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: const Icon(
+                                      Icons.tune_rounded,
+                                      color: Colors.white,
+                                      size: 24,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    district,
-                                    style: textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.primaryDark,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'شخصی‌سازی محتوای پارلینک',
+                                          style: TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        const Text(
+                                          'حوزه انتخابیه و موضوعات مورد علاقه را برای نمایش دقیق‌تر اخبار و نمایندگان تنظیم کنید.',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.textSecondary,
+                                            height: 1.45,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+
+                            // کارت حوزه انتخابیه
+                            SurfaceCard(
+                              padding: const EdgeInsets.all(16),
+                              radius: 20,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const AccentIconBox(
+                                        icon: Icons.location_on_rounded,
+                                        color: AppColors.primary,
+                                        size: 38,
+                                        iconSize: 20,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'شهر و حوزه انتخابیه',
+                                              style: textTheme.titleSmall
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text(
+                                              'نمایندگان و مصوبات مرتبط با شهر شما نمایش داده می‌شوند.',
+                                              style: textTheme.labelSmall
+                                                  ?.copyWith(
+                                                color: AppColors.textMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  ProvinceCityPickers(
+                                    initialProvinceId: _data?.provinceId,
+                                    initialCityId: _data?.cityId,
+                                    onCityChanged: (city) =>
+                                        setState(() => _selectedCity = city),
+                                  ),
+                                  if (district != null) ...[
+                                    const SizedBox(height: 12),
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.backgroundAccent,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: AppColors.primary
+                                              .withValues(alpha: 0.28),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.verified_outlined,
+                                            color: AppColors.primaryDark,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'حوزه انتخابیه شناسایی‌شده',
+                                                  style: textTheme.labelSmall
+                                                      ?.copyWith(
+                                                    color:
+                                                        AppColors.textSecondary,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  district,
+                                                  style: textTheme.titleSmall
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.w800,
+                                                    color:
+                                                        AppColors.primaryDark,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+
+                            // کارت موضوعات پیگیری
+                            SurfaceCard(
+                              padding: const EdgeInsets.all(16),
+                              radius: 20,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const AccentIconBox(
+                                        icon: Icons.interests_rounded,
+                                        color: AppColors.secondary,
+                                        size: 38,
+                                        iconSize: 20,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'موضوعات پیگیری',
+                                              style: textTheme.titleSmall
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text(
+                                              'حداکثر ۱۲ موضوع را انتخاب کنید.',
+                                              style: textTheme.labelSmall
+                                                  ?.copyWith(
+                                                color: AppColors.textMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.backgroundAccent,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          '${toPersianDigits('${_selectedTopics.length}')} / ۱۲',
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.primaryDark,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final topic
+                                          in _data?.availableTopics ??
+                                              const <CivicTopic>[])
+                                        FilterChip(
+                                          label: Text(topic.label),
+                                          selected: _selectedTopics
+                                              .contains(topic.key),
+                                          onSelected: (selected) {
+                                            setState(() {
+                                              if (selected) {
+                                                if (_selectedTopics.length >=
+                                                    12) {
+                                                  return;
+                                                }
+                                                _selectedTopics.add(topic.key);
+                                              } else {
+                                                _selectedTopics
+                                                    .remove(topic.key);
+                                              }
+                                            });
+                                          },
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                          ),
+                                          selectedColor:
+                                              AppColors.backgroundAccent,
+                                          checkmarkColor: AppColors.primaryDark,
+                                          labelStyle: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: _selectedTopics
+                                                    .contains(topic.key)
+                                                ? FontWeight.w800
+                                                : FontWeight.w500,
+                                            color: _selectedTopics
+                                                    .contains(topic.key)
+                                                ? AppColors.primaryDark
+                                                : AppColors.textSecondary,
+                                          ),
+                                          side: BorderSide(
+                                            color: _selectedTopics
+                                                    .contains(topic.key)
+                                                ? AppColors.primary
+                                                : AppColors.border,
+                                          ),
+                                          backgroundColor: AppColors.background,
+                                        ),
+                                    ],
+                                  ),
+                                  if (_selectedTopics.isNotEmpty) ...[
+                                    const SizedBox(height: 10),
+                                    Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      child: TextButton.icon(
+                                        onPressed: () => setState(
+                                            () => _selectedTopics.clear()),
+                                        icon: const Icon(
+                                          Icons.clear_all_rounded,
+                                          size: 16,
+                                        ),
+                                        label: const Text(
+                                          'پاک کردن انتخاب‌ها',
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 28),
-                    Text(
-                      'موضوعات پیگیری',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'موضوعاتی که برایتان مهم است را انتخاب کنید (حداکثر ۱۲ مورد).',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final topic in _data?.availableTopics ?? const <CivicTopic>[])
-                          FilterChip(
-                            label: Text(topic.label),
-                            selected: _selectedTopics.contains(topic.key),
-                            onSelected: (selected) {
-                              setState(() {
-                                if (selected) {
-                                  if (_selectedTopics.length >= 12) return;
-                                  _selectedTopics.add(topic.key);
-                                } else {
-                                  _selectedTopics.remove(topic.key);
-                                }
-                              });
-                            },
-                            selectedColor:
-                                AppColors.primary.withValues(alpha: 0.18),
-                            checkmarkColor: AppColors.primaryDark,
-                            labelStyle: TextStyle(
-                              fontWeight: _selectedTopics.contains(topic.key)
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
-                              color: _selectedTopics.contains(topic.key)
-                                  ? AppColors.primaryDark
-                                  : AppColors.textSecondary,
-                            ),
-                            side: BorderSide(
-                              color: _selectedTopics.contains(topic.key)
-                                  ? AppColors.primary
-                                  : AppColors.border,
-                            ),
-                            backgroundColor: AppColors.surface,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      height: 50,
-                      child: FilledButton(
-                        onPressed: _saving ? null : _save,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+
+                    // نوار دکمه ذخیره پایین صفحه
+                    SafeArea(
+                      top: false,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          border: Border(
+                            top: BorderSide(color: AppColors.divider),
                           ),
                         ),
-                        child: _saving
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.4,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text(
-                                'ذخیره',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 15,
-                                ),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 50,
+                          child: FilledButton(
+                            onPressed: _saving ? null : _save,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
                               ),
+                            ),
+                            child: _saving
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'ذخیره تغییرات',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   ],

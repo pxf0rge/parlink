@@ -910,6 +910,33 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Housing & Accommodation and province/city selection now have a clean, searchable, theme-consistent UI.
 
+---
+
+### Change #32
+
+- **Date:** 2026-12-09 01:48 (+03:30)
+- **Request:** Improve the UI of the Domain & Interests (`حوزه و علاقه‌مندی‌ها`) page ("ui بخش حوزه و علاقه مندی ها رو هم بهتر کن").
+- **Objective:** Redesign `InterestsPage` with a gradient summary banner, grouped `SurfaceCard` sections, live topic counter badge, pull-to-refresh, and a sticky save bar.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\profile\presentation\pages\interests_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Profile & Interests (`parlink/lib/features/profile/presentation/pages/`).
+- **Technical Details:**
+  - Switched to `parlinkAppBar` and added a teal/sky gradient summary header card.
+  - Grouped `ProvinceCityPickers` and the identified electoral district badge inside a dedicated `SurfaceCard`.
+  - Grouped topic `FilterChip`s inside a second `SurfaceCard` with a live Persian counter pill (`X / ۱۲`), rounded chip styling, and a `پاک کردن انتخاب‌ها` action.
+  - Added `RefreshIndicator`, polished error view, and a sticky bottom save bar (`ذخیره تغییرات`).
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub lib/features/profile/presentation/pages/interests_page.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** `InterestsPage` now has a clean, structured, theme-consistent UI.
+
+
 
 
 
