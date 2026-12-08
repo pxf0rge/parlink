@@ -344,6 +344,31 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild to distribute to devices).
 - **Result:** All three action button labels on the representative profile page now fit cleanly without truncation.
 
+---
+
+### Change #12
+
+- **Date:** 2026-12-08 19:09 (+03:30)
+- **Request:** Fix `OVERFLOWED BY 3.9 PIXELS` RenderFlex overflow on the post action row in the representative public page ("در بخش فعالیت ها و گزارش های نماینده ، اورفلو داریم در صفحه عمومی نماینده", `صفحه عمومی من`).
+- **Objective:** Eliminate horizontal overflow in post cards on `RepPublicPage` across all screen widths and font scales.
+- **Modified Files:**
+  - `c:\Parlink\representatives\lib\presentation\public_page\rep_public_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Public Page (`representatives/lib/presentation/public_page/`).
+- **Technical Details:**
+  - Replaced the single `Row` + `Spacer()` in `rep_public_page.dart` with a full-width `Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center)` containing the stats group (`likes` + `comments`) and the actions group (`timeline`, `edit`, `pin`, `delete`).
+  - Tightened `IconButton` constraints (`minWidth: 32, minHeight: 32`, `padding: EdgeInsets.zero`) and `TextButton` padding (`EdgeInsets.symmetric(horizontal: 6)`, `MaterialTapTargetSize.shrinkWrap`) so all items fit on a single row on standard phones and wrap cleanly without overflowing on narrower screens or larger font scales.
+- **Dependencies:** Takes effect on the next APK build (`parlink` embeds `representatives`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after editing (`rep_public_page.dart`, `CHANGES_MADE.md`).
+- **Tests:** Verified edit structure and committed cleanly on `master`.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild to distribute to devices).
+- **Result:** Resolved the `OVERFLOWED BY 3.9 PIXELS` RenderFlex overflow in `RepPublicPage`.
+
+
 
 
 

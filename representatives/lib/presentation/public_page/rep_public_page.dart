@@ -1045,84 +1045,114 @@ class _ApiPostCard extends StatelessWidget {
           if ((post.title ?? '').isNotEmpty) const SizedBox(height: 6),
           RichBodyView(body: post.body),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(
-                Icons.favorite_outline_rounded,
-                size: 16,
-                color: AppColors.textMuted,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                toPersianNumber(post.likeCount),
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: AppColors.textMuted),
-              ),
-              const SizedBox(width: 10),
-              InkWell(
-                onTap: onComments,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 16,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        toPersianNumber(post.commentCount),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w800,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.favorite_outline_rounded,
+                      size: 16,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      toPersianNumber(post.likeCount),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(color: AppColors.textMuted),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: onComments,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              toPersianNumber(post.commentCount),
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'دیدگاه‌ها',
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: AppColors.primary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'دیدگاه‌ها',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onEditTimeline != null)
+                      IconButton(
+                        tooltip: 'ویرایش روند پیگیری',
+                        onPressed: onEditTimeline,
+                        icon: const Icon(Icons.timeline_rounded, size: 20, color: AppColors.primary),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                        visualDensity: VisualDensity.compact,
                       ),
-                    ],
-                  ),
+                    IconButton(
+                      tooltip: 'ویرایش مطلب',
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    TextButton(
+                      onPressed: onPin,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: Text(
+                        post.isPinned ? 'برداشتن پین' : 'پین به گفتگوی هفته',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'حذف',
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
                 ),
-              ),
-              const Spacer(),
-              if (onEditTimeline != null)
-                IconButton(
-                  tooltip: 'ویرایش روند پیگیری',
-                  onPressed: onEditTimeline,
-                  icon: const Icon(Icons.timeline_rounded, size: 20, color: AppColors.primary),
-                  visualDensity: VisualDensity.compact,
-                ),
-              IconButton(
-                tooltip: 'ویرایش مطلب',
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                visualDensity: VisualDensity.compact,
-              ),
-              TextButton(
-                onPressed: onPin,
-                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                child: Text(
-                  post.isPinned ? 'برداشتن پین' : 'پین به گفتگوی هفته',
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
-              IconButton(
-                tooltip: 'حذف',
-                onPressed: onDelete,
-                icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
