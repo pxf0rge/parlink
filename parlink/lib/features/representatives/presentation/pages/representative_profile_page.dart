@@ -450,7 +450,7 @@ class _RepresentativeProfilePageState extends State<RepresentativeProfilePage>
                 leading: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 8),
                   child: _SoftIconButton(
-                    icon: Icons.chevron_left_rounded,
+                    icon: Icons.chevron_right_rounded,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ),

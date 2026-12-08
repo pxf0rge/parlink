@@ -424,6 +424,30 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Representatives can now tap any published video post on `RepPublicPage` to watch it fullscreen with playback controls.
 
+---
+
+### Change #15
+
+- **Date:** 2026-12-08 19:31 (+03:30)
+- **Request:** Mirror the back arrow icon in the AppBar of `RepresentativeProfilePage` ("در صفحه نماینده ام در اپ شهروند، فلش برگشت در اپ بار باید آینه شود").
+- **Objective:** Replace `Icons.chevron_left_rounded` (which flipped to `>` in RTL) with `Icons.chevron_right_rounded` (which mirrors cleanly in RTL).
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\representative_profile_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Citizen View (`parlink/lib/features/representatives/`).
+- **Technical Details:**
+  - Updated `_SoftIconButton(icon: Icons.chevron_right_rounded, ...)` at line 453 of `representative_profile_page.dart`.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after editing (`representative_profile_page.dart`, `CHANGES_MADE.md`).
+- **Tests:** Verified edit cleanly.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Back arrow in `RepresentativeProfilePage` AppBar is now mirrored properly.
+
+
 
 
 
