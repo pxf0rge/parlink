@@ -201,6 +201,37 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 3 files selectively deployed and verified).
 - **Result:** Duplicate email errors during profile update/completion for both citizens and representatives now return `'این ایمیل قبلاً استفاده شده است.'` (HTTP `409`) instead of `'درخواست ناموفق بود.'`.
 
+---
+
+### Change #7
+
+- **Date:** 2026-12-08 18:29 (+03:30)
+- **Request:** Fix AI Laws assistant returning "در حال حاضر ارتباط با بانک قوانین برقرار نشد. لطفاً دوباره تلاش کنید." (`LawAiPage` / `/parlink_backend/api/laws/chat`).
+- **Objective:** Identify why production `/parlink_backend/api/laws/chat` was failing (`HTTP 502 Bad Gateway`) and selectively deploy the lightweight `Law::searchForChat` + `LawChatService` implementation to production.
+- **Modified Files:**
+  - `c:\Parlink\CHANGES_MADE.md` (no local code changes were required; local `models/Law.php` and `services/LawChatService.php` already contained the fix)
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Laws AI Assistant (`models/Law.php`, `services/LawChatService.php`).
+- **Technical Details:**
+  - Live probing of `POST https://parlinkapp.ir/parlink_backend/api/laws/chat` returned `HTTP 502 Bad Gateway` from nginx (`LawChatApi.chat` treats any non-200 response as `null`, causing `LawAiPage` to display `'در حال حاضر ارتباط با بانک قوانین برقرار نشد. لطفاً دوباره تلاش کنید.'`).
+  - Diffing against `parlinkapp.ir` showed production `services/LawChatService.php` was still calling `$this->laws->allForSearch()` (with full `body_text`), exhausting PHP-FPM memory, whereas local `models/Law.php` and `services/LawChatService.php` already replaced it with `searchForChat()` (`LIMIT 60`, `LEFT(..., 3000)`) and per-ID hydration.
+  - Selectively deployed `models/Law.php` and `services/LawChatService.php` via `tools/deploy_backend.py` (backup created at `/var/backups/parlinkapp/20261208_182602_backend`).
+- **Dependencies:** `services/GapGptClient.php` (already deployed in Change #4).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment and live verification (`CHANGES_MADE.md`).
+- **Tests & Post-Deployment Verification:**
+  - Local `php -l` on `models/Law.php` and `services/LawChatService.php` — passed (`No syntax errors detected`).
+  - Selective deployment via `python c:\Parlink\tools\deploy_backend.py models/Law.php services/LawChatService.php` — backed up 2 files, uploaded 2 files, Health HTTP `200`.
+  - Remote `php -l` on both deployed files and `systemctl is-active nginx php8.3-fpm mysql` (`active`, `active`, `active`) — passed.
+  - Live `POST https://parlinkapp.ir/parlink_backend/api/laws/chat`:
+    - `'hello'` (`citizen`) → `HTTP 200`, `aiAvailable: true`, `sources: 0`.
+    - `'جدیدترین قوانین مصوب مجلس کدام‌اند؟'` (`citizen`) → `HTTP 200` in `5.4s`, `aiAvailable: true`, `sources: 6`.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
+- **Result:** Resolved production `502 Bad Gateway` on `/parlink_backend/api/laws/chat`; the AI Laws assistant in the app now connects and responds normally.
+
+
 
 
 
