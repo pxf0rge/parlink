@@ -833,6 +833,32 @@
 - **Deployment:** **Deployed & Backfilled** (`parlinkapp.ir` backend); Flutter UI requires APK rebuild.
 - **Result:** Representative selection is now mandatory for suggestions, convert-to-suggestion is removed from People's Network, and public suggestions appear in the new `پیشنهادها` tab.
 
+---
+
+### Change #29
+
+- **Date:** 2026-12-09 01:30 (+03:30)
+- **Request:** Improve the UI of "فعالیت من" (`MyActivityPage`) in People's Network ("ui صفحه فعالیت من رو هم بهتر کن در بخش شبکه افراد").
+- **Objective:** Redesign `MyActivityPage` to match Parlink's teal/glass theme with segmented pill tabs (with counts), styled filter chips, rich reply quote cards, pull-to-refresh, and friendly empty states.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\my_activity_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** People Network (`parlink/lib/features/people_network/`).
+- **Technical Details:**
+  - Replaced `AppColors.moduleGreen` and the plain AppBar `TabBar` with a segmented pill tab switcher (`_ActivityTabPill`) featuring live Persian count badges (`پست‌ها`, `پاسخ‌ها`, `ذخیره‌ها`) and gradient active states.
+  - Upgraded `_FilterChip`s (`همه`, `پیش‌نویس`, `نیاز به توجه`) to `AppColors.primary` / `AppColors.backgroundAccent` / `AppColors.border`.
+  - Redesigned `_RepliesTab` cards with a chat icon badge, `مشاهده` pill, and an RTL-bordered quote container for reply text; added `RefreshIndicator` and `_EmptyActivityView` across all 3 tabs.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub lib/features/people_network/presentation/pages/my_activity_page.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** `MyActivityPage` now has a cohesive, polished UI matching the rest of People's Network and the Parlink theme.
+
+
 
 
 
