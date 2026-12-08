@@ -1,9 +1,8 @@
 buildscript {
     repositories {
+        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
     }
     dependencies {
         classpath("com.google.gms:google-services:4.4.2")
@@ -12,10 +11,9 @@ buildscript {
 
 allprojects {
     repositories {
+        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
     }
 }
 

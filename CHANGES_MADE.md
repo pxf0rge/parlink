@@ -137,5 +137,39 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 4 files selectively deployed and verified).
 - **Result:** Merged production AI proxy capabilities safely, selectively deployed all 4 backend files with automatic backup, verified production health/endpoints, and recorded standing deployment authorization.
 
+---
+
+### Change #5
+
+- **Date:** 2026-12-08 14:30 (+03:30)
+- **Request:** Fix why direct `flutter build apk` in `C:\Parlink\parlink` failed on `:gradle:compileKotlin` (`Could not find com.android.tools.build:gradle:9.1.1`).
+- **Objective:** Enable plain `flutter build apk` (with no extra flags or `--init-script`) to resolve Gradle/Android artifacts reliably in this network environment and pass Flutter `3.50.2` dependency version validation.
+- **Modified Files:**
+  - `c:\Parlink\parlink\android\settings.gradle.kts`
+  - `c:\Parlink\parlink\android\build.gradle.kts`
+  - `c:\Parlink\parlink\android\gradle\wrapper\gradle-wrapper.properties`
+  - `c:\Parlink\PROJECT_CONTEXT.md`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `C:\Users\Administrator\.gradle\init.d\myket-mirror.gradle` (host-level Gradle user init script outside the repository; does not modify Flutter SDK files)
+- **Deleted Files:** None.
+- **Affected Modules:** Android Gradle Build Configuration (`parlink/android/`) and Project Documentation (`PROJECT_CONTEXT.md`, `CHANGES_MADE.md`).
+- **Technical Details:**
+  - Diagnosed why `flutter build apk` failed: Flutter `3.50.2` (`C:\Windows\flutter\packages\flutter_tools\gradle\settings.gradle.kts`) enforces `RepositoriesMode.FAIL_ON_PROJECT_REPOS` with only `google()` and `mavenCentral()` and compiles against `com.android.tools.build:gradle:9.1.1`, while `dl.google.com` timed out and `maven.aliyun.com` returned `502 Bad Gateway` / timeouts. Additionally, project Gradle (`9.1.0`) and AGP (`9.0.1`) were below Flutter `3.50.2` minimums (`9.3.1` / `9.1.1`).
+  - Added host-level Gradle init script `C:\Users\Administrator\.gradle\init.d\myket-mirror.gradle` injecting `https://maven.myket.ir` into `dependencyResolutionManagement.repositories` (scoped strictly to `settings.settingsDir.name == "gradle"`, avoiding `FAIL_ON_PROJECT_REPOS` conflict on the app build), `pluginManagement.repositories`, and root `beforeProject` repositories.
+  - Updated `parlink/android/settings.gradle.kts` to place `https://maven.myket.ir` first in `pluginManagement.repositories`, remove `maven.aliyun.com`, and upgrade `com.android.application` from `9.0.1` to `9.1.1` and `org.jetbrains.kotlin.android` from `2.3.20` to `2.4.10`.
+  - Updated `parlink/android/build.gradle.kts` to place `https://maven.myket.ir` first in `buildscript.repositories` and `allprojects.repositories` and remove `maven.aliyun.com`.
+  - Updated `parlink/android/gradle/wrapper/gradle-wrapper.properties` `distributionUrl` from `gradle-9.1.0-all.zip` to `gradle-9.3.1-all.zip` (cached locally in `%USERPROFILE%\.gradle\wrapper\dists\gradle-9.3.1-all`).
+- **Dependencies:** Depends on `https://maven.myket.ir` mirror availability and host init script `C:\Users\Administrator\.gradle\init.d\myket-mirror.gradle` when `dl.google.com` is unreachable.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after build verification (`parlink/android/settings.gradle.kts`, `parlink/android/build.gradle.kts`, `parlink/android/gradle/wrapper/gradle-wrapper.properties`, `PROJECT_CONTEXT.md`, `CHANGES_MADE.md`).
+- **Tests:**
+  - Mirror availability `curl.exe -sI` checks on `maven.myket.ir` (`com.android.application` `9.1.1` and `org.jetbrains.kotlin.android` `2.4.10` markers) and `repo.maven.apache.org` (`2.4.10` marker) — all returned `HTTP/1.1 200 OK`.
+  - Direct `flutter build apk` in `C:\Parlink\parlink` (no extra flags) — exited `0` (`Running Gradle task 'assembleRelease'... 842.3s`), producing `C:\Parlink\parlink\build\app\outputs\flutter-apk\app-release.apk` (`165,474,818` bytes, `157.8MB`, modified `2026-12-08 14:29:14`).
+- **Deployment:** Not Required (client build configuration & documentation only; no server/backend changes).
+- **Result:** Resolved `:gradle:compileKotlin` artifact resolution failure and Flutter `3.50.2` Gradle/AGP version check; `flutter build apk` now runs and succeeds directly.
+
+
 
 
