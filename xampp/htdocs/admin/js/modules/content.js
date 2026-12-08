@@ -357,11 +357,91 @@
       if (this.error && !this.data) return AdminUI.errorBlock(this.error, 'AdminLaws.reload');
       const items = this.data?.items || [];
       const runs = this.syncRuns?.items || [];
+      const sum = this.syncRuns?.summary || {};
+      const lastRun = runs[0] || null;
       return `
-      <div class="panel">
-        <div class="panel-head"><b>قوانین</b><span class="spacer"></span>
-          <button class="btn btn-sm btn-primary" ${this.syncing?'disabled':''} onclick="AdminLaws.sync()">${this.syncing?'در حال همگام‌سازی…':'+ همگام‌سازی مجلس'}</button>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark);">⚖️</div>
+          <div>
+            <b>${AdminUI.toFa(sum.totalLaws ?? this.total ?? 0)}</b>
+            <span>کل قوانین ثبت‌شده</span>
+          </div>
         </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--info-bg);color:var(--info);">🔢</div>
+          <div>
+            <b dir="ltr" style="text-align:right">${sum.maxSourceId ? AdminUI.toFa(sum.maxSourceId) : '—'}</b>
+            <span>آخرین شماره قانون در دیتابیس</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:${(sum.pendingRewrite ?? 0) > 0 ? 'var(--amber-bg)' : 'var(--success-bg)'};color:${(sum.pendingRewrite ?? 0) > 0 ? 'var(--amber)' : 'var(--success)'};">✨</div>
+          <div>
+            <b>${AdminUI.toFa(sum.pendingRewrite ?? 0)}</b>
+            <span>در انتظار بازنویسی هوش مصنوعی</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--purple-bg);color:var(--purple);">🕛</div>
+          <div>
+            <b style="font-size:15px">${AdminUI.esc(sum.cronSchedule || 'هر شب ساعت ۰۰:۰۰')}</b>
+            <span>${lastRun ? 'آخرین اجرا: ' + AdminUI.esc(lastRun.startedAt) : 'هنوز اجرایی ثبت نشده'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><b>گزارش کار کرون شبانه و همگام‌سازی قوانین</b><span class="spacer"></span>
+          <button class="btn btn-sm" onclick="AdminLaws.reload()">⟳ بروزرسانی</button>
+          <button class="btn btn-sm btn-primary" ${this.syncing?'disabled':''} onclick="AdminLaws.sync()">${this.syncing?'در حال همگام‌سازی…':'+ اجرای دستی از آخرین شماره'}</button>
+        </div>
+        <div class="panel-body">
+          ${runs.length === 0 ? AdminUI.emptyBlock('اجرایی ثبت نشده') : `
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>#</th><th>نوع</th><th>بازه شماره قانون</th><th>بررسی / یافت / ذخیره / AI</th><th>وضعیت</th><th>مدت</th><th>زمان شروع</th><th>جزئیات</th></tr></thead>
+              <tbody>
+                ${runs.map((r, idx) => {
+                  const range = r.startSourceId
+                    ? (r.endSourceId && r.endSourceId >= r.startSourceId
+                        ? `${AdminUI.toFa(r.startSourceId)} تا ${AdminUI.toFa(r.endSourceId)}`
+                        : `از ${AdminUI.toFa(r.startSourceId)}`)
+                    : '—';
+                  const dur = r.durationSeconds !== null && r.durationSeconds !== undefined
+                    ? `${AdminUI.toFa(r.durationSeconds)} ثانیه`
+                    : '—';
+                  const trig = r.triggerType === 'cron'
+                    ? '<span class="chip chip-purple">کرون ۰۰:۰۰</span>'
+                    : '<span class="chip chip-neutral">دستی</span>';
+                  const stChip = r.status === 'success'
+                    ? '<span class="chip chip-green">موفق</span>'
+                    : r.status === 'failed'
+                    ? '<span class="chip chip-red">خطا</span>'
+                    : '<span class="chip chip-amber">در حال اجرا</span>';
+                  const hasDetails = !!(r.errorMessage || (r.details && Array.isArray(r.details.savedLaws) && r.details.savedLaws.length));
+                  return `
+                  <tr>
+                    <td>${AdminUI.toFa(r.id)}</td>
+                    <td>${trig}</td>
+                    <td style="font-size:12px">${range}</td>
+                    <td style="font-size:12px">${AdminUI.toFa(r.pagesScanned)} صفحه · ${AdminUI.toFa(r.lawsFound)} یافت · <b>${AdminUI.toFa(r.lawsSaved)} ذخیره</b> · ${AdminUI.toFa(r.aiRewrittenCount ?? 0)} AI</td>
+                    <td>${stChip}</td>
+                    <td style="font-size:12px;color:var(--text-2)">${dur}</td>
+                    <td style="font-size:12px;color:var(--text-3)">${AdminUI.esc(r.startedAt)}</td>
+                    <td>
+                      ${hasDetails
+                        ? `<button class="btn btn-sm" onclick="AdminLaws.viewRun(${idx})">گزارش</button>`
+                        : '<span style="font-size:11.5px;color:var(--text-3)">—</span>'}
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`}
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head"><b>فهرست قوانین</b></div>
         <div class="panel-body">
           <div class="toolbar">
             ${AdminUI.filterField('جستجو', `<div class="search"><span style="color:var(--text-3)">⌕</span>
@@ -371,13 +451,14 @@
           </div>
           ${items.length === 0 ? AdminUI.emptyBlock('قانونی نیست') : `
           <table class="tbl">
-            <thead><tr><th>عنوان</th><th>تاریخ</th><th>وضعیت</th><th></th></tr></thead>
+            <thead><tr><th>شماره</th><th>عنوان</th><th>تاریخ</th><th>وضعیت</th><th></th></tr></thead>
             <tbody>
               ${items.map((l) => `
                 <tr>
+                  <td style="font-size:12px;color:var(--text-3)"><code>${AdminUI.esc(l.sourceId || l.id)}</code></td>
                   <td><b>${AdminUI.esc(l.title)}</b></td>
                   <td style="color:var(--text-2)">${AdminUI.esc(l.approvalDateJalali || l.approval_date_jalali || '—')}</td>
-                  <td>${AdminUI.chip(l.status || '—')}</td>
+                  <td>${l.isRewritten ? '<span class="chip chip-teal">بازنویسی AI</span>' : AdminUI.chip(l.status || '—')}</td>
                   <td>
                     <button class="btn btn-sm" onclick="AdminLaws.view(${l.id})">مشاهده</button>
                     <button class="btn btn-sm" onclick="AdminLaws.editSummary(${l.id})">ویرایش خلاصه</button>
@@ -387,25 +468,38 @@
           </table>
           ${pager(this, 'AdminLaws.reload')}`}
         </div>
-      </div>
-      <div class="panel" style="margin-top:14px">
-        <div class="panel-head"><b>تاریخچه همگام‌سازی</b></div>
-        <div class="panel-body">
-          ${runs.length === 0 ? AdminUI.emptyBlock('اجرایی ثبت نشده') : `
-          <table class="tbl">
-            <thead><tr><th>#</th><th>وضعیت</th><th>یافت/ذخیره</th><th>زمان</th></tr></thead>
-            <tbody>
-              ${runs.map((r) => `
-                <tr>
-                  <td>${AdminUI.toFa(r.id)}</td>
-                  <td>${AdminUI.chip(r.status)}</td>
-                  <td>${AdminUI.toFa(r.lawsFound)} / ${AdminUI.toFa(r.lawsSaved)}</td>
-                  <td style="font-size:12px;color:var(--text-3)">${AdminUI.esc(r.startedAt)}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>`}
-        </div>
       </div>`;
+    },
+    viewRun(idx) {
+      const r = (this.syncRuns?.items || [])[idx];
+      if (!r) return;
+      const saved = (r.details && Array.isArray(r.details.savedLaws)) ? r.details.savedLaws : [];
+      const savedHtml = saved.length
+        ? `<div style="margin-top:12px"><b>قوانین ثبت‌شده در این اجرا (${AdminUI.toFa(saved.length)}):</b>
+            <ul style="margin:8px 0 0;padding-right:18px;font-size:12.5px;line-height:1.8">
+              ${saved.map((s) => `<li><code>${AdminUI.esc(s.sourceId)}</code> — ${AdminUI.esc(s.title)} ${s.rewritten ? '<span class="chip chip-teal">AI</span>' : '<span class="chip chip-neutral">خام</span>'}</li>`).join('')}
+            </ul>
+          </div>`
+        : '';
+      const errHtml = r.errorMessage
+        ? `<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--error-bg);color:#C24E44;font-size:12.5px" dir="ltr">${AdminUI.esc(r.errorMessage)}</div>`
+        : '';
+      openModal(`
+        <div class="modal-head"><b>گزارش اجرای کرون #${AdminUI.toFa(r.id)}</b><button class="x" onclick="closeModal()">×</button></div>
+        <div class="modal-body">
+          <dl class="kv">
+            <dt>نوع اجرا</dt><dd>${r.triggerType === 'cron' ? 'کرون شبانه (۰۰:۰۰)' : 'دستی'}</dd>
+            <dt>وضعیت</dt><dd>${AdminUI.esc(r.status)}</dd>
+            <dt>زمان شروع</dt><dd>${AdminUI.esc(r.startedAt)}</dd>
+            <dt>زمان پایان</dt><dd>${AdminUI.esc(r.finishedAt || '—')}</dd>
+            <dt>بازه شماره</dt><dd>${r.startSourceId ? AdminUI.toFa(r.startSourceId) : '—'} ${r.endSourceId ? 'تا ' + AdminUI.toFa(r.endSourceId) : ''}</dd>
+            <dt>آمار</dt><dd>${AdminUI.toFa(r.pagesScanned)} صفحه بررسی · ${AdminUI.toFa(r.lawsFound)} یافت · ${AdminUI.toFa(r.lawsSaved)} ذخیره · ${AdminUI.toFa(r.aiRewrittenCount ?? 0)} بازنویسی AI</dd>
+          </dl>
+          ${errHtml}
+          ${savedHtml}
+        </div>
+        <div class="modal-foot"><button class="btn" onclick="closeModal()">بستن</button></div>
+      `);
     },
     async view(id) {
       try {

@@ -21,7 +21,7 @@ final class MajlisLawScraper
     ) {
     }
 
-    public function sync(): array
+    public function sync(string $triggerType = 'manual', ?int $maxScanIds = null): array
     {
         $lockPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'parlink_laws_sync.lock';
         $lock = fopen($lockPath, 'c');
@@ -29,13 +29,28 @@ final class MajlisLawScraper
             throw new RuntimeException('SYNC_IN_PROGRESS');
         }
 
-        $runId = $this->runs->start();
-        $stats = ['pagesScanned' => 0, 'lawsFound' => 0, 'lawsSaved' => 0];
+        $maxSourceId = $this->laws->getMaxSourceId();
+        $startSourceId = $maxSourceId > 0 ? $maxSourceId + 1 : null;
+        $runId = $this->runs->start($triggerType, $startSourceId);
+        $stats = [
+            'pagesScanned' => 0,
+            'lawsFound' => 0,
+            'lawsSaved' => 0,
+            'aiRewrittenCount' => 0,
+            'startSourceId' => $startSourceId,
+            'endSourceId' => null,
+            'details' => ['savedLaws' => [], 'mode' => $startSourceId !== null ? 'incremental_id' : 'list_crawl'],
+        ];
 
         try {
             $fetcher = new BrowserFetcher($this->config);
             try {
-                $result = $this->crawl($fetcher, $stats);
+                if ($startSourceId !== null) {
+                    $limit = $maxScanIds ?? (int) ($this->config['laws']['max_scan_ids'] ?? 200);
+                    $result = $this->crawlIncremental($fetcher, $stats, $startSourceId, max(1, $limit));
+                } else {
+                    $result = $this->crawl($fetcher, $stats);
+                }
             } finally {
                 $fetcher->close();
             }
@@ -48,6 +63,117 @@ final class MajlisLawScraper
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    private function crawlIncremental(
+        BrowserFetcher $fetcher,
+        array &$stats,
+        int $startSourceId,
+        int $maxNewLaws,
+    ): array {
+        $base = rtrim((string) ($this->config['laws']['source_base'] ?? 'https://rc.majlis.ir'), '/');
+        $delayMs = (int) ($this->config['laws']['request_delay_ms'] ?? 500);
+        $maxListPages = (int) ($this->config['laws']['max_pages'] ?? 50);
+        $lastSavedId = $startSourceId - 1;
+
+        $candidates = [];
+        $consecutiveKnownOrOld = 0;
+
+        for ($page = 1; $page <= $maxListPages; $page++) {
+            $listHtml = $fetcher->get($this->listUrl($base, $page));
+            $stats['pagesScanned']++;
+            $items = $this->extractListItems($listHtml);
+            if ($items === []) {
+                break;
+            }
+
+            $foundNewOnPage = false;
+            foreach ($items as $item) {
+                $idInt = (int) $item['sourceId'];
+                if ($idInt <= $lastSavedId) {
+                    // Skip laws already covered by max source_id (or legacy low-ID edits).
+                    if ($idInt > 1000000) {
+                        $consecutiveKnownOrOld++;
+                    }
+                    continue;
+                }
+                $consecutiveKnownOrOld = 0;
+                $foundNewOnPage = true;
+                $candidates[$idInt] = $item;
+            }
+
+            if (!$foundNewOnPage && $consecutiveKnownOrOld >= 10) {
+                break;
+            }
+            $this->pause($delayMs);
+        }
+
+        if ($candidates === []) {
+            return $this->result($stats);
+        }
+
+        // Process strictly in ascending order from the last saved source_id upward.
+        ksort($candidates, SORT_NUMERIC);
+        if (count($candidates) > $maxNewLaws) {
+            $candidates = array_slice($candidates, 0, $maxNewLaws, true);
+        }
+
+        foreach ($candidates as $sourceIdInt => $item) {
+            $sourceId = (string) $sourceIdInt;
+            $sourceUrl = $base . '/fa/law/show/' . $sourceId;
+            $printUrl = $base . '/fa/law/print_version/' . $sourceId;
+
+            $html = $fetcher->get($sourceUrl);
+            $stats['pagesScanned']++;
+
+            if ($this->isMissingLawPage($html)) {
+                $this->pause($delayMs);
+                continue;
+            }
+
+            $parsed = $this->parseShowPage($sourceId, $base, $sourceUrl, $printUrl, $html, $item);
+            $rawBody = trim((string) ($parsed['bodyTextRaw'] ?? $parsed['bodyText'] ?? ''));
+            if (mb_strlen($rawBody) < 30) {
+                $this->pause($delayMs);
+                continue;
+            }
+
+            $stats['lawsFound']++;
+            $stats['endSourceId'] = $sourceIdInt;
+
+            $parsed = $this->applyTextRewriting($parsed);
+            if (!empty($parsed['textRewrittenAt'])) {
+                $stats['aiRewrittenCount']++;
+            }
+
+            $this->laws->upsert($parsed);
+            $stats['lawsSaved']++;
+
+            if (count($stats['details']['savedLaws']) < 50) {
+                $stats['details']['savedLaws'][] = [
+                    'sourceId' => $sourceId,
+                    'title' => (string) ($parsed['title'] ?? ''),
+                    'approvalDateJalali' => $parsed['approvalDateJalali'] ?? null,
+                    'rewritten' => !empty($parsed['textRewrittenAt']),
+                ];
+            }
+
+            $this->pause($delayMs);
+        }
+
+        return $this->result($stats);
+    }
+
+    private function isMissingLawPage(string $html): bool
+    {
+        if (preg_match('#<h1[^>]*class="[^"]*law-title[^"]*"[^>]*>(.*?)</h1>#si', $html, $match) !== 1) {
+            return true;
+        }
+        $title = $this->clean(html_entity_decode(strip_tags($match[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '';
+        if ($title === '' || str_contains($title, 'یافت نشد') || str_contains($title, '404')) {
+            return true;
+        }
+        return false;
     }
 
     private function crawl(BrowserFetcher $fetcher, array &$stats): array
@@ -293,6 +419,9 @@ final class MajlisLawScraper
             'pagesScanned' => $stats['pagesScanned'],
             'lawsFound' => $stats['lawsFound'],
             'lawsSaved' => $stats['lawsSaved'],
+            'aiRewrittenCount' => $stats['aiRewrittenCount'] ?? 0,
+            'startSourceId' => $stats['startSourceId'] ?? null,
+            'endSourceId' => $stats['endSourceId'] ?? null,
         ];
     }
 }

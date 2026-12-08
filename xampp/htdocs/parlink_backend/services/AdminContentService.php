@@ -381,24 +381,65 @@ final class AdminContentService
 
     public function recentSyncRuns(): array
     {
+        $summary = [
+            'totalLaws' => (int) ($this->db->query('SELECT COUNT(*) FROM laws')->fetchColumn() ?: 0),
+            'maxSourceId' => (int) ($this->db->query('SELECT COALESCE(MAX(CAST(source_id AS UNSIGNED)), 0) FROM laws')->fetchColumn() ?: 0),
+            'pendingRewrite' => (int) ($this->db->query("SELECT COUNT(*) FROM laws WHERE text_rewritten_at IS NULL AND body_text IS NOT NULL AND TRIM(body_text) <> ''")->fetchColumn() ?: 0),
+            'cronSchedule' => 'هر شب ساعت ۰۰:۰۰ (تهران)',
+            'lastSuccessAt' => null,
+        ];
+
         if (!$this->tableExists('law_sync_runs')) {
-            return ['items' => []];
+            return ['summary' => $summary, 'items' => []];
         }
+
+        $lastSuccess = $this->db->query(
+            "SELECT finished_at FROM law_sync_runs WHERE status = 'success' ORDER BY id DESC LIMIT 1"
+        )->fetchColumn();
+        $summary['lastSuccessAt'] = $lastSuccess ? (string) $lastSuccess : null;
+
         $rows = $this->db->query(
-            'SELECT id, started_at, finished_at, status, pages_scanned, laws_found, laws_saved, error_message
-             FROM law_sync_runs ORDER BY id DESC LIMIT 10'
+            'SELECT id, started_at, finished_at, status, trigger_type, pages_scanned,
+                    start_source_id, end_source_id, laws_found, laws_saved,
+                    ai_rewritten_count, error_message, details_json
+             FROM law_sync_runs ORDER BY id DESC LIMIT 20'
         )->fetchAll() ?: [];
+
         return [
+            'summary' => $summary,
             'items' => array_map(static function (array $r): array {
+                $started = (string) ($r['started_at'] ?? '');
+                $finished = $r['finished_at'] ?? null;
+                $durationSec = null;
+                if ($started !== '' && !empty($finished)) {
+                    $t1 = strtotime($started);
+                    $t2 = strtotime((string) $finished);
+                    if ($t1 !== false && $t2 !== false && $t2 >= $t1) {
+                        $durationSec = $t2 - $t1;
+                    }
+                }
+                $details = null;
+                if (!empty($r['details_json'])) {
+                    $decoded = json_decode((string) $r['details_json'], true);
+                    if (is_array($decoded)) {
+                        $details = $decoded;
+                    }
+                }
                 return [
                     'id' => (int) $r['id'],
-                    'startedAt' => (string) ($r['started_at'] ?? ''),
-                    'finishedAt' => $r['finished_at'] ?? null,
+                    'startedAt' => $started,
+                    'finishedAt' => $finished,
+                    'durationSeconds' => $durationSec,
                     'status' => (string) $r['status'],
+                    'triggerType' => (string) ($r['trigger_type'] ?? 'manual'),
                     'pagesScanned' => (int) ($r['pages_scanned'] ?? 0),
+                    'startSourceId' => $r['start_source_id'] !== null ? (int) $r['start_source_id'] : null,
+                    'endSourceId' => $r['end_source_id'] !== null ? (int) $r['end_source_id'] : null,
                     'lawsFound' => (int) ($r['laws_found'] ?? 0),
                     'lawsSaved' => (int) ($r['laws_saved'] ?? 0),
+                    'aiRewrittenCount' => (int) ($r['ai_rewritten_count'] ?? 0),
                     'errorMessage' => $r['error_message'] ?? null,
+                    'details' => $details,
                 ];
             }, $rows),
         ];

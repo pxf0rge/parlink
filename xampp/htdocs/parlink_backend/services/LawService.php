@@ -35,9 +35,9 @@ final class LawService
         return ['law' => $this->presentDetail($law)];
     }
 
-    public function sync(): array
+    public function sync(string $triggerType = 'manual', ?int $maxScanIds = null): array
     {
-        return $this->scraper->sync();
+        return $this->scraper->sync($triggerType, $maxScanIds);
     }
 
     private function presentListItem(array $row): array

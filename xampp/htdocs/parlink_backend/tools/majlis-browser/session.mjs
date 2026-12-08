@@ -26,6 +26,7 @@ const browser = await puppeteer.launch({
     '--no-default-browser-check',
     '--disable-http2',
     '--disable-quic',
+    ...(headed ? [] : ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu']),
   ],
   ignoreHTTPSErrors: true,
 });

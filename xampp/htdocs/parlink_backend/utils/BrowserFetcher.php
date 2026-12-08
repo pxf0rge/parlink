@@ -102,7 +102,10 @@ final class BrowserFetcher
             throw new RuntimeException('BROWSER_PROFILE_FAILED');
         }
 
-        $headed = (($this->config['laws']['browser_headed'] ?? true) === true) ? '1' : '0';
+        $headed = (($this->config['laws']['browser_headed'] ?? (PHP_OS_FAMILY === 'Windows')) === true) ? '1' : '0';
+        if (PHP_OS_FAMILY !== 'Windows' && empty(getenv('DISPLAY'))) {
+            $headed = '0';
+        }
         $env = [];
         foreach (array_merge($_SERVER, $_ENV) as $key => $value) {
             if (is_string($key) && is_string($value)) {
@@ -136,6 +139,24 @@ final class BrowserFetcher
 
     private function nodePath(): string
     {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            $candidates = [
+                '/usr/bin/node',
+                '/usr/local/bin/node',
+            ];
+            foreach ($candidates as $path) {
+                if (is_file($path)) {
+                    return $path;
+                }
+            }
+            $fromPath = trim((string) shell_exec('command -v node 2>/dev/null'));
+            $first = explode("\n", str_replace("\r", '', $fromPath))[0] ?? '';
+            if ($first !== '' && is_file($first)) {
+                return $first;
+            }
+            throw new RuntimeException('NODE_NOT_FOUND');
+        }
+
         $candidates = [
             'C:\\Program Files\\nodejs\\node.exe',
             'C:\\Program Files (x86)\\nodejs\\node.exe',
@@ -155,7 +176,27 @@ final class BrowserFetcher
 
     private function chromePath(): string
     {
-        $home = getenv('LOCALAPPDATA') ?: '';
+        if (PHP_OS_FAMILY !== 'Windows') {
+            $candidates = [
+                '/usr/bin/chromium-browser',
+                '/usr/bin/chromium',
+                '/snap/bin/chromium',
+                '/usr/bin/google-chrome',
+                '/usr/bin/google-chrome-stable',
+            ];
+            foreach ($candidates as $path) {
+                if (is_file($path)) {
+                    return $path;
+                }
+            }
+            $fromPath = trim((string) shell_exec('command -v chromium-browser chromium google-chrome 2>/dev/null'));
+            $first = explode("\n", str_replace("\r", '', $fromPath))[0] ?? '';
+            if ($first !== '' && is_file($first)) {
+                return $first;
+            }
+            throw new RuntimeException('BROWSER_NOT_FOUND');
+        }
+
         $candidates = [
             'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
             'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',

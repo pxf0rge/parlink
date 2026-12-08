@@ -267,6 +267,18 @@ final class Law
         return (int) $stmt->fetchColumn();
     }
 
+    public function getMaxSourceId(): int
+    {
+        $stmt = $this->db->query('SELECT COALESCE(MAX(CAST(source_id AS UNSIGNED)), 0) FROM laws');
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countAll(): int
+    {
+        $stmt = $this->db->query('SELECT COUNT(*) FROM laws');
+        return (int) $stmt->fetchColumn();
+    }
+
     public function saveRewritten(int $id, array $row): void
     {
         $stmt = $this->db->prepare(

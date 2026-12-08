@@ -675,6 +675,45 @@
 - **Deployment:** Local `xampp\htdocs\admin\` updated directly (remote deployment if hosted separately).
 - **Result:** All 8 Parlink Sharaf admin tabs now share a consistent, styled, and responsive UI.
 
+---
+
+### Change #24
+
+- **Date:** 2026-12-08 23:50 (+03:30)
+- **Request:** Configure the laws crawler to run daily at 00:00 (midnight) on the headless SSH server, fetch new laws incrementally starting after the last saved `source_id` in the DB, generate AI plain-language rewrites for each before moving to the next, and show a cron work report in the admin panel ("کراولر بخش قوانین باید تنظیم شود، هر روز راس ساعت 12 شب باید قوانین تازه را از مجلس دریافت کند...").
+- **Objective:** Enable headless Chromium scraping on Linux, switch incremental law syncing to resume strictly after `MAX(CAST(source_id AS UNSIGNED))`, schedule the `0 0 * * *` cron job on `parlinkapp.ir`, and upgrade the Admin Panel `قوانین` cron report.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\utils\BrowserFetcher.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\tools\majlis-browser\session.mjs`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\models\Law.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\models\LawSyncRun.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\LawService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\MajlisLawScraper.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\AdminContentService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\tools\sync_laws.php`
+  - `c:\Parlink\xampp\htdocs\admin\index.html`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\content.js`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\database\law_sync_runs_v2_migration.sql`
+- **Deleted Files:** None.
+- **Affected Modules:** Laws Crawler (`parlink_backend`), Admin Panel Laws (`admin/js/modules/content.js`), Production Server Crontab (`parlinkapp.ir`).
+- **Technical Details:**
+  - `BrowserFetcher.php` & `session.mjs`: added Linux binary discovery (`/usr/bin/node`, `/usr/bin/chromium-browser`, `/snap/bin/chromium`, `/usr/bin/google-chrome`), forced headless mode when `DISPLAY` is absent on non-Windows, and passed `--no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage --disable-gpu` for headless SSH execution; installed `puppeteer-core` in `/var/www/parlinkapp/parlink_backend/tools/majlis-browser`.
+  - `Law.php` & `MajlisLawScraper.php`: added `getMaxSourceId()` and `crawlIncremental()` so each run discovers laws with `sourceId > MAX(CAST(source_id AS UNSIGNED))`, sorts them ascending, fetches each law page, runs `applyTextRewriting()` for AI plain-language generation, and `upsert()`s immediately before moving to the next ID.
+  - `LawSyncRun.php`, `law_sync_runs_v2_migration.sql`, `AdminContentService.php`, `content.js`: added `trigger_type`, `start_source_id`, `end_source_id`, `ai_rewritten_count`, and `details_json` to `law_sync_runs`, and upgraded the Admin Panel `قوانین` page with summary cards (total laws, `maxSourceId`, pending AI rewrites, cron schedule) and a detailed cron run table + report modal.
+  - Installed `0 0 * * * /usr/bin/php /var/www/parlinkapp/parlink_backend/tools/sync_laws.php --trigger=cron >> /var/www/parlinkapp/parlink_backend/storage/logs/laws_cron.log 2>&1` in root crontab on `parlinkapp.ir` (server timezone: `Asia/Tehran`).
+- **Dependencies:** Headless Chromium + `puppeteer-core` on `parlinkapp.ir` (already installed and verified).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment & live verification.
+- **Tests & Post-Deployment Verification:**
+  - `php -l` on all 7 modified PHP files and `node -c` on `session.mjs` & `content.js` — passed.
+  - Deployed all backend and admin files via `deploy_backend.py` (Health HTTP `200`), applied `law_sync_runs` migration, cleaned 6 stale `running` rows, and verified live execution (`sync_laws.php --trigger=cron --max-scan=2`): `{"success":true,"triggerType":"cron","startSourceId":1862323,"endSourceId":1862404,"pagesScanned":40,"lawsFound":2,"lawsSaved":2,"aiRewrittenCount":2}`.
+- **Deployment:** **Deployed, DB Migrated & Crontab Active** (`parlinkapp.ir`).
+- **Result:** Laws crawler now runs automatically every midnight (`00:00` Tehran time) on the headless SSH server, incrementally fetches & AI-rewrites new laws after the last saved DB ID, and reports full execution details in the Admin Panel.
+
+
 
 
 
