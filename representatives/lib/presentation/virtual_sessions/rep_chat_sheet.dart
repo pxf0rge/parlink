@@ -10,10 +10,12 @@ import 'package:parlink_representatives/domain/models/virtual_session_message.da
 class RepChatSheet extends StatefulWidget {
   const RepChatSheet({
     required this.sessionId,
+    this.embedded = false,
     super.key,
   });
 
   final int sessionId;
+  final bool embedded;
 
   static Future<void> show(BuildContext context, int sessionId) {
     return showModalBottomSheet<void>(
@@ -95,17 +97,9 @@ class _RepChatSheetState extends State<RepChatSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.75,
-      ),
-      margin: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
+    final inner = Column(
+      children: [
+        if (!widget.embedded) ...[
           // دسته بالا
           Center(
             child: Container(
@@ -154,9 +148,10 @@ class _RepChatSheetState extends State<RepChatSheet> {
             ),
           ),
           const Divider(height: 1, color: AppColors.divider),
+        ],
 
-          // لیست پیام‌ها
-          Expanded(
+        // لیست پیام‌ها
+        Expanded(
             child: _loading && _messages.isEmpty
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
                 : _messages.isEmpty
@@ -228,8 +223,26 @@ class _RepChatSheetState extends State<RepChatSheet> {
               ],
             ),
           ),
-        ],
+      ],
+    );
+
+    if (widget.embedded) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: inner,
+      );
+    }
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
+      margin: EdgeInsets.only(bottom: bottomInset),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: inner,
     );
   }
 

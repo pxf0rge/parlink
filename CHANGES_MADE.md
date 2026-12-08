@@ -534,6 +534,34 @@
 - **Deployment:** **Deployed & DB Updated Successfully** (`parlinkapp.ir` `services/SuggestionService.php` patched + 2 existing `suggestions` rows fixed).
 - **Result:** Suggestion attachments now load and display cleanly in the representative popular suggestions inbox without needing an APK rebuild.
 
+---
+
+### Change #19
+
+- **Date:** 2026-12-08 20:12 (+03:30)
+- **Request:** Fix clipped "پایان جلسه" button in the live virtual session broadcast bottom bar, move camera toggle and switch-camera buttons to the top of the screen, and merge live text chat and citizen Q&A ("در صفحه پخش جلسه مجازی برای بخش پنل پایینی الان دکمه پایان نصفش دیده نمیشه / دکمه تغییر دوربین و خاموش کردن دوربین رو ببر بالا صفحه / گفتگوی زنده متنی و پرسش های شهروندان رو هم یکی کن").
+- **Objective:** Reorganize `RepLiveBroadcastPage` controls cleanly so the bottom bar fits without clipping and chat + Q&A share one unified tabbed sheet.
+- **Modified Files:**
+  - `c:\Parlink\representatives\lib\presentation\virtual_sessions\rep_live_broadcast_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\virtual_sessions\rep_chat_sheet.dart`
+  - `c:\Parlink\representatives\lib\presentation\virtual_sessions\rep_qa_sheet.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Virtual Sessions (`representatives/lib/presentation/virtual_sessions/`).
+- **Technical Details:**
+  - Moved camera toggle (`_toggleCamera`) and switch camera (`_flipCamera` when camera enabled) to the top bar Row 1 in `rep_live_broadcast_page.dart`, placing the session title pill neatly below in Row 2.
+  - Added `embedded` mode to `RepChatSheet` and `RepQaSheet` and created `RepChatAndQaSheet` (`DefaultTabController` with tabs «گفتگوی زنده» and «پرسش‌های شهروندان»).
+  - Simplified the bottom control bar to only 3 controls (`_toggleMic`, unified `RepChatAndQaSheet` button, and the red `پایان جلسه` button) without horizontal scrolling/clipping, and wired the ephemeral live overlay tap to open `RepChatAndQaSheet` on the corresponding tab.
+- **Dependencies:** Takes effect on the next APK build (`parlink` embeds `representatives`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after analysis.
+- **Tests:** `flutter analyze --no-pub` on the 3 modified Dart files — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** The "پایان جلسه" button is fully visible, camera controls are in the top bar, and live chat & Q&A are unified in a single tabbed sheet.
+
+
 
 
 

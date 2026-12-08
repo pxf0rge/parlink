@@ -9,10 +9,12 @@ import 'package:parlink_representatives/domain/models/virtual_session_question.d
 class RepQaSheet extends StatefulWidget {
   const RepQaSheet({
     required this.sessionId,
+    this.embedded = false,
     super.key,
   });
 
   final int sessionId;
+  final bool embedded;
 
   static Future<void> show(BuildContext context, int sessionId) {
     return showModalBottomSheet<void>(
@@ -116,16 +118,9 @@ class _RepQaSheetState extends State<RepQaSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.8,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
+    final inner = Column(
+      children: [
+        if (!widget.embedded) ...[
           // دسته بالا
           Center(
             child: Container(
@@ -164,29 +159,44 @@ class _RepQaSheetState extends State<RepQaSheet> {
             ),
           ),
           const Divider(height: 1, color: AppColors.divider),
-
-          // لیست سوالات
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                : _questions.isEmpty
-                    ? Center(
-                        child: Text(
-                          'هنوز پرسشی توسط شهروندان ثبت نشده است.',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        itemCount: _questions.length,
-                        itemBuilder: (context, index) {
-                          final q = _questions[index];
-                          return _buildQuestionCard(q);
-                        },
-                      ),
-          ),
         ],
+
+        // لیست سوالات
+        Expanded(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+              : _questions.isEmpty
+                  ? Center(
+                      child: Text(
+                        'هنوز پرسشی توسط شهروندان ثبت نشده است.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      itemCount: _questions.length,
+                      itemBuilder: (context, index) {
+                        final q = _questions[index];
+                        return _buildQuestionCard(q);
+                      },
+                    ),
+        ),
+      ],
+    );
+
+    if (widget.embedded) {
+      return inner;
+    }
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: inner,
     );
   }
 

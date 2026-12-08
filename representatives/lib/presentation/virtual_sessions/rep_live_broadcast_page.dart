@@ -841,35 +841,56 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
 
                                     const Spacer(),
 
-                                    // عنوان جلسه
-                                    Flexible(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black54,
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                          border: Border.all(
-                                            color: Colors.white12,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          _session?.title ?? widget.sessionTitle,
-                                          overflow: TextOverflow.ellipsis,
-                                          maxLines: 1,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontFamily: 'Vazirmatn',
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
+                                    // خاموش / روشن کردن دوربین
+                                    _buildCircleControl(
+                                      icon: _cameraEnabled
+                                          ? Icons.videocam_rounded
+                                          : Icons.videocam_off_rounded,
+                                      isActive: _cameraEnabled,
+                                      tooltip: _cameraEnabled
+                                          ? 'خاموش کردن دوربین'
+                                          : 'روشن کردن دوربین',
+                                      onTap: _toggleCamera,
+                                    ),
+                                    if (_cameraEnabled) ...[
+                                      const SizedBox(width: 8),
+                                      _buildCircleControl(
+                                        icon: Icons.flip_camera_ios_rounded,
+                                        isActive: true,
+                                        tooltip: 'تغییر دوربین جلو و عقب',
+                                        onTap: _flipCamera,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black54,
+                                      borderRadius:
+                                          BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: Colors.white12,
                                       ),
                                     ),
-                                  ],
+                                    child: Text(
+                                      _session?.title ?? widget.sessionTitle,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontFamily: 'Vazirmatn',
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
                                 ),
 
                                 // برچسب اطلاع‌رسانی حالت محلی / بدون SFU
@@ -921,7 +942,13 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
                               bottom: 98,
                               left: 20,
                               right: 20,
-                              child: AnimatedSwitcher(
+                              child: GestureDetector(
+                                onTap: () => RepChatAndQaSheet.show(
+                                  context,
+                                  widget.sessionId,
+                                  initialTab: _liveOverlayIsQa ? 1 : 0,
+                                ),
+                                child: AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 280),
                                 child: Container(
                                   key: ValueKey('$_liveOverlayAuthor:$_liveOverlayText'),
@@ -963,8 +990,9 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
                                 ),
                               ),
                             ),
+                          ),
 
-                          // ۳. نوار ابزار پایین: میکروفون، دوربین، تغییر دوربین، پایان جلسه
+                          // ۳. نوار ابزار پایین: میکروفون، گفتگو و پرسش‌های زنده، پایان جلسه
                           Positioned(
                             bottom: 24,
                             left: 12,
@@ -987,65 +1015,33 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
                                     ),
                                   ],
                                 ),
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // قطع / وصل میکروفون
-                                      _buildCircleControl(
-                                        icon: _micEnabled
-                                            ? Icons.mic_rounded
-                                            : Icons.mic_off_rounded,
-                                        isActive: _micEnabled,
-                                        tooltip: _micEnabled
-                                            ? 'قطع میکروفون'
-                                            : 'وصل میکروفون',
-                                        onTap: _toggleMic,
-                                      ),
-                                      const SizedBox(width: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // قطع / وصل میکروفون
+                                    _buildCircleControl(
+                                      icon: _micEnabled
+                                          ? Icons.mic_rounded
+                                          : Icons.mic_off_rounded,
+                                      isActive: _micEnabled,
+                                      tooltip: _micEnabled
+                                          ? 'قطع میکروفون'
+                                          : 'وصل میکروفون',
+                                      onTap: _toggleMic,
+                                    ),
+                                    const SizedBox(width: 10),
 
-                                      // خاموش / روشن کردن دوربین
-                                      _buildCircleControl(
-                                        icon: _cameraEnabled
-                                            ? Icons.videocam_rounded
-                                            : Icons.videocam_off_rounded,
-                                        isActive: _cameraEnabled,
-                                        tooltip: _cameraEnabled
-                                            ? 'خاموش کردن دوربین'
-                                            : 'روشن کردن دوربین',
-                                        onTap: _toggleCamera,
+                                    // دکمه یکپارچه گفتگوی زنده و پرسش‌های شهروندان
+                                    _buildCircleControl(
+                                      icon: Icons.forum_outlined,
+                                      isActive: true,
+                                      tooltip: 'گفتگوی زنده و پرسش‌های شهروندان',
+                                      onTap: () => RepChatAndQaSheet.show(
+                                        context,
+                                        widget.sessionId,
                                       ),
-                                      const SizedBox(width: 8),
-
-                                      // تغییر دوربین جلو / عقب
-                                      if (_cameraEnabled) ...[
-                                        _buildCircleControl(
-                                          icon: Icons.flip_camera_ios_rounded,
-                                          isActive: true,
-                                          tooltip: 'تغییر دوربین جلو و عقب',
-                                          onTap: _flipCamera,
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-
-                                      // دکمه گفتگوی زنده
-                                      _buildCircleControl(
-                                        icon: Icons.chat_bubble_outline_rounded,
-                                        isActive: true,
-                                        tooltip: 'گفتگوی زنده متنی',
-                                        onTap: () => RepChatSheet.show(context, widget.sessionId),
-                                      ),
-                                      const SizedBox(width: 8),
-
-                                      // دکمه پرسش و پاسخ
-                                      _buildCircleControl(
-                                        icon: Icons.help_outline_rounded,
-                                        isActive: true,
-                                        tooltip: 'پرسش‌های شهروندان (Q&A)',
-                                        onTap: () => RepQaSheet.show(context, widget.sessionId),
-                                      ),
-                                      const SizedBox(width: 10),
+                                    ),
+                                    const SizedBox(width: 12),
 
                                     // دکمه قرمز پایان جلسه
                                     FilledButton.icon(
@@ -1058,7 +1054,7 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
                                               BorderRadius.circular(24),
                                         ),
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 18,
+                                          horizontal: 16,
                                           vertical: 12,
                                         ),
                                       ),
@@ -1075,8 +1071,7 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
                                         ),
                                       ),
                                     ),
-                                    ],
-                                  ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -1117,6 +1112,97 @@ class _RepLiveBroadcastPageState extends State<RepLiveBroadcastPage>
             icon,
             color: Colors.white,
             size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// پنل یکپارچه گفتگوی زنده متنی و پرسش‌های شهروندان در پخش زنده.
+class RepChatAndQaSheet extends StatelessWidget {
+  const RepChatAndQaSheet({
+    required this.sessionId,
+    this.initialTab = 0,
+    super.key,
+  });
+
+  final int sessionId;
+  final int initialTab;
+
+  static Future<void> show(
+    BuildContext context,
+    int sessionId, {
+    int initialTab = 0,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => RepChatAndQaSheet(
+        sessionId: sessionId,
+        initialTab: initialTab,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: DefaultTabController(
+          length: 2,
+          initialIndex: initialTab,
+          child: Column(
+            children: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 8),
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.divider,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const TabBar(
+                labelColor: AppColors.primaryDark,
+                unselectedLabelColor: AppColors.textMuted,
+                indicatorColor: AppColors.primary,
+                labelStyle: TextStyle(
+                  fontFamily: 'Vazirmatn',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                ),
+                tabs: [
+                  Tab(
+                    icon: Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                    text: 'گفتگوی زنده',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.help_outline_rounded, size: 18),
+                    text: 'پرسش‌های شهروندان',
+                  ),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    RepChatSheet(sessionId: sessionId, embedded: true),
+                    RepQaSheet(sessionId: sessionId, embedded: true),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
