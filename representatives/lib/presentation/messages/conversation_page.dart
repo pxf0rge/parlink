@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:parlink_representatives/core/widgets/app_cached_image.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
 import 'package:parlink_representatives/core/widgets/common.dart';
 import 'package:parlink_representatives/core/widgets/parl_avatar.dart';
@@ -188,13 +189,61 @@ class _MessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              message.text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: fromRep ? Colors.white : AppColors.textPrimary,
-                    height: 1.65,
+            if (message.hasAttachment) ...[
+              if (message.isImageAttachment)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 220, minWidth: 160),
+                    child: AppCachedNetworkImage(
+                      imageUrl: message.attachmentUrl!.trim(),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-            ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: fromRep
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : AppColors.background,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.insert_drive_file_rounded,
+                        size: 20,
+                        color: fromRep ? Colors.white : AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          message.attachmentName ?? 'فایل پیوست',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: fromRep ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (message.text.trim().isNotEmpty) const SizedBox(height: 6),
+            ],
+            if (message.text.trim().isNotEmpty)
+              Text(
+                message.text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: fromRep ? Colors.white : AppColors.textPrimary,
+                      height: 1.65,
+                    ),
+              ),
             const SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,

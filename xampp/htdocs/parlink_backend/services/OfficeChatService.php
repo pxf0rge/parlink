@@ -93,6 +93,126 @@ final class OfficeChatService
     }
 
     /**
+     * آپلود و ارسال پیوست (تصویر یا فایل) در گفتگوی دفتر نماینده.
+     *
+     * @param array<string, mixed> $file
+     * @return array<string, mixed>
+     */
+    public function uploadAttachment(array $user, int $peerUserId, array $file, ?string $note = null): array
+    {
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($err === UPLOAD_ERR_NO_FILE || $tmpPath === '') {
+            throw new RuntimeException('ATTACHMENT_MISSING');
+        }
+        if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($tmpPath)) {
+            throw new RuntimeException('ATTACHMENT_UPLOAD_FAILED');
+        }
+        $size = (int) ($file['size'] ?? 0);
+        if ($size <= 0 || $size > 15 * 1024 * 1024) {
+            throw new RuntimeException('ATTACHMENT_TOO_LARGE');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpPath);
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/jpg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/gif' => 'gif',
+            'application/pdf' => 'pdf',
+            'application/msword' => 'doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'text/plain' => 'txt',
+            'application/zip' => 'zip',
+            'application/x-zip-compressed' => 'zip',
+        ];
+        $originalName = basename((string) ($file['name'] ?? 'attachment'));
+        $extFromName = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $ext = $allowedMimes[$mime] ?? null;
+        if ($ext === null && in_array($extFromName, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'doc', 'docx', 'txt', 'zip'], true)) {
+            $ext = $extFromName === 'jpeg' ? 'jpg' : $extFromName;
+            if ($mime === '' || $mime === 'application/octet-stream') {
+                $mime = match ($ext) {
+                    'jpg' => 'image/jpeg',
+                    'png' => 'image/png',
+                    'webp' => 'image/webp',
+                    'gif' => 'image/gif',
+                    'pdf' => 'application/pdf',
+                    'doc' => 'application/msword',
+                    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'txt' => 'text/plain',
+                    'zip' => 'application/zip',
+                    default => 'application/octet-stream',
+                };
+            }
+        }
+        if ($ext === null) {
+            throw new RuntimeException('ATTACHMENT_INVALID_TYPE');
+        }
+
+        [$citizenId, $repId] = $this->resolveThreadPair($user, $peerUserId, forPost: true);
+        $senderId = (int) ($user['id'] ?? 0);
+
+        $uploadDir = dirname(__DIR__) . '/uploads/office-chat';
+        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+            throw new RuntimeException('ATTACHMENT_UPLOAD_FAILED');
+        }
+
+        $safeName = preg_replace('/[^\p{L}\p{N}\.\-_]+/u', '_', $originalName) ?: ('file.' . $ext);
+        $safeName = mb_substr($safeName, 0, 120);
+        $filename = 'ochat_u' . $senderId . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+        $target = $uploadDir . DIRECTORY_SEPARATOR . $filename;
+        if (!move_uploaded_file($tmpPath, $target)) {
+            throw new RuntimeException('ATTACHMENT_UPLOAD_FAILED');
+        }
+
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = trim((string) ($_SERVER['HTTP_HOST'] ?? 'parlinkapp.ir'));
+        $url = $scheme . '://' . $host . '/parlink_backend/uploads/office-chat/' . $filename;
+
+        $body = trim((string) ($note ?? ''));
+        $id = $this->messages->create($citizenId, $repId, $senderId, $body, [
+            'url' => $url,
+            'name' => $safeName,
+            'mime' => $mime,
+            'size' => $size,
+        ]);
+        $row = $this->messages->findById($id);
+        if ($row === null) {
+            throw new RuntimeException('MESSAGE_NOT_FOUND');
+        }
+
+        $preview = $body !== '' ? mb_substr($body, 0, 140) : ('پیوست: ' . $safeName);
+        $role = (string) ($user['role'] ?? '');
+        if ($role === 'citizen' || $role === '') {
+            $this->notifications?->notifyOfficeStaff(
+                $repId,
+                'messages',
+                'پیام جدید از شهروند',
+                $preview,
+                'conversation',
+                (string) $citizenId,
+                'chat:' . $citizenId . ':' . $id,
+                'notifyOnMessages',
+            );
+        } else {
+            $this->notifications?->notifyUser(
+                $citizenId,
+                'messages',
+                'پیام جدید از دفتر نماینده',
+                $preview,
+                'conversation',
+                (string) $repId,
+                'chat-office:' . $repId . ':' . $id,
+                'notifyOnMessages',
+            );
+        }
+        return $this->serializeMessage($row, $senderId);
+    }
+
+    /**
      * صف گفتگوهای دفتر نماینده.
      *
      * @return list<array<string, mixed>>
@@ -229,6 +349,10 @@ final class OfficeChatService
             'senderRole' => (string) ($row['sender_role'] ?? ''),
             'citizenUserId' => (int) $row['citizen_user_id'],
             'representativeUserId' => (int) $row['representative_user_id'],
+            'attachmentUrl' => isset($row['attachment_url']) && $row['attachment_url'] ? (string) $row['attachment_url'] : null,
+            'attachmentName' => isset($row['attachment_name']) && $row['attachment_name'] ? (string) $row['attachment_name'] : null,
+            'attachmentMime' => isset($row['attachment_mime']) && $row['attachment_mime'] ? (string) $row['attachment_mime'] : null,
+            'attachmentSize' => isset($row['attachment_size']) && $row['attachment_size'] !== null ? (int) $row['attachment_size'] : null,
         ];
     }
 }

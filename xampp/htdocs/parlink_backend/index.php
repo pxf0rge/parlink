@@ -642,6 +642,8 @@ $router->get('/api/office-chats/{peerId}/messages', static fn (array $params) =>
 
 $router->post('/api/office-chats/{peerId}/messages', static fn (array $params) => $authMiddleware->handle(static fn (array $user) => $officeChat->post($user, (string) $params['peerId'])));
 
+$router->post('/api/office-chats/{peerId}/attachment', static fn (array $params) => $authMiddleware->handle(static fn (array $user) => $officeChat->uploadAttachment($user, (string) $params['peerId'])));
+
 $router->post('/api/office-chats/{peerId}/read', static fn (array $params) => $authMiddleware->handle(static fn (array $user) => $officeChat->read($user, (string) $params['peerId'])));
 
 

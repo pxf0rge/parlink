@@ -44,6 +44,19 @@ final class OfficeChatController
         }
     }
 
+    public function uploadAttachment(array $user, string $peerId): void
+    {
+        try {
+            $file = $_FILES['file'] ?? $_FILES['attachment'] ?? [];
+            $note = isset($_POST['body']) ? (string) $_POST['body'] : (isset($_POST['note']) ? (string) $_POST['note'] : null);
+            Response::success([
+                'message' => $this->service->uploadAttachment($user, (int) $peerId, $file, $note),
+            ], 201);
+        } catch (RuntimeException $e) {
+            $this->fail($e);
+        }
+    }
+
     public function read(array $user, string $peerId): void
     {
         try {
@@ -74,6 +87,10 @@ final class OfficeChatController
             'CITIZEN_NOT_FOUND' => [404, 'شهروند یافت نشد.'],
             'INVALID_BODY' => [422, 'متن پیام معتبر نیست.'],
             'MESSAGE_NOT_FOUND' => [404, 'پیام یافت نشد.'],
+            'ATTACHMENT_MISSING' => [422, 'فایلی انتخاب نشده است.'],
+            'ATTACHMENT_TOO_LARGE' => [422, 'حجم فایل بیش از ۱۵ مگابایت است.'],
+            'ATTACHMENT_INVALID_TYPE' => [422, 'فرمت فایل مجاز نیست.'],
+            'ATTACHMENT_UPLOAD_FAILED' => [500, 'بارگذاری فایل ناموفق بود.'],
             'FORBIDDEN' => [403, 'دسترسی مجاز نیست.'],
         ];
         [$status, $message] = $map[$e->getMessage()] ?? [400, 'درخواست ناموفق بود.'];

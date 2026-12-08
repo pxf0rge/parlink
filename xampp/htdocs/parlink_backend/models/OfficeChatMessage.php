@@ -12,19 +12,31 @@ final class OfficeChatMessage
     {
     }
 
-    public function create(int $citizenUserId, int $representativeUserId, int $senderUserId, string $body): int
-    {
+    /** @param array{url?:string,name?:string,mime?:string,size?:int}|null $attachment */
+    public function create(
+        int $citizenUserId,
+        int $representativeUserId,
+        int $senderUserId,
+        string $body,
+        ?array $attachment = null,
+    ): int {
         $stmt = $this->db->prepare(
             'INSERT INTO office_chat_messages
-                (citizen_user_id, representative_user_id, sender_user_id, body)
+                (citizen_user_id, representative_user_id, sender_user_id, body,
+                 attachment_url, attachment_name, attachment_mime, attachment_size)
              VALUES
-                (:citizen_user_id, :representative_user_id, :sender_user_id, :body)'
+                (:citizen_user_id, :representative_user_id, :sender_user_id, :body,
+                 :attachment_url, :attachment_name, :attachment_mime, :attachment_size)'
         );
         $stmt->execute([
             'citizen_user_id' => $citizenUserId,
             'representative_user_id' => $representativeUserId,
             'sender_user_id' => $senderUserId,
             'body' => $body,
+            'attachment_url' => $attachment['url'] ?? null,
+            'attachment_name' => $attachment['name'] ?? null,
+            'attachment_mime' => $attachment['mime'] ?? null,
+            'attachment_size' => $attachment['size'] ?? null,
         ]);
         return (int) $this->db->lastInsertId();
     }

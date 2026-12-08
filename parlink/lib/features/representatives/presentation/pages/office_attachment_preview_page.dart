@@ -1,17 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
-/// صفحه پیش‌نمایش سند A4 قبل از ارسال (SCR_03)
+/// صفحه پیش‌نمایش پیوست قبل از ارسال به دفتر نماینده (SCR_03)
 class OfficeAttachmentPreviewPage extends StatefulWidget {
   const OfficeAttachmentPreviewPage({
-    this.officeName = 'دفتر مریم راد',
-    this.fileName = 'توضیح کتابخانه.pdf',
-    this.pagesCount = '۲ صفحه PDF',
+    this.officeName = 'دفتر نماینده',
+    this.fileName = '',
+    this.pagesCount = '',
+    this.filePath,
     super.key,
   });
 
   final String officeName;
   final String fileName;
   final String pagesCount;
+  final String? filePath;
 
   @override
   State<OfficeAttachmentPreviewPage> createState() =>
@@ -28,9 +32,19 @@ class _OfficeAttachmentPreviewPageState
     super.dispose();
   }
 
+  bool get _isImage {
+    final target = (widget.filePath ?? widget.fileName).toLowerCase();
+    return target.endsWith('.jpg') ||
+        target.endsWith('.jpeg') ||
+        target.endsWith('.png') ||
+        target.endsWith('.webp') ||
+        target.endsWith('.gif');
+  }
+
   void _submit() {
     Navigator.of(context).pop({
       'fileName': widget.fileName,
+      'filePath': widget.filePath,
       'pagesCount': widget.pagesCount,
       'note': _noteController.text.trim(),
     });
@@ -103,11 +117,7 @@ class _OfficeAttachmentPreviewPageState
                               ),
                             ),
                             TextButton(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('فایل جدیدی انتخاب شد.')),
-                                );
-                              },
+                              onPressed: () => Navigator.of(context).pop({'reselect': true}),
                               child: const Text(
                                 'انتخاب دیگر',
                                 style: TextStyle(
@@ -122,6 +132,23 @@ class _OfficeAttachmentPreviewPageState
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (_isImage &&
+                          widget.filePath != null &&
+                          File(widget.filePath!).existsSync()) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            constraints: const BoxConstraints(maxHeight: 320),
+                            color: Colors.black12,
+                            child: Image.file(
+                              File(widget.filePath!),
+                              fit: BoxFit.contain,
+                              width: double.infinity,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
 
                       // فیلد یادداشت اختیاری
                       Container(

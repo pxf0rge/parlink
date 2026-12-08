@@ -584,6 +584,47 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** The fake preview box is removed from `OfficeAttachmentPreviewPage`.
 
+---
+
+### Change #21
+
+- **Date:** 2026-12-08 21:02 (+03:30)
+- **Request:** Fix office chat attachments sending only filename text instead of uploading and rendering real images/files ("پیوست تصویر به صورت متن ارسال می شود. پویست فایل هم فقط اسم فایل ارسال میشه . این ها باید درست بشن").
+- **Objective:** Implement real multipart file/image upload, storage, database persistence, and rich image/file rendering across backend, citizen app (`parlink`), and representative app (`representatives`).
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\models\OfficeChatMessage.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\OfficeChatService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\OfficeChat\OfficeChatController.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\index.php`
+  - `c:\Parlink\parlink\lib\features\representatives\domain\models\office_chat_message.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\data\office_chat_repository.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\office_attachment_preview_page.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\representative_office_chat_page.dart`
+  - `c:\Parlink\representatives\lib\domain\models\message.dart`
+  - `c:\Parlink\representatives\lib\core\api\office_citizen_api.dart`
+  - `c:\Parlink\representatives\lib\presentation\messages\conversation_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\database\office_chat_attachments_migration.sql`
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Office Chat API, Citizen Office Chat (`parlink`), Representative Office Chat (`representatives`).
+- **Technical Details:**
+  - Added `attachment_url`, `attachment_name`, `attachment_mime`, `attachment_size` to `office_chat_messages` (`office_chat_attachments_migration.sql`, applied on production MySQL).
+  - Added `POST /api/office-chats/{peerId}/attachment` (`OfficeChatController::uploadAttachment`, `OfficeChatService::uploadAttachment`) validating `<= 15MB` and allowed image/document types (`jpg/png/webp/gif/pdf/doc/docx/txt/zip`), storing under `uploads/office-chat/`, and returning serialized attachment metadata on all messages.
+  - Updated `OfficeChatRepository.uploadAttachment()` (multipart POST with Bearer token), `OfficeAttachmentPreviewPage` (displays real `Image.file` preview for picked images and `"انتخاب دیگر"` re-selection), and `RepresentativeOfficeChatPage` (passes local file path, uploads via `uploadAttachment`, and renders `CachedNetworkImage` with tap-to-zoom fullscreen viewer for images and file card for documents).
+  - Updated `representatives` (`ChatMessage`, `OfficeCitizenApi`, `ConversationPage`) to also parse and render citizen image/file attachments.
+  - Selectively deployed backend files via `tools/deploy_backend.py` (backup at `/var/backups/parlinkapp/20261208_205621_backend`).
+- **Dependencies:** Backend & DB live now; citizen/rep UI changes take effect on the next APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment & analysis.
+- **Tests & Post-Deployment Verification:**
+  - Local and remote `php -l` on all 4 PHP files — passed; `deploy_backend.py` uploaded 5 files, Health HTTP `200`, remote services `active`, `SHOW COLUMNS FROM office_chat_messages` verified all 4 new columns.
+  - `flutter analyze --no-pub` on modified `parlink` and `representatives` Dart files — verified.
+- **Deployment:** **Deployed & DB Migrated Successfully** (`parlinkapp.ir` backend + `office_chat_messages` schema).
+- **Result:** Office chat now uploads real images and files and renders them as images/file cards instead of filename text.
+
+
 
 
 

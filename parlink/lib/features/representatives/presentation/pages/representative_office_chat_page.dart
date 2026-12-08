@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,6 +24,10 @@ class ChatDisplayMessage {
     this.officerTitle,
     this.fileName,
     this.pagesCount,
+    this.attachmentUrl,
+    this.attachmentName,
+    this.attachmentMime,
+    this.attachmentSize,
     this.isFailed = false,
     this.time = '۰۹:۱۰',
     this.isSeen = true,
@@ -34,9 +41,27 @@ class ChatDisplayMessage {
   final String? officerTitle;
   final String? fileName;
   final String? pagesCount;
+  final String? attachmentUrl;
+  final String? attachmentName;
+  final String? attachmentMime;
+  final int? attachmentSize;
   final bool isFailed;
   final String time;
   final bool isSeen;
+
+  bool get hasAttachment =>
+      attachmentUrl != null && attachmentUrl!.trim().isNotEmpty;
+
+  bool get isImageAttachment {
+    final mime = (attachmentMime ?? '').toLowerCase();
+    if (mime.startsWith('image/')) return true;
+    final target = (attachmentUrl ?? attachmentName ?? fileName ?? '').toLowerCase();
+    return target.endsWith('.jpg') ||
+        target.endsWith('.jpeg') ||
+        target.endsWith('.png') ||
+        target.endsWith('.webp') ||
+        target.endsWith('.gif');
+  }
 }
 
 /// صفحه چت اختصاصی با دفتر نماینده (SCR_02)
@@ -104,6 +129,10 @@ class _RepresentativeOfficeChatPageState
           : (sender.isNotEmpty ? sender : 'دفتر ${widget.representativeName}'),
       time: _formatTime(m.createdAt),
       isSeen: m.isSeen,
+      attachmentUrl: m.attachmentUrl,
+      attachmentName: m.attachmentName,
+      attachmentMime: m.attachmentMime,
+      attachmentSize: m.attachmentSize,
     );
   }
 
@@ -327,7 +356,12 @@ class _RepresentativeOfficeChatPageState
       final files = await FilePicker.pickFiles(type: FileType.any);
       if (files.isEmpty || !mounted) return;
       final file = files.first;
-      await _openPreviewScreen(file.name, 'فایل انتخاب‌شده');
+      final path = (file.path ?? '').trim();
+      if (path.isEmpty) {
+        _showSnack('مسیر فایل در دسترس نیست.');
+        return;
+      }
+      await _openPreviewScreen(file.name, 'فایل انتخاب‌شده', path);
     } catch (_) {
       if (mounted) _showSnack('انتخاب فایل ناموفق بود.');
     }
@@ -342,32 +376,48 @@ class _RepresentativeOfficeChatPageState
       );
       if (picked == null || !mounted) return;
       final name = picked.name.isNotEmpty ? picked.name : 'image.jpg';
-      await _openPreviewScreen(name, 'تصویر انتخاب‌شده');
+      await _openPreviewScreen(name, 'تصویر انتخاب‌شده', picked.path);
     } catch (_) {
       if (mounted) _showSnack('انتخاب تصویر ناموفق بود.');
     }
   }
 
-  Future<void> _openPreviewScreen(String fileName, String pagesCount) async {
+  Future<void> _openPreviewScreen(
+    String fileName,
+    String pagesCount,
+    String filePath,
+  ) async {
     final result = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
         builder: (_) => OfficeAttachmentPreviewPage(
           officeName: 'دفتر ${widget.representativeName}',
           fileName: fileName,
           pagesCount: pagesCount,
+          filePath: filePath,
         ),
       ),
     );
 
-    if (result != null && mounted && widget.representativeId > 0) {
-      final chosenName = result['fileName'] as String? ?? fileName;
+    if (result == null || !mounted) return;
+    if (result['reselect'] == true) {
+      _openAttachmentModal();
+      return;
+    }
+
+    if (widget.representativeId > 0) {
+      final chosenPath = (result['filePath'] as String? ?? filePath).trim();
       final note = (result['note'] as String? ?? '').trim();
-      final text = note.isNotEmpty
-          ? 'پیوست: $chosenName\n$note'
-          : 'پیوست: $chosenName';
+      if (chosenPath.isEmpty) {
+        _showSnack('فایل انتخاب‌شده معتبر نیست.');
+        return;
+      }
       setState(() => _sending = true);
       try {
-        final sent = await _repo.sendMessage(widget.representativeId, text);
+        final sent = await _repo.uploadAttachment(
+          widget.representativeId,
+          File(chosenPath),
+          note: note.isEmpty ? null : note,
+        );
         if (!mounted) return;
         setState(() {
           _messages.add(_toDisplayMessage(sent));
@@ -607,15 +657,20 @@ class _RepresentativeOfficeChatPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              msg.body,
-              style: const TextStyle(
-                fontFamily: 'Vazirmatn',
-                fontSize: 13,
-                color: Colors.white,
-                height: 1.45,
+            if (msg.hasAttachment) ...[
+              _buildAttachmentContent(msg, fromMe: true),
+              if (msg.body.trim().isNotEmpty) const SizedBox(height: 8),
+            ],
+            if (msg.body.trim().isNotEmpty)
+              Text(
+                msg.body,
+                style: const TextStyle(
+                  fontFamily: 'Vazirmatn',
+                  fontSize: 13,
+                  color: Colors.white,
+                  height: 1.45,
+                ),
               ),
-            ),
             const SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -703,15 +758,20 @@ class _RepresentativeOfficeChatPageState
                 ],
               ),
             const SizedBox(height: 6),
-            Text(
-              msg.body,
-              style: const TextStyle(
-                fontFamily: 'Vazirmatn',
-                fontSize: 13,
-                color: Color(0xFF0F2925),
-                height: 1.45,
+            if (msg.hasAttachment) ...[
+              _buildAttachmentContent(msg, fromMe: false),
+              if (msg.body.trim().isNotEmpty) const SizedBox(height: 8),
+            ],
+            if (msg.body.trim().isNotEmpty)
+              Text(
+                msg.body,
+                style: const TextStyle(
+                  fontFamily: 'Vazirmatn',
+                  fontSize: 13,
+                  color: Color(0xFF0F2925),
+                  height: 1.45,
+                ),
               ),
-            ),
             const SizedBox(height: 4),
             Align(
               alignment: Alignment.bottomLeft,
@@ -728,6 +788,129 @@ class _RepresentativeOfficeChatPageState
         ),
       ),
     );
+  }
+
+  Widget _buildAttachmentContent(
+    ChatDisplayMessage msg, {
+    required bool fromMe,
+  }) {
+    final url = (msg.attachmentUrl ?? '').trim();
+    final name = (msg.attachmentName ?? msg.fileName ?? 'فایل پیوست').trim();
+    if (msg.isImageAttachment) {
+      return GestureDetector(
+        onTap: () => _openImagePreview(url, name),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 220, minWidth: 160),
+            child: CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.cover,
+              placeholder: (_, _) => Container(
+                height: 140,
+                color: Colors.black12,
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(strokeWidth: 2),
+              ),
+              errorWidget: (_, _, _) => Container(
+                height: 100,
+                color: Colors.black12,
+                alignment: Alignment.center,
+                child: const Icon(Icons.broken_image_outlined),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final sizeLabel = _formatBytes(msg.attachmentSize);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: fromMe
+            ? Colors.white.withValues(alpha: 0.14)
+            : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.insert_drive_file_rounded,
+            size: 24,
+            color: fromMe ? Colors.white : const Color(0xFF055B53),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Vazirmatn',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: fromMe ? Colors.white : const Color(0xFF0F2925),
+                  ),
+                ),
+                if (sizeLabel.isNotEmpty)
+                  Text(
+                    sizeLabel,
+                    style: TextStyle(
+                      fontFamily: 'Vazirmatn',
+                      fontSize: 10.5,
+                      color: fromMe
+                          ? Colors.white.withValues(alpha: 0.8)
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openImagePreview(String url, String title) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => Dialog.fullscreen(
+        backgroundColor: Colors.black.withValues(alpha: 0.94),
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              top: 40,
+              right: 16,
+              child: IconButton(
+                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatBytes(int? bytes) {
+    if (bytes == null || bytes <= 0) return '';
+    if (bytes < 1024) return PersianDigits.toPersian('$bytes بایت');
+    if (bytes < 1024 * 1024) {
+      return PersianDigits.toPersian('${(bytes / 1024).toStringAsFixed(0)} کیلوبایت');
+    }
+    return PersianDigits.toPersian('${(bytes / (1024 * 1024)).toStringAsFixed(1)} مگابایت');
   }
 
   Widget _buildDocumentMessageBubble(ChatDisplayMessage msg) {

@@ -101,6 +101,7 @@ abstract final class OfficeCitizenApi {
       final list = data['messages'] as List<dynamic>? ?? const [];
       return list.whereType<Map<String, dynamic>>().map((j) {
         final seenAtStr = (j['seenAt'] ?? '').toString();
+        final rawSize = j['attachmentSize'] ?? j['attachment_size'];
         return ChatMessage(
           id: (j['id'] ?? '').toString(),
           text: (j['body'] ?? '').toString(),
@@ -108,6 +109,13 @@ abstract final class OfficeCitizenApi {
           fromRep: j['fromMe'] == true,
           isSeen: j['isSeen'] == true || seenAtStr.isNotEmpty,
           seenAt: seenAtStr.isNotEmpty ? DateTime.tryParse(seenAtStr) : null,
+          attachmentUrl: (j['attachmentUrl'] ?? j['attachment_url'])?.toString(),
+          attachmentName:
+              (j['attachmentName'] ?? j['attachment_name'])?.toString(),
+          attachmentMime:
+              (j['attachmentMime'] ?? j['attachment_mime'])?.toString(),
+          attachmentSize:
+              rawSize is num ? rawSize.toInt() : int.tryParse('$rawSize'),
         );
       }).toList();
     } catch (_) {
