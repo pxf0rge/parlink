@@ -368,6 +368,36 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild to distribute to devices).
 - **Result:** Resolved the `OVERFLOWED BY 3.9 PIXELS` RenderFlex overflow in `RepPublicPage`.
 
+---
+
+### Change #13
+
+- **Date:** 2026-12-08 19:16 (+03:30)
+- **Request:** Improve the representative public meetings inbox ("کارتابل ملاقات های مردمی در بخش نماینده، باید بتواند جزئیات درخواست ملاقات را کامل ببیند و سپس بتواند تایید کند یا زمان دیگری رو پیشنهاد بده").
+- **Objective:** Add a full meeting detail view (request details, method, citizen description, attachments, offered time, location/room, coordinator, and action logs), proper error reporting on confirm/offer-slot actions, and quick slot/address confirmation dialogs.
+- **Modified Files:**
+  - `c:\Parlink\representatives\lib\core\api\meetings_api.dart`
+  - `c:\Parlink\representatives\lib\presentation\meetings\rep_meetings_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Meetings Inbox (`representatives/lib/core/api/meetings_api.dart`, `representatives/lib/presentation/meetings/rep_meetings_page.dart`).
+- **Technical Details:**
+  - `MeetingsApi`: added `fetchRepMeetingsOrNull()`, `fetchMeetingDetail(int id)` (`GET /api/meetings/$id`), and changed `offerSlot` and `confirm` to return `({bool ok, String? message})` parsing backend error messages instead of silently ignoring failures.
+  - `RepMeetingsPage`:
+    - Displays accurate status badges (`pending`, `awaiting_user`, `confirmed`, `cancelled`, `completed`), meeting method (`حضوری` / `تلفنی` / `برخط`), 2-line preview of `note`, and offered slot when `awaiting_user`; removed silent fallback to fake demo meetings when the API returns an empty list.
+    - Added `_MeetingDetailSheet` (`جزئیات کامل`) loading full meeting details + `logs` and showing citizen info, method, requested & offered slots, location/lobby room, coordinator, full `note`, attachment URL, and action history, with `تأیید جلسه` and `پیشنهاد زمان دیگر` buttons inside the sheet.
+    - Upgraded `_confirmMeeting` (allows reviewing/editing `location_address` or `online_lobby_room`) and `_offerSlot` (pre-fills requested day/slot, provides quick slot chips, validates non-empty inputs, and checks `result.ok` before showing success).
+- **Dependencies:** Takes effect on the next APK build (`parlink` embeds `representatives`); backend `/api/rep/meetings`, `/api/meetings/{id}`, `/api/rep/meetings/{id}/offer`, and `/api/rep/meetings/{id}/confirm` already exist.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after analysis (`meetings_api.dart`, `rep_meetings_page.dart`, `CHANGES_MADE.md`).
+- **Tests:**
+  - `flutter analyze --no-pub lib/core/api/meetings_api.dart lib/presentation/meetings/rep_meetings_page.dart` — verified.
+- **Deployment:** Not Required (Flutter client change; requires APK rebuild).
+- **Result:** Representatives can now view complete meeting request details and confirm or propose an alternative time slot reliably.
+
+
 
 
 
