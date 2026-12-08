@@ -361,16 +361,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
-  Future<void> _openLinkPhone() async {
+  Future<void> _openLinkPhone({bool isChange = false}) async {
     final linked = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LinkPhonePage()),
+      MaterialPageRoute(builder: (_) => LinkPhonePage(isChange: isChange)),
     );
     if (linked == true && mounted) {
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('شماره موبایل با موفقیت ثبت شد.'),
+        SnackBar(
+          content: Text(
+            isChange
+                ? 'شماره موبایل با موفقیت تغییر کرد.'
+                : 'شماره موبایل با موفقیت ثبت شد.',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -528,7 +532,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               _phoneNumber!.trim().isNotEmpty)
                             _PhoneCard(
                               phone: _phoneNumber!,
-                              onChange: _openLinkPhone,
+                              onChange: () => _openLinkPhone(isChange: true),
                             )
                           else
                             OutlinedButton.icon(

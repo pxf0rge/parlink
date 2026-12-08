@@ -9,14 +9,16 @@ import 'package:parlink/features/auth/data/auth_repository.dart';
 import 'package:parlink/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:parlink/features/splash/presentation/widgets/splash_background.dart';
 
-/// Step 2: verify OTP and link phone to the authenticated account.
+/// Step 2: verify OTP and link or change phone on the authenticated account.
 class LinkPhoneOtpPage extends StatefulWidget {
   const LinkPhoneOtpPage({
     super.key,
     required this.phoneNumber,
+    this.isChange = false,
   });
 
   final String phoneNumber;
+  final bool isChange;
 
   @override
   State<LinkPhoneOtpPage> createState() => _LinkPhoneOtpPageState();
@@ -132,10 +134,17 @@ class _LinkPhoneOtpPageState extends State<LinkPhoneOtpPage>
 
     setState(() => _loading = true);
     try {
-      await _auth.verifyLinkPhone(
-        phoneNumber: widget.phoneNumber,
-        code: code,
-      );
+      if (widget.isChange) {
+        await _auth.verifyChangePhone(
+          phoneNumber: widget.phoneNumber,
+          code: code,
+        );
+      } else {
+        await _auth.verifyLinkPhone(
+          phoneNumber: widget.phoneNumber,
+          code: code,
+        );
+      }
       if (!mounted) return;
       setState(() {
         _success = true;
@@ -165,9 +174,15 @@ class _LinkPhoneOtpPageState extends State<LinkPhoneOtpPage>
   Future<void> _resend() async {
     setState(() => _resending = true);
     try {
-      await _auth.sendLinkPhoneOtp(
-        phoneNumber: widget.phoneNumber,
-      );
+      if (widget.isChange) {
+        await _auth.sendChangePhoneOtp(
+          phoneNumber: widget.phoneNumber,
+        );
+      } else {
+        await _auth.sendLinkPhoneOtp(
+          phoneNumber: widget.phoneNumber,
+        );
+      }
       _startTimer();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

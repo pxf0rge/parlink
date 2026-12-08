@@ -231,6 +231,40 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
 - **Result:** Resolved production `502 Bad Gateway` on `/parlink_backend/api/laws/chat`; the AI Laws assistant in the app now connects and responds normally.
 
+---
+
+### Change #8
+
+- **Date:** 2026-12-08 18:35 (+03:30)
+- **Request:** Fix "صفحه تغییر شماره موبایل میگه شماره موبایل برای این حساب ثبت شده است. من میدونم که ثبت شده باید اگر ثبت شده بشه تغییرش داد" (allow changing an already-linked phone number).
+- **Objective:** Enable changing an existing verified phone number both for existing citizen APK builds (via `/api/auth/phone/send` + `/api/auth/phone/verify` backend delegation) and for future builds (dedicated `isChange` UI and `/api/auth/phone/change/*` endpoints in `parlink`).
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\AuthService.php`
+  - `c:\Parlink\parlink\lib\features\auth\data\auth_repository.dart`
+  - `c:\Parlink\parlink\lib\features\profile\presentation\pages\link_phone_page.dart`
+  - `c:\Parlink\parlink\lib\features\profile\presentation\pages\link_phone_otp_page.dart`
+  - `c:\Parlink\parlink\lib\features\profile\presentation\pages\edit_profile_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Auth (`services/AuthService.php`) and Citizen App Profile/Phone Flow (`parlink/lib/features/auth/`, `parlink/lib/features/profile/`).
+- **Technical Details:**
+  - `parlink/lib/features/profile/presentation/pages/link_phone_page.dart` and `link_phone_otp_page.dart` previously always called `/api/auth/phone/send` and `/api/auth/phone/verify`, which threw `PHONE_ALREADY_LINKED` (`'شماره موبایل قبلاً برای این حساب ثبت شده است.'`) whenever the user already had a phone number.
+  - Updated `AuthService::sendLinkPhoneOtp()` and `AuthService::verifyLinkPhone()` in `services/AuthService.php` so that when `!empty($user['phone_number'])`, they delegate to `sendChangePhoneOtp()` and `verifyChangePhone()` (keeping `PHONE_UNCHANGED`, `PHONE_ALREADY_EXISTS`, and OTP verification checks intact and returning profile completion metadata). This immediately fixes already-installed APKs as well.
+  - Added `sendChangePhoneOtp()` and `verifyChangePhone()` to `AuthRepository` (`auth_repository.dart`), added `isChange` support and updated labels (`تغییر شماره موبایل` / `شماره موبایل جدید خود را وارد کنید`) in `LinkPhonePage` and `LinkPhoneOtpPage`, and updated `EditProfilePage._PhoneCard.onChange` to pass `isChange: true`.
+  - Selectively deployed `services/AuthService.php` via `tools/deploy_backend.py` (pre-overwrite backup at `/var/backups/parlinkapp/20261208_183529_backend`).
+- **Dependencies:** Backend `/api/auth/phone/change/send` and `/api/auth/phone/change/verify` routes in `index.php` / `AuthController.php`.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment and verification.
+- **Tests & Post-Deployment Verification:**
+  - Local `php -l` and remote `php -l` on `AuthService.php` — passed (`No syntax errors detected`).
+  - Selective deployment via `python c:\Parlink\tools\deploy_backend.py services/AuthService.php` — backed up 1 file, uploaded 1 file, Health HTTP `200`, remote `nginx`/`php8.3-fpm`/`mysql` all `active`.
+  - `flutter analyze --no-pub` on the 4 modified `parlink` Dart files — verified.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/services/AuthService.php`).
+- **Result:** Users with an existing phone number can now change it via OTP without hitting `PHONE_ALREADY_LINKED`.
+
+
 
 
 

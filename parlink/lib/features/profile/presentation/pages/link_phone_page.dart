@@ -8,9 +8,11 @@ import 'package:parlink/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:parlink/features/profile/presentation/pages/link_phone_otp_page.dart';
 import 'package:parlink/features/splash/presentation/widgets/splash_background.dart';
 
-/// Step 1: collect phone number for linking to an authenticated account.
+/// Step 1: collect phone number for linking or changing on an authenticated account.
 class LinkPhonePage extends StatefulWidget {
-  const LinkPhonePage({super.key});
+  const LinkPhonePage({super.key, this.isChange = false});
+
+  final bool isChange;
 
   @override
   State<LinkPhonePage> createState() => _LinkPhonePageState();
@@ -61,12 +63,17 @@ class _LinkPhonePageState extends State<LinkPhonePage>
 
     setState(() => _loading = true);
     try {
-      await _auth.sendLinkPhoneOtp(phoneNumber: phone);
+      if (widget.isChange) {
+        await _auth.sendChangePhoneOtp(phoneNumber: phone);
+      } else {
+        await _auth.sendLinkPhoneOtp(phoneNumber: phone);
+      }
       if (!mounted) return;
       final linked = await Navigator.of(context).push<bool>(
         PageRouteBuilder<bool>(
           pageBuilder: (_, animation, secondaryAnimation) => LinkPhoneOtpPage(
             phoneNumber: phone,
+            isChange: widget.isChange,
           ),
           transitionsBuilder: (_, animation, secondaryAnimation, child) {
             return FadeTransition(
@@ -106,7 +113,10 @@ class _LinkPhonePageState extends State<LinkPhonePage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: parlinkAppBar(context, title: 'ثبت شماره موبایل'),
+      appBar: parlinkAppBar(
+        context,
+        title: widget.isChange ? 'تغییر شماره موبایل' : 'ثبت شماره موبایل',
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -156,7 +166,9 @@ class _LinkPhonePageState extends State<LinkPhonePage>
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          'شماره موبایل خود را وارد کنید',
+                          widget.isChange
+                              ? 'شماره موبایل جدید خود را وارد کنید'
+                              : 'شماره موبایل خود را وارد کنید',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,

@@ -380,7 +380,7 @@ final class AuthService
             throw new RuntimeException('USER_NOT_FOUND');
         }
         if (!empty($user['phone_number'])) {
-            throw new RuntimeException('PHONE_ALREADY_LINKED');
+            return $this->sendChangePhoneOtp($userId, $input);
         }
 
         $phone = $this->normalizePhone((string) ($input['phoneNumber'] ?? $input['phone_number'] ?? ''));
@@ -400,7 +400,19 @@ final class AuthService
             throw new RuntimeException('USER_NOT_FOUND');
         }
         if (!empty($user['phone_number'])) {
-            throw new RuntimeException('PHONE_ALREADY_LINKED');
+            $result = $this->verifyChangePhone($userId, $input);
+            $fresh = $this->users->findById($userId);
+            if ($fresh === null) {
+                throw new RuntimeException('SERVER_ERROR');
+            }
+            $completion = ProfileCompletion::evaluate($fresh);
+            return [
+                'message' => $result['message'],
+                'user' => $result['user'],
+                'profileCompletionPercentage' => $completion['percentage'],
+                'missingProfileFields' => $completion['missingFields'],
+                'profileCompleted' => $completion['isComplete'],
+            ];
         }
 
         $phone = $this->normalizePhone((string) ($input['phoneNumber'] ?? $input['phone_number'] ?? ''));

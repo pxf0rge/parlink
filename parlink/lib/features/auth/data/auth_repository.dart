@@ -224,6 +224,31 @@ class AuthRepository {
     return user;
   }
 
+  /// Send OTP to change an already-linked phone number.
+  Future<void> sendChangePhoneOtp({required String phoneNumber}) async {
+    await _api.post(
+      '/api/auth/phone/change/send',
+      body: {'phoneNumber': phoneNumber},
+    );
+  }
+
+  /// Verify OTP and replace the phone number on the authenticated account.
+  Future<AuthUser> verifyChangePhone({
+    required String phoneNumber,
+    required String code,
+  }) async {
+    final data = await _api.post(
+      '/api/auth/phone/change/verify',
+      body: {
+        'phoneNumber': phoneNumber,
+        'code': code,
+      },
+    );
+    final user = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    await _storage.saveUser(user);
+    return user;
+  }
+
   Future<List<ProvinceOption>> fetchProvinces() async {
     final data = await _api.get('/api/provinces', skipAuth: true);
     final list = data['provinces'] as List<dynamic>? ?? [];
