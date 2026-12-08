@@ -713,6 +713,38 @@
 - **Deployment:** **Deployed, DB Migrated & Crontab Active** (`parlinkapp.ir`).
 - **Result:** Laws crawler now runs automatically every midnight (`00:00` Tehran time) on the headless SSH server, incrementally fetches & AI-rewrites new laws after the last saved DB ID, and reports full execution details in the Admin Panel.
 
+---
+
+### Change #25
+
+- **Date:** 2026-12-09 00:12 (+03:30)
+- **Request:** Completely redesign the public post publishing page in the representative public page section with rich editorial tools ("صفحه انتشار مطلب عمومی در بخش صفحه عمومی نماینده، اصلا ظاهر خوبی نداره و یک فرم ساده خشک و بدون هیچگونه امکانات ویراستاری هست، لطفا این صفحه رو کاملا باز طراحی کن").
+- **Objective:** Replace the plain quick-post dialog and generic form with a dedicated editorial composer (`RepPostComposePage`) featuring formatting toolbar, block-based text/image editing, topic chips, live citizen card preview, and rich formatting rendering across both apps.
+- **Modified Files:**
+  - `c:\Parlink\representatives\lib\presentation\public_page\rep_public_page.dart`
+  - `c:\Parlink\representatives\lib\core\widgets\rich_body_view.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\widgets\rich_body_view.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\representatives\lib\presentation\public_page\rep_post_compose_page.dart`
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Public Page (`representatives/lib/presentation/public_page/`), Rich Body Renderer (`representatives` & `parlink`).
+- **Technical Details:**
+  - Created `RepPostComposePage` with:
+    - Editorial AppBar featuring a live **Preview / Edit** toggle (`پیش‌نمایش` / `ویرایش`) and primary publish action.
+    - Horizontal rich-text formatting toolbar supporting **Heading (`## `)**, **Bold (`**...**`)**, **Quote (`> `)**, **Bullet List (`- `)**, **Divider (`---`)**, **Inline Image insertion** (`RepPostsApi.uploadInlineImage`), and **New Paragraph**.
+    - Representative identity card, topic input with quick topic `ChoiceChip`s, borderless editorial headline input, movable/removable text & image blocks with captions, and live word/character/image counter.
+  - Connected `RepPublicPage._compose()` directly to `RepPostComposePage`.
+  - Upgraded `RichBodyView` in both `representatives` and `parlink` with `_RichFormattedText` to render headings, bold spans, RTL quote callout boxes, bullet lists, and dividers while preserving backward compatibility with `RichBodyCodec`.
+- **Dependencies:** Takes effect on the next APK build (`parlink` embeds `representatives`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub` on all modified/created Dart files in `representatives` and `parlink` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Representatives now have a modern, rich editorial post composer with live preview, and formatted posts render cleanly in both apps.
+
+
 
 
 

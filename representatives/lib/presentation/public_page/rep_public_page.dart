@@ -11,6 +11,7 @@ import 'package:parlink_representatives/core/widgets/rich_body_view.dart';
 import 'package:parlink_representatives/core/widgets/rep_video_player_page.dart';
 import 'package:parlink_representatives/domain/store/mock_store.dart';
 import 'package:parlink_representatives/presentation/activities/rep_activity_report_compose_page.dart';
+import 'package:parlink_representatives/presentation/public_page/rep_post_compose_page.dart';
 import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 
 /// «صفحه عمومی من» — انتشار/حذف/پین مطالب روی API واقعی.
@@ -83,7 +84,7 @@ class _RepPublicPageState extends State<RepPublicPage> {
   Future<void> _openDedicatedPostCompose() async {
     final ok = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => const RepActivityReportComposePage(initialChannel: 'post'),
+        builder: (_) => const RepPostComposePage(),
       ),
     );
     if (ok == true && mounted) await _load();
@@ -233,107 +234,7 @@ class _RepPublicPageState extends State<RepPublicPage> {
     if (ok == true && mounted) await _load();
   }
 
-  Future<void> _compose() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.short_text_rounded),
-              title: const Text('یادداشت یا مطلب سریع'),
-              subtitle: const Text('انتشار سریع متن و عنوان بدون تصویر'),
-              onTap: () => Navigator.pop(context, 'quick'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.article_outlined),
-              title: const Text('مطلب کامل (با عکس بین متن و روند پیگیری)'),
-              subtitle: const Text('پاراگراف‌بندی، تصاویر اختصاصی بین متن و مراحل پیگیری'),
-              onTap: () => Navigator.pop(context, 'rich'),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
 
-    if (choice == null || !mounted) return;
-
-    if (choice == 'rich') {
-      final ok = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(
-          builder: (_) => const RepActivityReportComposePage(initialChannel: 'post'),
-        ),
-      );
-      if (ok == true && mounted) await _load();
-      return;
-    }
-
-    final titleController = TextEditingController();
-    final bodyController = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('انتشار مطلب سریع'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'عنوان مطلب (اختیاری)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: bodyController,
-              maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'متن مطلب (عام و مردمی)',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('انتشار'),
-          ),
-        ],
-      ),
-    );
-
-    if (!mounted || confirmed != true) return;
-    final body = bodyController.text.trim();
-    if (body.isEmpty) {
-      showToast(context, 'متن مطلب نمی‌تواند خالی باشد.');
-      return;
-    }
-
-    try {
-      final post = await RepPostsApi.createPost(
-        title: titleController.text.trim().isEmpty
-            ? null
-            : titleController.text.trim(),
-        body: body,
-      );
-      if (!mounted) return;
-      if (post == null) {
-        showToast(context, 'انتشار مطلب ناموفق بود.');
-        return;
-      }
-      showToast(context, 'مطلب در صفحه عمومی منتشر شد.');
-      await _load();
-    } on RepPostsApiException catch (e) {
-      if (!mounted) return;
-      showToast(context, e.message);
-    }
-  }
 
   Future<void> _composeVideo() async {
     final picker = ImagePicker();
