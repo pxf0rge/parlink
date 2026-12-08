@@ -189,14 +189,14 @@ class ParlinkBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  /// ترتیب با خانه در وسط — هم‌تراز IndexedStack شِل.
+  /// ترتیب با خانه در اولین جایگاه از سمت راست — هم‌تراز IndexedStack شِل.
   static const _items =
       <({String asset, String label, bool center, String identifier})>[
     (
-      asset: ParlinkGlyphs.support,
-      label: 'حمایتی',
-      center: false,
-      identifier: SemanticsIds.shellNavSupport,
+      asset: ParlinkGlyphs.home,
+      label: 'خانه',
+      center: true,
+      identifier: SemanticsIds.shellNavHome,
     ),
     (
       asset: ParlinkGlyphs.people,
@@ -205,10 +205,10 @@ class ParlinkBottomNavigation extends StatelessWidget {
       identifier: SemanticsIds.shellNavRepresentatives,
     ),
     (
-      asset: ParlinkGlyphs.home,
-      label: 'خانه',
-      center: true,
-      identifier: SemanticsIds.shellNavHome,
+      asset: ParlinkGlyphs.support,
+      label: 'حمایتی',
+      center: false,
+      identifier: SemanticsIds.shellNavSupport,
     ),
     (
       asset: ParlinkGlyphs.account,

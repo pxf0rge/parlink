@@ -21,14 +21,14 @@ class AppShellPage extends StatefulWidget {
 }
 
 class _AppShellPageState extends State<AppShellPage> {
-  /// خانه در وسط (ایندکس ۲).
-  int _index = 2;
+  /// خانه به‌عنوان اولین تب از سمت راست (ایندکس ۰).
+  int _index = AppShellNav.homeTab;
   bool _isSharaf = false;
 
   List<Widget> get _tabs => [
-    const SupportHubPage(),
-    const RepresentativesPage(),
     _isSharaf ? const SharafHomeScreen(isStandalone: false) : const HomePage(),
+    const RepresentativesPage(),
+    const SupportHubPage(),
     const ProfilePage(),
   ];
 

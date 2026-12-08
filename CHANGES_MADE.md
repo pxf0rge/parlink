@@ -858,6 +858,34 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** `MyActivityPage` now has a cohesive, polished UI matching the rest of People's Network and the Parlink theme.
 
+---
+
+### Change #30
+
+- **Date:** 2026-12-09 01:36 (+03:30)
+- **Request:** Move the Home button in the bottom navigation bar to the first position from the right, swapping places with Support ("دکمه صفحه خانه در نویگیشن بار باید بیاد اولین دکمه از سمت راست. یعنی جای حمایتی رو بگیره").
+- **Objective:** Swap `homeTab` (index 0) and `supportTab` (index 2) across `AppShellNav`, `AppShellPage`, and `ParlinkBottomNavigation`.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\core\router\app_shell_nav.dart`
+  - `c:\Parlink\parlink\lib\core\router\app_shell_page.dart`
+  - `c:\Parlink\parlink\lib\features\home\presentation\widgets\home_sections.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** App Shell & Bottom Navigation (`parlink/lib/core/router/`, `parlink/lib/features/home/presentation/widgets/`).
+- **Technical Details:**
+  - `AppShellNav`: updated `homeTab = 0` and `supportTab = 2` (keeping `representativesTab = 1` and `profileTab = 3`).
+  - `AppShellPage`: updated initial `_index = AppShellNav.homeTab` and reordered `_tabs` (`HomePage`/`SharafHomeScreen` at index 0, `SupportHubPage` at index 2).
+  - `ParlinkBottomNavigation`: reordered `_items` so `خانه` is at index 0 (first from the right in RTL) and `حمایتی` is at index 2.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub lib/core/router/app_shell_nav.dart lib/core/router/app_shell_page.dart lib/features/home/presentation/widgets/home_sections.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Home is now the first tab from the right in the bottom navigation bar, swapped with Support.
+
+
 
 
 
