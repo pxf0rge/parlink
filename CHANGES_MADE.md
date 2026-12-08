@@ -936,6 +936,33 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** `InterestsPage` now has a clean, structured, theme-consistent UI.
 
+---
+
+### Change #33
+
+- **Date:** 2026-12-09 03:10 (+03:30)
+- **Request:** Fix `SQLSTATE[22001]: String data, right truncated: 1406 Data too long for column 'title_raw' at row 1` during the midnight laws cron run (#32).
+- **Objective:** Widen `laws.title` and `laws.title_raw` to `TEXT` so long official Majlis/Diwan law titles never fail on insert/upsert.
+- **Modified Files:**
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\database\laws_title_text_migration.sql`
+- **Deleted Files:** None.
+- **Affected Modules:** Laws Database Schema (`parlink_backend/database/`).
+- **Technical Details:**
+  - Applied `ALTER TABLE laws MODIFY COLUMN title TEXT NOT NULL, MODIFY COLUMN title_raw TEXT NULL` on `parlinkapp.ir` (and cleared a stale metadata-lock query `6747`).
+  - Uploaded `database/laws_title_text_migration.sql` via `deploy_backend.py` (Health HTTP `200`).
+- **Dependencies:** Applied directly to production MySQL on `parlinkapp.ir`.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after live cron verification.
+- **Tests & Post-Deployment Verification:**
+  - `SHOW COLUMNS FROM laws` confirmed both `title` and `title_raw` are `text`.
+  - Live cron test `sync_laws.php --trigger=cron --max-scan=3` succeeded across `1862451`–`1862493`: `{"success":true,"triggerType":"cron","startSourceId":1862451,"endSourceId":1862493,"pagesScanned":41,"lawsFound":3,"lawsSaved":3,"aiRewrittenCount":3}`.
+- **Deployment:** **DB Migrated & Verified** (`parlinkapp.ir`).
+- **Result:** Laws with long official titles now save and AI-rewrite cleanly during midnight cron runs.
+
+
 
 
 
