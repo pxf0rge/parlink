@@ -624,6 +624,31 @@
 - **Deployment:** **Deployed & DB Migrated Successfully** (`parlinkapp.ir` backend + `office_chat_messages` schema).
 - **Result:** Office chat now uploads real images and files and renders them as images/file cards instead of filename text.
 
+---
+
+### Change #22
+
+- **Date:** 2026-12-08 21:09 (+03:30)
+- **Request:** Display meeting request attachment previews in the representative meetings inbox ("امکان نمایش فایل پیوست در کارتابل ملاقات های مردمی باید اضافه بشه.").
+- **Objective:** Show an attachment badge on meeting cards and render image previews (with fullscreen zoom) or document cards (with copy link) inside `_MeetingDetailSheet`.
+- **Modified Files:**
+  - `c:\Parlink\representatives\lib\presentation\meetings\rep_meetings_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Meetings Inbox (`representatives/lib/presentation/meetings/`).
+- **Technical Details:**
+  - Added a `پیوست` badge on meeting cards when `attachment_url` is non-empty.
+  - Added `_MeetingAttachmentPreview` inside `_MeetingDetailSheet`: resolves relative/doubled backend URLs, renders `AppCachedNetworkImage` with tap-to-zoom fullscreen `InteractiveViewer` for images, and renders a document card with filename and link-copy action for non-image files.
+- **Dependencies:** Takes effect on the next APK build (`parlink` embeds `representatives`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after analysis.
+- **Tests:** `flutter analyze --no-pub lib/presentation/meetings/rep_meetings_page.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Representatives can now preview image attachments fullscreen and inspect/copy document attachments in the meetings inbox.
+
+
 
 
 

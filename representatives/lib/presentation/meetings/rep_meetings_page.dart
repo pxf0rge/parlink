@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:parlink_representatives/core/api/meetings_api.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
 import 'package:parlink_representatives/core/utils/persian_digits.dart';
+import 'package:parlink_representatives/core/widgets/app_cached_image.dart';
 
 class RepMeetingsPage extends StatefulWidget {
   const RepMeetingsPage({super.key});
@@ -368,6 +370,8 @@ class _RepMeetingsPageState extends State<RepMeetingsPage> {
                                 status == 'cancelled' ||
                                 status == 'completed';
                             final note = (m['note'] ?? '').toString().trim();
+                            final hasAttachment =
+                                (m['attachment_url'] ?? '').toString().trim().isNotEmpty;
 
                             return InkWell(
                               onTap: () => _openDetails(m),
@@ -420,6 +424,38 @@ class _RepMeetingsPageState extends State<RepMeetingsPage> {
                                             ),
                                           ),
                                         ),
+                                        if (hasAttachment) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary.withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.attach_file_rounded,
+                                                  size: 13,
+                                                  color: AppColors.primaryDark,
+                                                ),
+                                                SizedBox(width: 3),
+                                                Text(
+                                                  'پیوست',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.primaryDark,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                         const Spacer(),
                                         Text(
                                           'کد: ${PersianDigits.toPersian('${m['request_number'] ?? id}')}',
@@ -801,11 +837,17 @@ class _MeetingDetailSheetState extends State<_MeetingDetailSheet> {
                       ),
                     ),
                     if (attachmentUrl.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      _InfoRow(
-                        icon: Icons.attach_file_rounded,
-                        label: 'فایل پیوست',
-                        value: attachmentUrl,
+                      const SizedBox(height: 14),
+                      const Text(
+                        'فایل پیوست',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _MeetingAttachmentPreview(
+                        rawUrl: attachmentUrl,
                       ),
                     ],
                     if (_loadingDetail)
@@ -932,6 +974,172 @@ class _InfoRow extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MeetingAttachmentPreview extends StatelessWidget {
+  const _MeetingAttachmentPreview({required this.rawUrl});
+
+  final String rawUrl;
+
+  String get _resolvedUrl {
+    var trimmed = rawUrl.trim().replaceAll(
+      '/parlink_backend/parlink_backend/',
+      '/parlink_backend/',
+    );
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('/parlink_backend/')) {
+      return 'https://parlinkapp.ir$trimmed';
+    }
+    if (trimmed.startsWith('/')) {
+      trimmed = trimmed.substring(1);
+    }
+    return 'https://parlinkapp.ir/parlink_backend/$trimmed';
+  }
+
+  bool get _isImage {
+    final lower = _resolvedUrl.toLowerCase().split('?').first;
+    return lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.gif') ||
+        lower.endsWith('.bmp');
+  }
+
+  String get _fileName {
+    final uri = Uri.tryParse(_resolvedUrl);
+    final segs = uri?.pathSegments ?? const [];
+    if (segs.isNotEmpty && segs.last.trim().isNotEmpty) {
+      return segs.last;
+    }
+    return 'فایل پیوست';
+  }
+
+  void _openImageDialog(BuildContext context, String url) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => Dialog.fullscreen(
+        backgroundColor: Colors.black.withValues(alpha: 0.94),
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: AppCachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 40,
+              right: 16,
+              child: IconButton(
+                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = _resolvedUrl;
+    if (_isImage) {
+      return InkWell(
+        onTap: () => _openImageDialog(context, url),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 170,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppCachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.cover,
+                ),
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.zoom_in_rounded, size: 15, color: Colors.white),
+                        SizedBox(width: 4),
+                        Text(
+                          'مشاهده تصویر پیوست',
+                          style: TextStyle(fontSize: 11.5, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.insert_drive_file_rounded, color: AppColors.primary, size: 24),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _fileName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: url));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('لینک فایل پیوست کپی شد.')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: const Text('کپی لینک', style: TextStyle(fontSize: 12)),
           ),
         ],
       ),
