@@ -769,6 +769,40 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** The People's Network feed now has a cohesive, theme-matched, RTL-correct UI.
 
+---
+
+### Change #27
+
+- **Date:** 2026-12-09 01:07 (+03:30)
+- **Request:** Update `WritePostPage` in People's Network to allow manual topic entry, suggestion-style level/area selection, remove the Draft button, rename "بازبینی و انتشار" to "انتشار", and fix the `400 Bad Request` (`SQLSTATE[22003]: Out of range value for column 'city_id'`).
+- **Objective:** Support manual topic entry + area scope selection + direct publish in `WritePostPage`, add `topicTitle` resolution in `PeopleDialogueService`, and alter `people_posts.city_id` to `BIGINT UNSIGNED NULL`.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\PeopleDialogueService.php`
+  - `c:\Parlink\parlink\lib\features\people_network\data\people_dialogue_repository.dart`
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\write_post_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\database\people_posts_city_id_bigint.sql`
+- **Deleted Files:** None.
+- **Affected Modules:** People Network (`parlink/lib/features/people_network/`, `parlink_backend/services/PeopleDialogueService.php`).
+- **Technical Details:**
+  - Database: altered `people_posts.city_id` on `parlinkapp.ir` from `INT` to `BIGINT UNSIGNED NULL` so 13-digit Iranian Amar city/bakhsh codes (e.g. `1230009002632`) no longer trigger `SQLSTATE[22003]`.
+  - Backend (`PeopleDialogueService.php`): added `resolveOrCreateTopicId()` so `topicTitle` / `topicName` can be submitted manually and matched or inserted into `people_topics`.
+  - Flutter (`WritePostPage` & `PeopleDialogueRepository`):
+    - Replaced the fixed topic dropdown with a manual `TextField` (`_topicCtrl`) plus optional quick-fill `ChoiceChip`s.
+    - Added the suggestion-style `_PostLocationScope` selector (`کشور (ملی)`, `استان`, `شهر / شهرستان`, `محله / منطقه`) with bottom sheet inputs, formatted into `districtLabel`.
+    - Removed the `پیش‌نویس` button, renamed the primary button to `انتشار` (`AppColors.primary`), and published directly (`status: 'published'`).
+- **Dependencies:** Backend deployed and DB migrated; Flutter changes take effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after verification.
+- **Tests & Post-Deployment Verification:**
+  - `php -l` on `PeopleDialogueService.php` — passed; `deploy_backend.py` uploaded 2 files (Health HTTP `200`); `SHOW COLUMNS FROM people_posts LIKE 'city_id'` confirmed `bigint unsigned`.
+  - `flutter analyze --no-pub` on `write_post_page.dart` and `people_dialogue_repository.dart` — verified.
+- **Deployment:** **Deployed & DB Migrated** (`parlinkapp.ir` backend + `people_posts.city_id`); Flutter UI requires APK rebuild.
+- **Result:** Posting in People's Network now supports manual topics, scope/level selection, direct publishing, and 13-digit city IDs without 400 SQL errors.
+
+
 
 
 

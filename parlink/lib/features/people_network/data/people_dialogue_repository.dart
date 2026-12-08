@@ -112,6 +112,7 @@ class PeopleDialogueRepository {
     required String title,
     required String body,
     int? topicId,
+    String? topicTitle,
     String? districtLabel,
     String status = 'draft',
     String scope = 'parliament',
@@ -133,6 +134,8 @@ class PeopleDialogueRepository {
         if (cityId != null && cityId > 0) 'cityId': cityId,
         if (councilId != null && councilId > 0) 'councilId': councilId,
         if (topicId != null && topicId > 0) 'topicId': topicId,
+        if (topicTitle != null && topicTitle.trim().isNotEmpty)
+          'topicTitle': topicTitle.trim(),
         if (districtLabel != null && districtLabel.isNotEmpty)
           'districtLabel': districtLabel,
         if (linkedSuggestionId != null) 'linkedSuggestionId': linkedSuggestionId,
@@ -150,6 +153,7 @@ class PeopleDialogueRepository {
     String? title,
     String? body,
     int? topicId,
+    String? topicTitle,
     String? districtLabel,
     int? linkedSuggestionId,
     int? linkedLawId,
@@ -161,6 +165,8 @@ class PeopleDialogueRepository {
         if (title != null) 'title': title,
         if (body != null) 'body': body,
         if (topicId != null) 'topicId': topicId,
+        if (topicTitle != null && topicTitle.trim().isNotEmpty)
+          'topicTitle': topicTitle.trim(),
         if (districtLabel != null) 'districtLabel': districtLabel,
         if (linkedSuggestionId != null) 'linkedSuggestionId': linkedSuggestionId,
         if (linkedLawId != null) 'linkedLawId': linkedLawId,

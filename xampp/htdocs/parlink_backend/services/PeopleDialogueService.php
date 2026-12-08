@@ -219,6 +219,7 @@ final class PeopleDialogueService
         $title = trim((string) ($input['title'] ?? ''));
         $body = trim((string) ($input['body'] ?? ''));
         $topicId = (int) ($input['topicId'] ?? 0);
+        $topicTitle = trim((string) ($input['topicTitle'] ?? $input['topicName'] ?? ''));
         $district = trim((string) ($input['districtLabel'] ?? $input['district'] ?? ''));
         $status = (string) ($input['status'] ?? 'draft');
         if (!in_array($status, ['draft', 'published'], true)) {
@@ -230,13 +231,17 @@ final class PeopleDialogueService
         if ($body === '') {
             throw new RuntimeException('BODY_REQUIRED');
         }
-        if ($topicId > 0 && !$this->topicExists($topicId)) {
-            throw new RuntimeException('TOPIC_NOT_FOUND');
-        }
 
         $scope = (string) ($input['scope'] ?? 'parliament');
         if (!in_array($scope, ['parliament', 'council'], true)) {
             $scope = 'parliament';
+        }
+
+        if ($topicId > 0 && !$this->topicExists($topicId)) {
+            throw new RuntimeException('TOPIC_NOT_FOUND');
+        }
+        if ($topicId <= 0 && $topicTitle !== '') {
+            $topicId = $this->resolveOrCreateTopicId($topicTitle, $scope) ?? 0;
         }
         $cityId = isset($input['cityId']) && is_numeric($input['cityId']) && (int) $input['cityId'] > 0
             ? (int) $input['cityId']
@@ -289,6 +294,11 @@ final class PeopleDialogueService
         $title = array_key_exists('title', $input) ? trim((string) $input['title']) : (string) $row['title'];
         $body = array_key_exists('body', $input) ? trim((string) $input['body']) : (string) $row['body'];
         $topicId = array_key_exists('topicId', $input) ? (int) $input['topicId'] : (int) ($row['topic_id'] ?? 0);
+        $topicTitle = trim((string) ($input['topicTitle'] ?? $input['topicName'] ?? ''));
+        if ($topicTitle !== '' && (!array_key_exists('topicId', $input) || (int) $input['topicId'] <= 0)) {
+            $rowScope = (string) ($row['scope'] ?? 'parliament');
+            $topicId = $this->resolveOrCreateTopicId($topicTitle, $rowScope) ?? 0;
+        }
         $district = array_key_exists('districtLabel', $input)
             ? trim((string) $input['districtLabel'])
             : (string) ($row['district_label'] ?? '');
@@ -850,5 +860,34 @@ final class PeopleDialogueService
         )->execute(['p' => $pollId, 'o' => $optionId, 'u' => $userId]);
 
         return ['poll' => $this->loadPoll($pollId, $userId)];
+    }
+
+    private function resolveOrCreateTopicId(string $topicTitle, string $scope): ?int
+    {
+        $title = trim($topicTitle);
+        if ($title === '') {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            'SELECT id FROM people_topics WHERE title = :t LIMIT 1'
+        );
+        $stmt->execute(['t' => $title]);
+        $existing = $stmt->fetchColumn();
+        if ($existing !== false) {
+            return (int) $existing;
+        }
+
+        $slug = 'custom-' . substr(sha1(mb_strtolower($title) . '|' . microtime(true)), 0, 12);
+        $ins = $this->db->prepare(
+            'INSERT INTO people_topics (slug, title, icon_key, sort_order, is_active, scope)
+             VALUES (:slug, :title, :icon, 999, 1, :scope)'
+        );
+        $ins->execute([
+            'slug' => $slug,
+            'title' => mb_substr($title, 0, 120),
+            'icon' => 'tag',
+            'scope' => $scope,
+        ]);
+        return (int) $this->db->lastInsertId();
     }
 }
