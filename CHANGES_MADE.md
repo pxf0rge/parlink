@@ -397,6 +397,34 @@
 - **Deployment:** Not Required (Flutter client change; requires APK rebuild).
 - **Result:** Representatives can now view complete meeting request details and confirm or propose an alternative time slot reliably.
 
+---
+
+### Change #14
+
+- **Date:** 2026-12-08 19:25 (+03:30)
+- **Request:** Allow representatives to watch videos they published in "صفحه عمومی نماینده" just like post images ("در بخش صفحه عمومی نماینده، نماینده باید بتواند ویدیو ای که منتشر کرده را هم مانند عکس های مطالب ببیند.").
+- **Objective:** Add a video preview & fullscreen playback experience for video posts in `RepPublicPage`.
+- **Modified Files:**
+  - `c:\Parlink\representatives\pubspec.yaml`
+  - `c:\Parlink\representatives\lib\presentation\public_page\rep_public_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:**
+  - `c:\Parlink\representatives\lib\core\widgets\rep_video_player_page.dart`
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Public Page & Widgets (`representatives/lib/presentation/public_page/`, `representatives/lib/core/widgets/`).
+- **Technical Details:**
+  - Added `video_player: ^2.10.0` (matching `parlink/pubspec.yaml`) to `representatives/pubspec.yaml`.
+  - Created `RepVideoPlayerPage` (`representatives/lib/core/widgets/rep_video_player_page.dart`) with `VideoPlayerController.networkUrl`, play/pause overlay, scrubbing `VideoProgressIndicator`, error fallback, and caption bar.
+  - Updated `_PostCard` in `rep_public_page.dart` to render `_VideoPreviewCard` (`16:9` clickable card with play button and title) when `post.isVideo && (post.mediaUrl ?? '').trim().isNotEmpty`, resolving relative `/uploads/...` or `/parlink_backend/...` URLs via `_resolveVideoUrl()` and opening `RepVideoPlayerPage`.
+- **Dependencies:** Takes effect on the next APK build (`flutter pub get` / `flutter build apk`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter pub get` & static verification.
+- **Tests:** `flutter pub get` and `flutter analyze --no-pub` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Representatives can now tap any published video post on `RepPublicPage` to watch it fullscreen with playback controls.
+
+
 
 
 

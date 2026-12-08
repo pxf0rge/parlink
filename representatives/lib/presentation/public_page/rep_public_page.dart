@@ -8,6 +8,7 @@ import 'package:parlink_representatives/core/utils/persian_digits.dart';
 import 'package:parlink_representatives/core/widgets/common.dart';
 import 'package:parlink_representatives/core/widgets/parl_avatar.dart';
 import 'package:parlink_representatives/core/widgets/rich_body_view.dart';
+import 'package:parlink_representatives/core/widgets/rep_video_player_page.dart';
 import 'package:parlink_representatives/domain/store/mock_store.dart';
 import 'package:parlink_representatives/presentation/activities/rep_activity_report_compose_page.dart';
 import 'package:persian_datetime_picker/persian_datetime_picker.dart';
@@ -1043,6 +1044,16 @@ class _ApiPostCard extends StatelessWidget {
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
           if ((post.title ?? '').isNotEmpty) const SizedBox(height: 6),
+          if (post.isVideo && (post.mediaUrl ?? '').trim().isNotEmpty) ...[
+            _VideoPreviewCard(
+              videoUrl: _resolveVideoUrl(post.mediaUrl!.trim()),
+              title: (post.title ?? '').trim().isNotEmpty
+                  ? post.title!
+                  : (post.mediaLabel ?? 'ویدیو'),
+              caption: post.body,
+            ),
+            const SizedBox(height: 10),
+          ],
           RichBodyView(body: post.body),
           const SizedBox(height: 10),
           SizedBox(
@@ -1557,5 +1568,110 @@ String _formatDateTime(String? raw) {
   final day = j.day.toString().padLeft(2, '0');
   final month = j.month.toString().padLeft(2, '0');
   return toPersianDigits('${j.year}/$month/$day $h:$m');
+}
+
+String _resolveVideoUrl(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/parlink_backend/')) {
+    return 'https://parlinkapp.ir$trimmed';
+  }
+  final normalized = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+  return 'https://parlinkapp.ir/parlink_backend/$normalized';
+}
+
+class _VideoPreviewCard extends StatelessWidget {
+  const _VideoPreviewCard({
+    required this.videoUrl,
+    required this.title,
+    required this.caption,
+  });
+
+  final String videoUrl;
+  final String title;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RepVideoPlayerPage(
+                videoUrl: videoUrl,
+                title: title,
+                caption: caption,
+              ),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0F3D3E), Color(0xFF1E293B)],
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        size: 38,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'پخش ویدیو',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  bottom: 8,
+                  left: 10,
+                  right: 10,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
