@@ -118,14 +118,14 @@
     ).join('');
 
     const rowsHtml = state.loading
-      ? '<div style="padding:36px;text-align:center;color:var(--text-3)">در حال بارگذاری ارسال‌ها…</div>'
+      ? AdminUI.loadingBlock('در حال بارگذاری ارسال‌ها…')
       : state.error
-      ? `<div class="empty"><b>خطا</b><p>${AdminUI.esc(state.error)}</p><button class="btn btn-ghost btn-sm" onclick="AdminSharafSubmissions.load()">تلاش مجدد</button></div>`
+      ? AdminUI.errorBlock(state.error, 'AdminSharafSubmissions.load')
       : !state.items.length
       ? AdminUI.emptyBlock('ارسالی یافت نشد', 'مشارکت‌ها و درخواست‌های همکاری ثبت‌شده در اپ اینجا نمایش داده می‌شوند.')
       : `
-        <div class="table-wrap">
-          <table>
+        <div style="overflow-x:auto">
+          <table class="tbl">
             <thead>
               <tr>
                 <th>عنوان و نوع</th>
@@ -154,9 +154,9 @@
                   <td>${statusChip(it.status)}</td>
                   <td style="font-size:12px;color:var(--text-3)">${AdminUI.esc(it.updated_at || it.created_at || '')}</td>
                   <td>
-                    <div style="display:flex;gap:6px">
-                      <button class="btn btn-primary btn-sm" onclick="AdminSharafSubmissions.openDetail('${AdminUI.esc(it.id)}')">مشاهده و داوری</button>
-                      <button class="btn btn-danger btn-sm" onclick="AdminSharafSubmissions.remove('${AdminUI.esc(it.id)}')">حذف</button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="AdminSharafSubmissions.openDetail('${AdminUI.esc(it.id)}')">مشاهده و داوری</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="AdminSharafSubmissions.remove('${AdminUI.esc(it.id)}')">حذف</button>
                     </div>
                   </td>
                 </tr>
@@ -165,40 +165,81 @@
           </table>
         </div>
         ${state.totalPages > 1 ? `
-          <div style="display:flex;justify-content:center;gap:8px;margin-top:14px">
-            <button class="btn btn-ghost btn-sm" ${state.page <= 1 ? 'disabled' : ''} onclick="AdminSharafSubmissions.setPage(${state.page - 1})">قبلی</button>
-            <span style="align-self:center;font-size:12.5px">صفحه ${AdminUI.toFa(state.page)} از ${AdminUI.toFa(state.totalPages)}</span>
-            <button class="btn btn-ghost btn-sm" ${state.page >= state.totalPages ? 'disabled' : ''} onclick="AdminSharafSubmissions.setPage(${state.page + 1})">بعدی</button>
+          <div class="toolbar" style="margin-top:14px;margin-bottom:0;justify-content:center">
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn btn-sm" ${state.page <= 1 ? 'disabled' : ''} onclick="AdminSharafSubmissions.setPage(${state.page - 1})">قبلی</button>
+              <span class="chip chip-neutral">صفحه ${AdminUI.toFa(state.page)} از ${AdminUI.toFa(state.totalPages)} · ${AdminUI.toFa(state.total || 0)} ارسال</span>
+              <button type="button" class="btn btn-sm" ${state.page >= state.totalPages ? 'disabled' : ''} onclick="AdminSharafSubmissions.setPage(${state.page + 1})">بعدی</button>
+            </div>
           </div>
         ` : ''}
       `;
 
+    const pendingCnt = Number(ov.pending ?? 0);
     return `
-      <div class="stats" style="margin-bottom:18px">
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">کل ارسال‌های شبکه</span><span class="stat-ico">📄</span></div><div class="stat-val">${AdminUI.toFa(ov.total ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">منتظر داوری</span><span class="stat-ico">⏳</span></div><div class="stat-val">${AdminUI.toFa(ov.pending ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">درخواست همکاری / شتاب‌دهی</span><span class="stat-ico">🚀</span></div><div class="stat-val">${AdminUI.toFa(ov.support ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">تأیید‌شده / در بسته مجلس</span><span class="stat-ico">✅</span></div><div class="stat-val">${AdminUI.toFa(ov.approved ?? 0)}</div></div>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark);">📄</div>
+          <div>
+            <b>${AdminUI.toFa(ov.total ?? 0)}</b>
+            <span>کل ارسال‌های شبکه</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:${pendingCnt > 0 ? 'var(--amber-bg)' : 'var(--bg)'};color:${pendingCnt > 0 ? 'var(--amber)' : 'var(--text-2)'};">⏳</div>
+          <div>
+            <b>${AdminUI.toFa(pendingCnt)}</b>
+            <span>منتظر داوری</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--info-bg);color:var(--info);">🚀</div>
+          <div>
+            <b>${AdminUI.toFa(ov.support ?? 0)}</b>
+            <span>درخواست همکاری / شتاب‌دهی</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--success-bg);color:var(--success);">✅</div>
+          <div>
+            <b>${AdminUI.toFa(ov.approved ?? 0)}</b>
+            <span>تأیید‌شده / در بسته مجلس</span>
+          </div>
+        </div>
       </div>
       <div class="panel">
         <div class="panel-head">
           <b>پژوهش‌ها، گزارش‌ها و درخواست‌های همکاری شبکه</b>
           <span class="spacer"></span>
-          <button class="btn btn-ghost btn-sm" onclick="AdminSharafSubmissions.load()">بروزرسانی</button>
+          <button type="button" class="btn btn-sm" onclick="AdminSharafSubmissions.load()">⟳ بروزرسانی</button>
         </div>
         <div class="panel-body">
           <div class="toolbar">
-            <input class="search" placeholder="جستجو در عنوان، متن یا فرستنده…" value="${AdminUI.esc(f.q)}" oninput="AdminSharafSubmissions.setFilter('q', this.value)">
-            <select onchange="AdminSharafSubmissions.setFilter('kind', this.value)"><option value="">همه انواع ارسال</option>${kindOpts}</select>
-            <select onchange="AdminSharafSubmissions.setFilter('issue_id', this.value)"><option value="">همه مسائل</option>${issueOpts}</select>
-            <select onchange="AdminSharafSubmissions.setFilter('status', this.value)">
-              <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
-              <option value="submitted" ${f.status === 'submitted' ? 'selected' : ''}>منتظر بررسی</option>
-              <option value="reviewing" ${f.status === 'reviewing' ? 'selected' : ''}>در حال بررسی</option>
-              <option value="revise_requested" ${f.status === 'revise_requested' ? 'selected' : ''}>نیازمند اصلاح</option>
-              <option value="approved" ${f.status === 'approved' ? 'selected' : ''}>تأیید‌شده</option>
-              <option value="draft" ${f.status === 'draft' ? 'selected' : ''}>پیش‌نویس</option>
-            </select>
+            <div class="filter-field grow">
+              <span class="filter-label">جستجو در ارسال‌ها</span>
+              <div class="search">
+                <input placeholder="عنوان، متن یا فرستنده…" value="${AdminUI.esc(f.q)}" oninput="AdminSharafSubmissions.setFilter('q', this.value)">
+              </div>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">نوع ارسال</span>
+              <select class="select" onchange="AdminSharafSubmissions.setFilter('kind', this.value)"><option value="">همه انواع ارسال</option>${kindOpts}</select>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">مسئله مرتبط</span>
+              <select class="select" onchange="AdminSharafSubmissions.setFilter('issue_id', this.value)"><option value="">همه مسائل</option>${issueOpts}</select>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">وضعیت داوری</span>
+              <select class="select" onchange="AdminSharafSubmissions.setFilter('status', this.value)">
+                <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
+                <option value="submitted" ${f.status === 'submitted' ? 'selected' : ''}>منتظر بررسی</option>
+                <option value="reviewing" ${f.status === 'reviewing' ? 'selected' : ''}>در حال بررسی</option>
+                <option value="revise_requested" ${f.status === 'revise_requested' ? 'selected' : ''}>نیازمند اصلاح</option>
+                <option value="approved" ${f.status === 'approved' ? 'selected' : ''}>تأیید‌شده</option>
+                <option value="draft" ${f.status === 'draft' ? 'selected' : ''}>پیش‌نویس</option>
+              </select>
+            </div>
           </div>
           ${rowsHtml}
         </div>

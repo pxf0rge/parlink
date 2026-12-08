@@ -648,6 +648,34 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Representatives can now preview image attachments fullscreen and inspect/copy document attachments in the meetings inbox.
 
+---
+
+### Change #23
+
+- **Date:** 2026-12-08 23:17 (+03:30)
+- **Request:** Unify and style all tabs in the Parlink Sharaf admin panel section ("در بخش پارلینک شرف در پنل ادمین، لطفا یک طرح یک دست و زیبا پیاده سازی کن برای تمامی تب ها، الان بعضی تب ها اصلا استایل ندارن و انگار HTML خالی هستند.").
+- **Objective:** Eliminate unstyled HTML in Sharaf admin tabs (`sharaf-issues`, `sharaf-invitations`, `sharaf-submissions`) and apply a cohesive, modern visual design across all 8 Sharaf modules.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\admin\index.html`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\sharaf-issues.js`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\sharaf-invitations.js`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\sharaf-submissions.js`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Admin Panel Sharaf Section (`xampp/htdocs/admin/`).
+- **Technical Details:**
+  - `index.html`: added `--warning` / `--warning-bg` CSS variables (used by `sharaf-parliament.js`), upgraded `.sharaf-tabs` and `.sharaf-tab` into a cohesive pill-tab segmented bar with gradient active state, added `.table-wrap`, `.tbl code`, `.btn-ghost`, `.btn-danger`, `.modal-head h3`, and `.modal-head .modal-close` rules, and bumped cache-busting `?v=20261208a` for the updated Sharaf scripts.
+  - `sharaf-issues.js`, `sharaf-invitations.js`, `sharaf-submissions.js`: replaced unstyled `.stat`, bare `<table>`, `<input class="search">`, bare `<select>`, and custom loading/error divs with the unified admin design system (`.stats` + `.stat-card`, `.panel` + `.panel-head` + `.panel-body`, `.toolbar` + `.filter-field` + `.search` + `<select class="select">`, `<table class="tbl">`, and `AdminUI.loadingBlock` / `AdminUI.errorBlock`).
+- **Dependencies:** Static admin panel assets under `c:\Parlink\xampp\htdocs\admin\`; hard-refresh browser if cached.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after syntax verification.
+- **Tests:** `node -c` on all 8 `sharaf-*.js` modules and markup audit — verified.
+- **Deployment:** Local `xampp\htdocs\admin\` updated directly (remote deployment if hosted separately).
+- **Result:** All 8 Parlink Sharaf admin tabs now share a consistent, styled, and responsive UI.
+
+
 
 
 

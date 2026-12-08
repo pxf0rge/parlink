@@ -104,27 +104,37 @@
 
   function renderOverview() {
     const ov = state.overview || {};
+    const pendingCollab = Number(ov.pendingCollaborators ?? 0);
+    const pendingProp = Number(ov.proposalsPending ?? 0);
     return `
-      <div class="stats" style="margin-bottom:18px">
-        <div class="stat">
-          <div class="stat-top"><span class="stat-lbl">کل مسائل راهبردی</span><span class="stat-ico">🎯</span></div>
-          <div class="stat-val">${AdminUI.toFa(ov.issuesTotal ?? 0)}</div>
-          <div class="stat-sub">${AdminUI.toFa(ov.issuesActive ?? 0)} مسئله فعال در اپ</div>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark);">🎯</div>
+          <div>
+            <b>${AdminUI.toFa(ov.issuesTotal ?? 0)} <span style="font-size:13px;color:var(--text-3);font-weight:600">/ ${AdminUI.toFa(ov.issuesActive ?? 0)} فعال</span></b>
+            <span>کل مسائل راهبردی</span>
+          </div>
         </div>
-        <div class="stat">
-          <div class="stat-top"><span class="stat-lbl">کارگروه‌های فعال</span><span class="stat-ico">👥</span></div>
-          <div class="stat-val">${AdminUI.toFa(ov.workgroupsActive ?? 0)}</div>
-          <div class="stat-sub">کارگروه تخصصی متصل به مسائل</div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--info-bg);color:var(--info);">👥</div>
+          <div>
+            <b>${AdminUI.toFa(ov.workgroupsActive ?? 0)}</b>
+            <span>کارگروه‌های تخصصی فعال</span>
+          </div>
         </div>
-        <div class="stat">
-          <div class="stat-top"><span class="stat-lbl">اعلام آمادگی‌های منتظر</span><span class="stat-ico">⏳</span></div>
-          <div class="stat-val">${AdminUI.toFa(ov.pendingCollaborators ?? 0)}</div>
-          <div class="stat-sub">درخواست همکاری نیازمند پذیرش</div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:${pendingCollab > 0 ? 'var(--amber-bg)' : 'var(--bg)'};color:${pendingCollab > 0 ? 'var(--amber)' : 'var(--text-2)'};">⏳</div>
+          <div>
+            <b>${AdminUI.toFa(pendingCollab)}</b>
+            <span>اعلام آمادگی‌های منتظر پذیرش</span>
+          </div>
         </div>
-        <div class="stat">
-          <div class="stat-top"><span class="stat-lbl">پیشنهادهای مسئله کاربران</span><span class="stat-ico">💡</span></div>
-          <div class="stat-val">${AdminUI.toFa(ov.proposalsPending ?? 0)}</div>
-          <div class="stat-sub">پیشنهاد جدید برای بررسی دبیرخانه</div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:${pendingProp > 0 ? 'var(--purple-bg)' : 'var(--bg)'};color:${pendingProp > 0 ? 'var(--purple)' : 'var(--text-2)'};">💡</div>
+          <div>
+            <b>${AdminUI.toFa(pendingProp)}</b>
+            <span>پیشنهادهای مسئله کاربران</span>
+          </div>
         </div>
       </div>
     `;
@@ -133,14 +143,14 @@
   function renderIssuesTab() {
     const f = state.issueFilters;
     const rowsHtml = state.loadingIssues
-      ? '<div style="padding:36px;text-align:center;color:var(--text-3)">در حال بارگذاری مسائل…</div>'
+      ? AdminUI.loadingBlock('در حال بارگذاری مسائل…')
       : state.errorIssues
-      ? `<div class="empty"><b>خطا</b><p>${AdminUI.esc(state.errorIssues)}</p><button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.loadIssues()">تلاش مجدد</button></div>`
+      ? AdminUI.errorBlock(state.errorIssues, 'AdminSharafIssues.loadIssues')
       : !state.issues.length
       ? AdminUI.emptyBlock('مسئله‌ای یافت نشد', 'می‌توانید اولین مسئله مرتبط را با دکمه «+ افزودن مسئله جدید» ثبت کنید.')
       : `
-        <div class="table-wrap">
-          <table>
+        <div style="overflow-x:auto">
+          <table class="tbl">
             <thead>
               <tr>
                 <th>مسئله و دسته‌بندی</th>
@@ -176,10 +186,10 @@
                     <td>${activeChip}</td>
                     <td>
                       <div style="display:flex;gap:6px;flex-wrap:wrap">
-                        <button class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openManageModal('${AdminUI.esc(item.id)}')">کارگروه‌ها و متقاضیان</button>
-                        <button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.openIssueModal('${AdminUI.esc(item.id)}')">ویرایش</button>
-                        <button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.toggleIssue('${AdminUI.esc(item.id)}', ${item.is_active ? 0 : 1})">${item.is_active ? 'غیرفعال' : 'فعال'}</button>
-                        <button class="btn btn-danger btn-sm" onclick="AdminSharafIssues.deleteIssue('${AdminUI.esc(item.id)}')">حذف</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openManageModal('${AdminUI.esc(item.id)}')">کارگروه‌ها و متقاضیان</button>
+                        <button type="button" class="btn btn-sm" onclick="AdminSharafIssues.openIssueModal('${AdminUI.esc(item.id)}')">ویرایش</button>
+                        <button type="button" class="btn btn-sm" onclick="AdminSharafIssues.toggleIssue('${AdminUI.esc(item.id)}', ${item.is_active ? 0 : 1})">${item.is_active ? 'غیرفعال' : 'فعال'}</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="AdminSharafIssues.deleteIssue('${AdminUI.esc(item.id)}')">حذف</button>
                       </div>
                     </td>
                   </tr>
@@ -195,24 +205,35 @@
         <div class="panel-head">
           <b>فهرست مسائل مرتبط و کارگروه‌های شبکه شرف</b>
           <span class="spacer"></span>
-          <button class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openIssueModal(null)">+ افزودن مسئله جدید</button>
+          <button type="button" class="btn btn-sm" onclick="AdminSharafIssues.loadIssues()">⟳ بروزرسانی</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openIssueModal(null)">+ افزودن مسئله جدید</button>
         </div>
         <div class="panel-body">
           <div class="toolbar">
-            <input class="search" placeholder="جستجو در عنوان، خلاصه، کمیسیون یا برچسب…" value="${AdminUI.esc(f.q)}"
-              oninput="AdminSharafIssues.setIssueFilter('q', this.value)">
-            <select onchange="AdminSharafIssues.setIssueFilter('is_active', this.value)">
-              <option value="" ${f.is_active === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
-              <option value="1" ${f.is_active === '1' ? 'selected' : ''}>فقط فعال</option>
-              <option value="0" ${f.is_active === '0' ? 'selected' : ''}>فقط غیرفعال</option>
-            </select>
-            <select onchange="AdminSharafIssues.setIssueFilter('priority_level', this.value)">
-              <option value="" ${f.priority_level === '' ? 'selected' : ''}>همه اولویت‌ها</option>
-              <option value="urgent" ${f.priority_level === 'urgent' ? 'selected' : ''}>فوری</option>
-              <option value="high" ${f.priority_level === 'high' ? 'selected' : ''}>بالا</option>
-              <option value="normal" ${f.priority_level === 'normal' ? 'selected' : ''}>عادی</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.loadIssues()">بروزرسانی</button>
+            <div class="filter-field grow">
+              <span class="filter-label">جستجو در مسائل</span>
+              <div class="search">
+                <input placeholder="عنوان، خلاصه، کمیسیون یا برچسب…" value="${AdminUI.esc(f.q)}"
+                  oninput="AdminSharafIssues.setIssueFilter('q', this.value)">
+              </div>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">وضعیت انتشار</span>
+              <select class="select" onchange="AdminSharafIssues.setIssueFilter('is_active', this.value)">
+                <option value="" ${f.is_active === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
+                <option value="1" ${f.is_active === '1' ? 'selected' : ''}>فقط فعال</option>
+                <option value="0" ${f.is_active === '0' ? 'selected' : ''}>فقط غیرفعال</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">اولویت</span>
+              <select class="select" onchange="AdminSharafIssues.setIssueFilter('priority_level', this.value)">
+                <option value="" ${f.priority_level === '' ? 'selected' : ''}>همه اولویت‌ها</option>
+                <option value="urgent" ${f.priority_level === 'urgent' ? 'selected' : ''}>فوری</option>
+                <option value="high" ${f.priority_level === 'high' ? 'selected' : ''}>بالا</option>
+                <option value="normal" ${f.priority_level === 'normal' ? 'selected' : ''}>عادی</option>
+              </select>
+            </div>
           </div>
           ${rowsHtml}
         </div>
@@ -223,14 +244,14 @@
   function renderProposalsTab() {
     const f = state.proposalFilters;
     const rowsHtml = state.loadingProposals
-      ? '<div style="padding:36px;text-align:center;color:var(--text-3)">در حال بارگذاری پیشنهادها…</div>'
+      ? AdminUI.loadingBlock('در حال بارگذاری پیشنهادها…')
       : state.errorProposals
-      ? `<div class="empty"><b>خطا</b><p>${AdminUI.esc(state.errorProposals)}</p><button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.loadProposals()">تلاش مجدد</button></div>`
+      ? AdminUI.errorBlock(state.errorProposals, 'AdminSharafIssues.loadProposals')
       : !state.proposals.length
       ? AdminUI.emptyBlock('پیشنهاد مسئله‌ای ثبت نشده است', 'پیشنهادهایی که کاربران از بخش «پیشنهاد یک مسئله» ثبت می‌کنند اینجا برای بررسی و انتشار نمایش داده می‌شوند.')
       : `
-        <div class="table-wrap">
-          <table>
+        <div style="overflow-x:auto">
+          <table class="tbl">
             <thead>
               <tr>
                 <th>عنوان مسئله پیشنهادی</th>
@@ -258,7 +279,7 @@
                   </td>
                   <td style="font-size:12px;color:var(--text-3)">${AdminUI.esc(p.updated_at || p.created_at || '')}</td>
                   <td>
-                    <button class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openProposalModal('${AdminUI.esc(p.id)}')">بررسی و انتشار</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="AdminSharafIssues.openProposalModal('${AdminUI.esc(p.id)}')">بررسی و انتشار</button>
                   </td>
                 </tr>
               `).join('')}
@@ -272,20 +293,28 @@
         <div class="panel-head">
           <b>پیشنهادهای مسئله کاربران («پیشنهاد یک مسئله»)</b>
           <span class="spacer"></span>
-          <button class="btn btn-ghost btn-sm" onclick="AdminSharafIssues.loadProposals()">بروزرسانی</button>
+          <button type="button" class="btn btn-sm" onclick="AdminSharafIssues.loadProposals()">⟳ بروزرسانی</button>
         </div>
         <div class="panel-body">
           <div class="toolbar">
-            <input class="search" placeholder="جستجو در عنوان، متن یا نام پیشنهاددهنده…" value="${AdminUI.esc(f.q)}"
-              oninput="AdminSharafIssues.setProposalFilter('q', this.value)">
-            <select onchange="AdminSharafIssues.setProposalFilter('status', this.value)">
-              <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
-              <option value="submitted" ${f.status === 'submitted' ? 'selected' : ''}>در انتظار بررسی</option>
-              <option value="reviewing" ${f.status === 'reviewing' ? 'selected' : ''}>در حال بررسی</option>
-              <option value="revise_requested" ${f.status === 'revise_requested' ? 'selected' : ''}>نیازمند اصلاح</option>
-              <option value="approved" ${f.status === 'approved' ? 'selected' : ''}>تأیید و منتشرشده</option>
-              <option value="draft" ${f.status === 'draft' ? 'selected' : ''}>پیش‌نویس</option>
-            </select>
+            <div class="filter-field grow">
+              <span class="filter-label">جستجو در پیشنهادها</span>
+              <div class="search">
+                <input placeholder="عنوان، متن یا نام پیشنهاددهنده…" value="${AdminUI.esc(f.q)}"
+                  oninput="AdminSharafIssues.setProposalFilter('q', this.value)">
+              </div>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">وضعیت بررسی</span>
+              <select class="select" onchange="AdminSharafIssues.setProposalFilter('status', this.value)">
+                <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
+                <option value="submitted" ${f.status === 'submitted' ? 'selected' : ''}>در انتظار بررسی</option>
+                <option value="reviewing" ${f.status === 'reviewing' ? 'selected' : ''}>در حال بررسی</option>
+                <option value="revise_requested" ${f.status === 'revise_requested' ? 'selected' : ''}>نیازمند اصلاح</option>
+                <option value="approved" ${f.status === 'approved' ? 'selected' : ''}>تأیید و منتشرشده</option>
+                <option value="draft" ${f.status === 'draft' ? 'selected' : ''}>پیش‌نویس</option>
+              </select>
+            </div>
           </div>
           ${rowsHtml}
         </div>
@@ -505,7 +534,7 @@
           <h4 style="margin:0 0 8px;font-size:14px">متقاضیان همکاری (اعلام آمادگی در اپ)</h4>
           ${collaborators.length ? `
             <div class="table-wrap" style="margin-bottom:18px">
-              <table>
+              <table class="tbl">
                 <thead><tr><th>نام عضو</th><th>نقش / سازمان</th><th>وضعیت</th><th>تصمیم</th></tr></thead>
                 <tbody>
                   ${collaborators.map((c) => `

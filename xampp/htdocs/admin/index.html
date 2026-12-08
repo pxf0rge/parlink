@@ -41,6 +41,8 @@
     --info-bg: #E3EEFB;
     --amber: #9A6A00;
     --amber-bg: #FDF1DA;
+    --warning: #D97706;
+    --warning-bg: #FEF3C7;
     --purple: #7A4FB8;
     --purple-bg: #F2EAFB;
     --module-sky: #0284C7;
@@ -182,20 +184,54 @@
   .nav-subitem.active { background: var(--bg-accent); color: var(--primary-dark); font-weight: 700; }
   .nav-subitem .sub-ico { font-size: 14px; line-height: 1; }
 
-  .sharaf-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sharaf-tabs {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+  }
   .sharaf-tab {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 16px;
+    padding: 9px 15px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-2);
-    border-radius: 12px;
-    font-family: inherit; font-size: 13.5px; font-weight: 700;
+    border-radius: 11px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
     cursor: pointer;
-    transition: all .15s ease;
+    transition: all .16s ease;
   }
-  .sharaf-tab:hover { border-color: var(--primary); color: var(--primary-dark); }
-  .sharaf-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .sharaf-tab:hover { border-color: var(--primary); background: var(--bg); color: var(--primary-dark); }
+  .sharaf-tabs .sharaf-tab {
+    border-color: transparent;
+    background: transparent;
+  }
+  .sharaf-tabs .sharaf-tab:hover {
+    border-color: transparent;
+    background: var(--bg);
+    color: var(--primary-dark);
+  }
+  .sharaf-tab.active,
+  .sharaf-tabs .sharaf-tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-color: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 168, 152, .22);
+  }
+  .table-wrap { overflow-x: auto; }
+  .tbl code {
+    background: var(--bg);
+    border: 1px solid var(--divider);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 11.5px;
+    color: var(--primary-dark);
+  }
   .approach-card {
     background: var(--bg-2);
     border: 1px solid var(--border);
@@ -397,6 +433,10 @@
   .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
   .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+  .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text-2); }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary-dark); background: #FBFFFE; }
+  .btn-danger { background: var(--error-bg); border-color: rgba(229, 57, 53, .28); color: #C24E44; }
+  .btn-danger:hover { background: var(--error); border-color: var(--error); color: #fff; }
   .btn-ghost-danger:hover { border-color: var(--error); color: var(--error); background: var(--error-bg); }
 
   /* ---------- Cards (representatives) ---------- */
@@ -472,8 +512,8 @@
   .modal.wide { max-width: 680px; }
   @keyframes popIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
   .modal-head { display: flex; align-items: center; padding: 18px 22px 14px; border-bottom: 1px solid var(--divider); }
-  .modal-head b { font-size: 16px; font-weight: 800; }
-  .modal-head .x { margin-right: auto; border: 0; background: none; font-size: 20px; color: var(--text-3); cursor: pointer; }
+  .modal-head b, .modal-head h3 { font-size: 16px; font-weight: 800; margin: 0; }
+  .modal-head .x, .modal-head .modal-close { margin-right: auto; border: 0; background: none; font-size: 20px; color: var(--text-3); cursor: pointer; }
   .modal-body { padding: 18px 22px; }
   .modal-foot { display: flex; gap: 10px; justify-content: flex-start; padding: 14px 22px 20px; border-top: 1px solid var(--divider); }
 
@@ -673,9 +713,9 @@
 <script src="js/modules/rewards.js?v=20261015"></script>
 <script src="js/modules/parliament.js?v=20261019d"></script>
 <script src="js/modules/sharaf-student-tasks.js?v=20261125a"></script>
-<script src="js/modules/sharaf-issues.js?v=20261125a"></script>
-<script src="js/modules/sharaf-invitations.js?v=20261125a"></script>
-<script src="js/modules/sharaf-submissions.js?v=20261125a"></script>
+<script src="js/modules/sharaf-issues.js?v=20261208a"></script>
+<script src="js/modules/sharaf-invitations.js?v=20261208a"></script>
+<script src="js/modules/sharaf-submissions.js?v=20261208a"></script>
 <script src="js/modules/sharaf-members.js?v=20261126a"></script>
 <script src="js/modules/sharaf-parliament.js?v=20261126a"></script>
 <script src="js/modules/sharaf-school-missions.js?v=20261126a"></script>

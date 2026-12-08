@@ -62,14 +62,14 @@
     ).join('');
 
     const rowsHtml = state.loading
-      ? '<div style="padding:36px;text-align:center;color:var(--text-3)">در حال بارگذاری دعوت‌نامه‌ها…</div>'
+      ? AdminUI.loadingBlock('در حال بارگذاری دعوت‌نامه‌ها…')
       : state.error
-      ? `<div class="empty"><b>خطا</b><p>${AdminUI.esc(state.error)}</p><button class="btn btn-ghost btn-sm" onclick="AdminSharafInvitations.load()">تلاش مجدد</button></div>`
+      ? AdminUI.errorBlock(state.error, 'AdminSharafInvitations.load')
       : !state.invitations.length
       ? AdminUI.emptyBlock('دعوت‌نامه‌ای یافت نشد', 'برای فراخوان نقش‌های مختلف در مسائل مرتبط روی «+ افزودن دعوت‌نامه» کلیک کنید.')
       : `
-        <div class="table-wrap">
-          <table>
+        <div style="overflow-x:auto">
+          <table class="tbl">
             <thead>
               <tr>
                 <th>عنوان فراخوان</th>
@@ -93,9 +93,9 @@
                   <td>${inv.status === 'open' ? '<span class="chip chip-green">باز</span>' : '<span class="chip chip-neutral">بسته</span>'}</td>
                   <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
-                      <button class="btn btn-ghost btn-sm" onclick="AdminSharafInvitations.openModal(${inv.id})">ویرایش</button>
-                      <button class="btn btn-ghost btn-sm" onclick="AdminSharafInvitations.toggle(${inv.id}, '${inv.status === 'open' ? 'closed' : 'open'}')">${inv.status === 'open' ? 'بستن' : 'بازگشایی'}</button>
-                      <button class="btn btn-danger btn-sm" onclick="AdminSharafInvitations.remove(${inv.id})">حذف</button>
+                      <button type="button" class="btn btn-sm" onclick="AdminSharafInvitations.openModal(${inv.id})">ویرایش</button>
+                      <button type="button" class="btn btn-sm" onclick="AdminSharafInvitations.toggle(${inv.id}, '${inv.status === 'open' ? 'closed' : 'open'}')">${inv.status === 'open' ? 'بستن' : 'بازگشایی'}</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="AdminSharafInvitations.remove(${inv.id})">حذف</button>
                     </div>
                   </td>
                 </tr>
@@ -106,29 +106,67 @@
       `;
 
     return `
-      <div class="stats" style="margin-bottom:18px">
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">کل دعوت‌نامه‌ها</span><span class="stat-ico">✉️</span></div><div class="stat-val">${AdminUI.toFa(ov.total ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">فراخوان‌های باز</span><span class="stat-ico">🟢</span></div><div class="stat-val">${AdminUI.toFa(ov.open ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">بسته‌شده</span><span class="stat-ico">🔒</span></div><div class="stat-val">${AdminUI.toFa(ov.closed ?? 0)}</div></div>
-        <div class="stat"><div class="stat-top"><span class="stat-lbl">پذیرش همکاری در کل مسائل</span><span class="stat-ico">🤝</span></div><div class="stat-val">${AdminUI.toFa(ov.acceptedTotal ?? 0)}</div></div>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark);">✉️</div>
+          <div>
+            <b>${AdminUI.toFa(ov.total ?? 0)}</b>
+            <span>کل دعوت‌نامه‌ها</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--success-bg);color:var(--success);">🟢</div>
+          <div>
+            <b>${AdminUI.toFa(ov.open ?? 0)}</b>
+            <span>فراخوان‌های باز</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg);color:var(--text-2);">🔒</div>
+          <div>
+            <b>${AdminUI.toFa(ov.closed ?? 0)}</b>
+            <span>بسته‌شده</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--info-bg);color:var(--info);">🤝</div>
+          <div>
+            <b>${AdminUI.toFa(ov.acceptedTotal ?? 0)}</b>
+            <span>پذیرش همکاری در کل مسائل</span>
+          </div>
+        </div>
       </div>
       <div class="panel">
         <div class="panel-head">
           <b>فراخوان‌ها و دعوت‌نامه‌های نقش‌ها</b>
           <span class="spacer"></span>
-          <button class="btn btn-primary btn-sm" onclick="AdminSharafInvitations.openModal(null)">+ افزودن دعوت‌نامه</button>
+          <button type="button" class="btn btn-sm" onclick="AdminSharafInvitations.load()">⟳ بروزرسانی</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="AdminSharafInvitations.openModal(null)">+ افزودن دعوت‌نامه</button>
         </div>
         <div class="panel-body">
           <div class="toolbar">
-            <input class="search" placeholder="جستجو در عنوان یا شرح…" value="${AdminUI.esc(f.q)}" oninput="AdminSharafInvitations.setFilter('q', this.value)">
-            <select onchange="AdminSharafInvitations.setFilter('issue_id', this.value)"><option value="">همه مسائل</option>${issueOpts}</select>
-            <select onchange="AdminSharafInvitations.setFilter('target_role_id', this.value)"><option value="">همه نقش‌ها</option>${roleOpts}</select>
-            <select onchange="AdminSharafInvitations.setFilter('status', this.value)">
-              <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
-              <option value="open" ${f.status === 'open' ? 'selected' : ''}>فقط باز</option>
-              <option value="closed" ${f.status === 'closed' ? 'selected' : ''}>بسته</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" onclick="AdminSharafInvitations.load()">بروزرسانی</button>
+            <div class="filter-field grow">
+              <span class="filter-label">جستجو در عنوان یا شرح</span>
+              <div class="search">
+                <input placeholder="عنوان فراخوان یا توضیحات…" value="${AdminUI.esc(f.q)}" oninput="AdminSharafInvitations.setFilter('q', this.value)">
+              </div>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">مسئله مرتبط</span>
+              <select class="select" onchange="AdminSharafInvitations.setFilter('issue_id', this.value)"><option value="">همه مسائل</option>${issueOpts}</select>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">نقش هدف</span>
+              <select class="select" onchange="AdminSharafInvitations.setFilter('target_role_id', this.value)"><option value="">همه نقش‌ها</option>${roleOpts}</select>
+            </div>
+            <div class="filter-field">
+              <span class="filter-label">وضعیت</span>
+              <select class="select" onchange="AdminSharafInvitations.setFilter('status', this.value)">
+                <option value="" ${f.status === '' ? 'selected' : ''}>همه وضعیت‌ها</option>
+                <option value="open" ${f.status === 'open' ? 'selected' : ''}>فقط باز</option>
+                <option value="closed" ${f.status === 'closed' ? 'selected' : ''}>بسته</option>
+              </select>
+            </div>
           </div>
           ${rowsHtml}
         </div>
