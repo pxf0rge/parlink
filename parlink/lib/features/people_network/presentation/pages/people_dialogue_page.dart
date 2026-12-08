@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:parlink/core/auth/app_services.dart';
 import 'package:parlink/core/network/api_exception.dart';
 import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/core/widgets/parlink_app_bar.dart';
@@ -13,7 +14,7 @@ import 'package:parlink/features/people_network/presentation/pages/write_post_pa
 import 'package:parlink/features/people_network/presentation/widgets/dialogue_widgets.dart';
 import 'package:parlink/features/people_network/presentation/widgets/district_topic_filter_sheet.dart';
 
-enum _FeedTab { all, followed, mine }
+enum _FeedTab { all, suggestions, followed, mine }
 
 /// فید اصلی «گفتگوی مردم» (شبکه افراد) یا «گفتگوی محله» (شورای شهر).
 class PeopleDialoguePage extends StatefulWidget {
@@ -39,6 +40,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
   final List<PeoplePost> _posts = [];
   _FeedTab _tab = _FeedTab.all;
   int? _topicId;
+  int? _userCityId;
   String? _selectedDistrict;
   bool _loading = true;
   bool _loadingMore = false;
@@ -76,6 +78,8 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
       _error = null;
     });
     try {
+      final user = await AppServices.sessionStorage.readCachedUser();
+      _userCityId = user?.cityId;
       final topics = await _repo.fetchTopics(
         scope: widget.isCouncil ? 'council' : 'parliament',
       );
@@ -102,6 +106,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
       final result = await _repo.fetchFeed(
         tab: switch (_tab) {
           _FeedTab.all => 'all',
+          _FeedTab.suggestions => 'suggestions',
           _FeedTab.followed => 'followed',
           _FeedTab.mine => 'mine',
         },
@@ -109,7 +114,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
         query: _query,
         district: _selectedDistrict,
         scope: widget.isCouncil ? 'council' : 'parliament',
-        cityId: widget.cityId,
+        cityId: widget.cityId ?? _userCityId,
         page: 1,
       );
       if (!mounted) return;
@@ -137,6 +142,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
       final result = await _repo.fetchFeed(
         tab: switch (_tab) {
           _FeedTab.all => 'all',
+          _FeedTab.suggestions => 'suggestions',
           _FeedTab.followed => 'followed',
           _FeedTab.mine => 'mine',
         },
@@ -144,7 +150,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
         query: _query,
         district: _selectedDistrict,
         scope: widget.isCouncil ? 'council' : 'parliament',
-        cityId: widget.cityId,
+        cityId: widget.cityId ?? _userCityId,
         page: next,
       );
       if (!mounted) return;
@@ -300,7 +306,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                       asset: DialogueAssets.bannerFeed,
                       title: 'گفتگوی مردم',
                       subtitle:
-                          'مسائل محله و حوزه را مطرح کنید، پاسخ بگیرید و گفتگو را به پیشنهاد تبدیل کنید.',
+                          'مسائل محله و حوزه را مطرح کنید، گفتگو کنید و پیشنهادهای عمومی را دنبال کنید.',
                     ),
                     const SizedBox(height: 14),
                     TextField(
@@ -458,6 +464,15 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                             selected: _tab == _FeedTab.all,
                             onTap: () {
                               setState(() => _tab = _FeedTab.all);
+                              _reloadFeed();
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _TabPill(
+                            label: 'پیشنهادها',
+                            selected: _tab == _FeedTab.suggestions,
+                            onTap: () {
+                              setState(() => _tab = _FeedTab.suggestions);
                               _reloadFeed();
                             },
                           ),

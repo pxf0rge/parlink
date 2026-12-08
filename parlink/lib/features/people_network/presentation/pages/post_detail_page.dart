@@ -8,7 +8,6 @@ import 'package:parlink/core/widgets/glass_widgets.dart';
 import 'package:parlink/core/widgets/parlink_app_bar.dart';
 import 'package:parlink/features/people_network/data/people_dialogue_repository.dart';
 import 'package:parlink/features/people_network/domain/people_dialogue_models.dart';
-import 'package:parlink/features/people_network/presentation/pages/conversation_to_suggestion_page.dart';
 import 'package:parlink/features/people_network/presentation/pages/post_status_page.dart';
 import 'package:parlink/features/people_network/presentation/pages/write_post_page.dart';
 import 'package:parlink/features/people_network/presentation/widgets/dialogue_widgets.dart';
@@ -283,26 +282,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       _post!.savedByMe ? 'ذخیره شده' : 'ذخیره',
                                     ),
                                   ),
-                                  if (_post!.status == PeoplePostStatus.published)
-                                    TextButton.icon(
-                                      onPressed: () async {
-                                        final ok = await Navigator.of(context)
-                                            .push<bool>(
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                ConversationToSuggestionPage(
-                                              postId: widget.postId,
-                                              initialTitle: _post!.title,
-                                            ),
-                                          ),
-                                        );
-                                        if (ok == true && mounted) {
-                                          _changed = true;
-                                        }
-                                      },
-                                      icon: const Icon(Icons.lightbulb_outline),
-                                      label: const Text('تبدیل به پیشنهاد'),
-                                    ),
                                   if (_post!.isMine &&
                                       _post!.status == PeoplePostStatus.draft)
                                     TextButton(

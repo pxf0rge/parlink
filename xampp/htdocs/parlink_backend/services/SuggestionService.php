@@ -108,6 +108,12 @@ final class SuggestionService
         if ($type === '') {
             $errors['suggestionType'] = ['نوع پیشنهاد الزامی است.'];
         }
+        $targetRepresentativeId = isset($input['targetRepresentativeId']) && is_numeric($input['targetRepresentativeId']) ? (int) $input['targetRepresentativeId'] : null;
+        $targetOfficeName = isset($input['targetOfficeName']) ? trim((string) $input['targetOfficeName']) : null;
+
+        if ($targetRepresentativeId === null || $targetRepresentativeId <= 0) {
+            $errors['targetRepresentativeId'] = ['انتخاب نماینده یا دفتر هدف الزامی است.'];
+        }
         if ($errors !== []) {
             throw new ValidationException('VALIDATION_FAILED', $errors);
         }
@@ -138,8 +144,6 @@ final class SuggestionService
         $provinceName = isset($input['provinceName']) ? trim((string) $input['provinceName']) : null;
         $cityName = isset($input['cityName']) ? trim((string) $input['cityName']) : null;
         $neighborhoodName = isset($input['neighborhoodName']) ? trim((string) $input['neighborhoodName']) : null;
-        $targetRepresentativeId = isset($input['targetRepresentativeId']) && is_numeric($input['targetRepresentativeId']) ? (int) $input['targetRepresentativeId'] : null;
-        $targetOfficeName = isset($input['targetOfficeName']) ? trim((string) $input['targetOfficeName']) : null;
 
         $id = $this->suggestions->create([
             'authorId' => $userId,
@@ -182,11 +186,36 @@ final class SuggestionService
             );
         }
 
+        if ($publish) {
+            $districtLabel = match ($scope) {
+                'country' => 'سراسر کشور (ملی)',
+                'region' => $provinceName !== null && $provinceName !== '' ? 'استانی (' . $provinceName . ')' : 'استانی',
+                'neighborhood' => $neighborhoodName !== null && $neighborhoodName !== '' ? 'محله‌ای (' . $neighborhoodName . ')' : 'محله‌ای',
+                default => $cityName !== null && $cityName !== '' ? 'شهری (' . $cityName . ')' : 'شهری',
+            };
+            $postStmt = $this->suggestions->getDb()->prepare(
+                "INSERT INTO people_posts
+                 (author_id, title, body, district_label, status, visibility,
+                  linked_suggestion_id, published_at, scope, city_id)
+                 VALUES
+                 (:author_id, :title, :body, :district_label, 'published', 'public',
+                  :linked_suggestion_id, NOW(), 'parliament', :city_id)"
+            );
+            $postStmt->execute([
+                'author_id' => $userId,
+                'title' => $title,
+                'body' => $description,
+                'district_label' => $districtLabel,
+                'linked_suggestion_id' => $id,
+                'city_id' => $cityId,
+            ]);
+        }
+
         return [
             'suggestion' => $this->present($row),
             'networkMessage' => null,
             'message' => $publish
-                ? 'پیشنهاد ثبت شد. تا تأیید ناظر در شبکه افراد نمایش داده نمی‌شود.'
+                ? 'پیشنهاد ثبت شد و در بخش پیشنهادهای شبکه افراد منتشر گردید.'
                 : 'پیشنهاد ثبت شد و پس از تأیید ادمین برای نمایندگان ارسال می‌شود.',
         ];
     }

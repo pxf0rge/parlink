@@ -88,6 +88,13 @@ final class PeopleDialogueService
                 OR EXISTS (SELECT 1 FROM people_post_follows pf WHERE pf.post_id = p.id AND pf.user_id = :uid2))';
             $params['uid'] = $userId;
             $params['uid2'] = $userId;
+        } elseif ($tab === 'suggestions') {
+            $where[] = 'p.status = \'published\'';
+            $where[] = 'p.linked_suggestion_id IS NOT NULL';
+            if ($cityId !== null && $cityId > 0) {
+                $where[] = '(p.city_id = :sug_city_id OR p.city_id IS NULL)';
+                $params['sug_city_id'] = $cityId;
+            }
         } else {
             $where[] = 'p.status = \'published\'';
         }

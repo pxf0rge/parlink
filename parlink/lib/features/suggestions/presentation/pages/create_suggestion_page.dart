@@ -529,6 +529,11 @@ class _CreateSuggestionPageState extends State<CreateSuggestionPage> {
   }
 
   Future<void> _submitProposal() async {
+    if (_targetRepresentativeId == null || _targetRepresentativeId! <= 0) {
+      _showWarning('لطفاً ابتدا نماینده یا عضو شورای هدف را انتخاب کنید.');
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     final title = _titleController.text.trim();

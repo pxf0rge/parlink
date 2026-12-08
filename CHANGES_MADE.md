@@ -802,6 +802,38 @@
 - **Deployment:** **Deployed & DB Migrated** (`parlinkapp.ir` backend + `people_posts.city_id`); Flutter UI requires APK rebuild.
 - **Result:** Posting in People's Network now supports manual topics, scope/level selection, direct publishing, and 13-digit city IDs without 400 SQL errors.
 
+---
+
+### Change #28
+
+- **Date:** 2026-12-09 01:25 (+03:30)
+- **Request:** Require a target representative before submitting a suggestion, remove the "تبدیل به پیشنهاد" button from People's Network, and publish public suggestions into People's Network with a new "پیشنهادها" tab showing area suggestions.
+- **Objective:** Enforce representative selection on both client & backend, remove `ConversationToSuggestionPage` button from `PostDetailPage`, auto-publish `publishToPeopleNetwork` suggestions into `people_posts`, and add the `پیشنهادها` tab in `PeopleDialoguePage`.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\SuggestionService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\PeopleDialogueService.php`
+  - `c:\Parlink\parlink\lib\features\suggestions\presentation\pages\create_suggestion_page.dart`
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\post_detail_page.dart`
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\people_dialogue_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Suggestions (`parlink/lib/features/suggestions/`, `SuggestionService.php`), People Network (`parlink/lib/features/people_network/`, `PeopleDialogueService.php`).
+- **Technical Details:**
+  - `create_suggestion_page.dart` & `SuggestionService.php`: blocked suggestion submission when `targetRepresentativeId` is missing/zero; when `publishToPeopleNetwork` is `true`, `SuggestionService::create()` automatically inserts a `published` post into `people_posts` with `linked_suggestion_id` and `city_id`.
+  - `post_detail_page.dart`: removed the `تبدیل به پیشنهاد` button (`ConversationToSuggestionPage`).
+  - `PeopleDialogueService.php` & `people_dialogue_page.dart`: added `tab=suggestions` (`پیشنهادها`) next to `همه`, `دنبال‌شده‌ها`, and `فعالیت من`, filtered to published area suggestions (`linked_suggestion_id IS NOT NULL` + `city_id`).
+- **Dependencies:** Backend deployed and existing public suggestions backfilled; Flutter UI changes require `parlink` APK rebuild.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after verification.
+- **Tests & Post-Deployment Verification:**
+  - `php -l` on `SuggestionService.php` & `PeopleDialogueService.php` — passed; `deploy_backend.py` uploaded 2 files (Health HTTP `200`); backfilled existing public suggestions into `people_posts`.
+  - `flutter analyze --no-pub` on `create_suggestion_page.dart`, `post_detail_page.dart`, `people_dialogue_page.dart` — verified.
+- **Deployment:** **Deployed & Backfilled** (`parlinkapp.ir` backend); Flutter UI requires APK rebuild.
+- **Result:** Representative selection is now mandatory for suggestions, convert-to-suggestion is removed from People's Network, and public suggestions appear in the new `پیشنهادها` tab.
+
+
 
 
 
