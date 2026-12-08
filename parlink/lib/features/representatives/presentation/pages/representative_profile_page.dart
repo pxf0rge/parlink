@@ -940,7 +940,7 @@ class _SoftActionButton extends StatelessWidget {
         : AppColors.primaryDark;
 
     return SizedBox(
-      height: 50,
+      height: 58,
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(18),
@@ -965,21 +965,22 @@ class _SoftActionButton extends StatelessWidget {
                     ]
                   : null,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, size: 18, color: fg),
-                const SizedBox(width: 8),
-                Flexible(
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       color: fg,
                       fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
+                      fontSize: 12,
                     ),
                   ),
                 ),

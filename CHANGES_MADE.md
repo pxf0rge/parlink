@@ -320,6 +320,31 @@
 - **Deployment:** **Database Migration Applied Successfully** on `parlinkapp.ir` MySQL (`office_chat_messages`).
 - **Result:** Resolved `SQLSTATE[42S22] Unknown column 'seen_at'` in `/api/office-chats/{peerId}/messages` and related office chat/notification queries.
 
+---
+
+### Change #11
+
+- **Date:** 2026-12-08 19:05 (+03:30)
+- **Request:** Fix truncated action button labels ("ثبت درخواست" and "درخواست ملاقات") below the Follow button on `RepresentativeProfilePage` ("در صفحه اصلی نماینده زیر دکمه دنبال کردن سه دکمه وجود داره، متن دکمه ثبت درخواست و درخواست ملاقات کامل خونده نمیشه").
+- **Objective:** Make all three action button labels (`گفتگو با دفتر`, `ثبت درخواست`, `درخواست ملاقات`) fully readable without ellipsis on mobile screens.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\representative_profile_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representatives Citizen View (`parlink/lib/features/representatives/`).
+- **Technical Details:**
+  - Updated `_SoftActionButton` in `representative_profile_page.dart` from a horizontal `Row` (`Icon` + `Flexible(Text(... overflow: TextOverflow.ellipsis))` at `fontSize: 13.5`, height `50`) to a centered vertical `Column` (`Icon` 18px above `FittedBox(fit: BoxFit.scaleDown, child: Text(..., maxLines: 1, fontSize: 12))`, height `58`, `padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6)`), giving each button the full width for its Persian label.
+- **Dependencies:** Takes effect on the next `parlink` APK build (`flutter build apk`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after static analysis (`representative_profile_page.dart`, `CHANGES_MADE.md`).
+- **Tests:**
+  - `flutter analyze --no-pub lib/features/representatives/presentation/pages/representative_profile_page.dart` — 0 errors.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild to distribute to devices).
+- **Result:** All three action button labels on the representative profile page now fit cleanly without truncation.
+
+
 
 
 
