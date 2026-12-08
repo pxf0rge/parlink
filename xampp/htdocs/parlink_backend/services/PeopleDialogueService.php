@@ -104,9 +104,8 @@ final class PeopleDialogueService
             $params['topic_id'] = $topicId;
         }
         if ($q !== '') {
-            $where[] = '(p.title LIKE :q OR p.body LIKE :q2)';
+            $where[] = 'p.title LIKE :q';
             $params['q'] = '%' . $q . '%';
-            $params['q2'] = '%' . $q . '%';
         }
 
         $sqlWhere = implode(' AND ', $where);

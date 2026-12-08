@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:parlink/core/auth/app_services.dart';
+import 'package:parlink/core/constants/iran_locations.dart';
 import 'package:parlink/core/network/api_exception.dart';
 import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/core/widgets/parlink_app_bar.dart';
@@ -12,7 +13,6 @@ import 'package:parlink/features/people_network/presentation/pages/people_networ
 import 'package:parlink/features/people_network/presentation/pages/post_detail_page.dart';
 import 'package:parlink/features/people_network/presentation/pages/write_post_page.dart';
 import 'package:parlink/features/people_network/presentation/widgets/dialogue_widgets.dart';
-import 'package:parlink/features/people_network/presentation/widgets/district_topic_filter_sheet.dart';
 
 enum _FeedTab { all, suggestions, followed, mine }
 
@@ -36,10 +36,8 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
   final _searchCtrl = TextEditingController();
   final _scroll = ScrollController();
 
-  List<PeopleTopic> _topics = [];
   final List<PeoplePost> _posts = [];
   _FeedTab _tab = _FeedTab.all;
-  int? _topicId;
   int? _userCityId;
   String? _selectedDistrict;
   bool _loading = true;
@@ -80,11 +78,6 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
     try {
       final user = await AppServices.sessionStorage.readCachedUser();
       _userCityId = user?.cityId;
-      final topics = await _repo.fetchTopics(
-        scope: widget.isCouncil ? 'council' : 'parliament',
-      );
-      if (!mounted) return;
-      setState(() => _topics = topics);
       await _reloadFeed();
     } catch (e) {
       if (!mounted) return;
@@ -110,7 +103,6 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
           _FeedTab.followed => 'followed',
           _FeedTab.mine => 'mine',
         },
-        topicId: _topicId,
         query: _query,
         district: _selectedDistrict,
         scope: widget.isCouncil ? 'council' : 'parliament',
@@ -146,7 +138,6 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
           _FeedTab.followed => 'followed',
           _FeedTab.mine => 'mine',
         },
-        topicId: _topicId,
         query: _query,
         district: _selectedDistrict,
         scope: widget.isCouncil ? 'council' : 'parliament',
@@ -249,6 +240,146 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
     }
   }
 
+  Future<void> _showDistrictFilterSheet() async {
+    final searchCtrl = TextEditingController();
+    final districts = <String>[
+      'سراسر کشور (ملی)',
+      ...IranLocations.provinces,
+    ];
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final q = searchCtrl.text.trim();
+            final visible = q.isEmpty
+                ? districts
+                : districts.where((d) => d.contains(q)).toList();
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: DraggableScrollableSheet(
+                initialChildSize: 0.65,
+                minChildSize: 0.4,
+                maxChildSize: 0.9,
+                expand: false,
+                builder: (_, scrollCtrl) => Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    top: 12,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.border,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'فیلتر بر اساس حوزه',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: searchCtrl,
+                        onChanged: (_) => setModalState(() {}),
+                        decoration: InputDecoration(
+                          hintText: 'جستجوی استان یا حوزه…',
+                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          isDense: true,
+                          filled: true,
+                          fillColor: AppColors.background,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: AppColors.border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: AppColors.border),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: ListView(
+                          controller: scrollCtrl,
+                          children: [
+                            ListTile(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              selected: _selectedDistrict == null,
+                              selectedTileColor: AppColors.backgroundAccent,
+                              leading: const Icon(Icons.public_rounded,
+                                  color: AppColors.primaryDark),
+                              title: const Text(
+                                'همهٔ حوزه‌ها',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              trailing: _selectedDistrict == null
+                                  ? const Icon(Icons.check_circle_rounded,
+                                      color: AppColors.primary)
+                                  : null,
+                              onTap: () => Navigator.pop(ctx, '__ALL__'),
+                            ),
+                            const Divider(height: 8),
+                            for (final d in visible)
+                              ListTile(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                selected: _selectedDistrict == d,
+                                selectedTileColor: AppColors.backgroundAccent,
+                                title: Text(
+                                  d,
+                                  style: TextStyle(
+                                    fontWeight: _selectedDistrict == d
+                                        ? FontWeight.w800
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                                trailing: _selectedDistrict == d
+                                    ? const Icon(Icons.check_circle_rounded,
+                                        color: AppColors.primary)
+                                    : null,
+                                onTap: () => Navigator.pop(ctx, d),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _selectedDistrict = picked == '__ALL__' ? null : picked;
+    });
+    _reloadFeed();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -322,7 +453,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                         _reloadFeed();
                       },
                       decoration: InputDecoration(
-                        hintText: 'جستجو در گفتگوها…',
+                        hintText: 'جستجو در تیتر گفتگوها…',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _searchCtrl.text.isNotEmpty
                             ? IconButton(
@@ -345,108 +476,75 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                     ),
                     const SizedBox(height: 12),
                     InkWell(
-                      onTap: () async {
-                        final res = await DistrictTopicFilterSheet.show(
-                          context,
-                          initialDistrict: _selectedDistrict ?? 'همهٔ حوزه‌ها',
-                          initialTopicId: _topicId,
-                          topics: _topics,
-                        );
-                        if (res != null && mounted) {
-                          final rawDistrict = (res['district'] as String?)?.trim();
-                          setState(() {
-                            _selectedDistrict = (rawDistrict == null ||
-                                    rawDistrict.isEmpty ||
-                                    rawDistrict == 'همهٔ حوزه‌ها')
-                                ? null
-                                : rawDistrict;
-                            _topicId = res['topicId'] as int?;
-                          });
-                          _reloadFeed();
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(12),
+                      onTap: _showDistrictFilterSheet,
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.surface,
+                          color: _selectedDistrict != null
+                              ? AppColors.backgroundAccent
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(
+                            color: _selectedDistrict != null
+                                ? AppColors.primary
+                                : AppColors.border,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.place_outlined, size: 17, color: AppColors.primaryDark),
-                            const SizedBox(width: 6),
-                            Text(
-                              _selectedDistrict ?? 'همهٔ حوزه‌ها',
-                              style: const TextStyle(
-                                fontFamily: 'Vazirmatn',
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
+                            const Icon(
+                              Icons.place_outlined,
+                              size: 18,
+                              color: AppColors.primaryDark,
                             ),
                             const SizedBox(width: 8),
-                            Container(width: 1, height: 14, color: AppColors.divider),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.tag_rounded, size: 17, color: AppColors.primaryDark),
-                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                _topicId == null
-                                    ? 'همهٔ موضوع‌ها'
-                                    : _topics
-                                        .where((t) => t.id == _topicId)
-                                        .map((t) => t.title)
-                                        .firstOrNull ??
-                                        'همهٔ موضوع‌ها',
+                                _selectedDistrict == null
+                                    ? 'فیلتر حوزه: همهٔ حوزه‌ها'
+                                    : 'حوزه: $_selectedDistrict',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Vazirmatn',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _selectedDistrict != null
+                                      ? AppColors.primaryDark
+                                      : AppColors.textPrimary,
                                 ),
                               ),
                             ),
+                            if (_selectedDistrict != null)
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() => _selectedDistrict = null);
+                                  _reloadFeed();
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 6),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 17,
+                                    color: AppColors.primaryDark,
+                                  ),
+                                ),
+                              ),
                             Container(
                               padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
                                 color: AppColors.backgroundAccent,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.tune_rounded, size: 16, color: AppColors.primaryDark),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                size: 16,
+                                color: AppColors.primaryDark,
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 38,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          _TopicChip(
-                            label: 'همه موضوعات',
-                            selected: _topicId == null,
-                            onTap: () {
-                              setState(() => _topicId = null);
-                              _reloadFeed();
-                            },
-                          ),
-                          ..._topics.map(
-                            (t) => _TopicChip(
-                              label: t.title,
-                              selected: _topicId == t.id,
-                              onTap: () {
-                                setState(() => _topicId = t.id);
-                                _reloadFeed();
-                              },
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -604,40 +702,6 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TopicChip extends StatelessWidget {
-  const _TopicChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        selectedColor: AppColors.backgroundAccent,
-        labelStyle: TextStyle(
-          color: selected ? AppColors.primaryDark : AppColors.textSecondary,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          fontSize: 12.5,
-        ),
-        side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
-        ),
-        backgroundColor: AppColors.surface,
       ),
     );
   }

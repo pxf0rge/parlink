@@ -962,6 +962,34 @@
 - **Deployment:** **DB Migrated & Verified** (`parlinkapp.ir`).
 - **Result:** Laws with long official titles now save and AI-rewrite cleanly during midnight cron runs.
 
+---
+
+### Change #34
+
+- **Date:** 2026-12-09 03:18 (+03:30)
+- **Request:** Make People's Network filter apply only to area/district (`حوزه`) and search apply only to post titles (`تیتر`), removing topic filtering ("در بخش شبکه افراد فیلتر فقط برای حوزه باشد و جستجو تیتر نه برای موضوعات").
+- **Objective:** Remove topic filter chips/sheet from `PeopleDialoguePage`, replace with a searchable district-only filter sheet, and restrict `PeopleDialogueService::feed()` search (`q`) to `p.title`.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\PeopleDialogueService.php`
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\people_dialogue_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** People Network (`parlink/lib/features/people_network/`, `PeopleDialogueService.php`).
+- **Technical Details:**
+  - `PeopleDialogueService.php`: updated `feed()` search condition from `(p.title LIKE :q OR p.body LIKE :q2)` to `p.title LIKE :q` so search targets post titles only.
+  - `people_dialogue_page.dart`: removed horizontal `_TopicChip` list and topic selector from the filter bar, updated search hint to `جستجو در تیتر گفتگوها…`, and replaced `DistrictTopicFilterSheet` with a searchable district-only bottom sheet (`_showDistrictFilterSheet`).
+- **Dependencies:** Backend deployed; Flutter UI changes require `parlink` APK rebuild.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after verification.
+- **Tests & Post-Deployment Verification:**
+  - `php -l` on `PeopleDialogueService.php` — passed; `deploy_backend.py` uploaded 1 file (Health HTTP `200`).
+  - `flutter analyze --no-pub lib/features/people_network/presentation/pages/people_dialogue_page.dart` — verified.
+- **Deployment:** **Deployed** (`parlinkapp.ir` backend); Flutter UI requires APK rebuild.
+- **Result:** People's Network now filters strictly by area/district (`حوزه`) and searches strictly by post title (`تیتر`).
+
+
 
 
 
