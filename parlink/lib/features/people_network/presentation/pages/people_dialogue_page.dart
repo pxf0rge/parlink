@@ -274,13 +274,17 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openWrite,
-        backgroundColor: AppColors.moduleGreen,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
+        elevation: 3,
         icon: const Icon(Icons.edit_outlined),
-        label: Text(widget.isCouncil ? 'گفتگوی جدید' : 'نوشتن پست'),
+        label: Text(
+          widget.isCouncil ? 'گفتگوی جدید' : 'نوشتن پست',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
       body: RefreshIndicator(
-        color: AppColors.moduleGreen,
+        color: AppColors.primary,
         onRefresh: _reloadFeed,
         child: CustomScrollView(
           controller: _scroll,
@@ -357,15 +361,15 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFD6E4DE)),
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.place_outlined, size: 16, color: Color(0xFF005944)),
+                            const Icon(Icons.place_outlined, size: 17, color: AppColors.primaryDark),
                             const SizedBox(width: 6),
                             Text(
                               _selectedDistrict ?? 'همهٔ حوزه‌ها',
@@ -373,13 +377,13 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1A332B),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Container(width: 1, height: 14, color: const Color(0xFFD6E4DE)),
+                            Container(width: 1, height: 14, color: AppColors.divider),
                             const SizedBox(width: 8),
-                            const Icon(Icons.tag_rounded, size: 16, color: Color(0xFF005944)),
+                            const Icon(Icons.tag_rounded, size: 17, color: AppColors.primaryDark),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -396,11 +400,18 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                                   fontFamily: 'Vazirmatn',
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF6E857C),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
-                            const Icon(Icons.tune_rounded, size: 16, color: Color(0xFF005944)),
+                            Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: AppColors.backgroundAccent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.tune_rounded, size: 16, color: AppColors.primaryDark),
+                            ),
                           ],
                         ),
                       ),
@@ -420,51 +431,56 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                             },
                           ),
                           ..._topics.map(
-                            (t) => Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: _TopicChip(
-                                label: t.title,
-                                selected: _topicId == t.id,
-                                onTap: () {
-                                  setState(() => _topicId = t.id);
-                                  _reloadFeed();
-                                },
-                              ),
+                            (t) => _TopicChip(
+                              label: t.title,
+                              selected: _topicId == t.id,
+                              onTap: () {
+                                setState(() => _topicId = t.id);
+                                _reloadFeed();
+                              },
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        _TabPill(
-                          label: 'همه',
-                          selected: _tab == _FeedTab.all,
-                          onTap: () {
-                            setState(() => _tab = _FeedTab.all);
-                            _reloadFeed();
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _TabPill(
-                          label: 'دنبال‌شده‌ها',
-                          selected: _tab == _FeedTab.followed,
-                          onTap: () {
-                            setState(() => _tab = _FeedTab.followed);
-                            _reloadFeed();
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _TabPill(
-                          label: 'فعالیت من',
-                          selected: _tab == _FeedTab.mine,
-                          onTap: () {
-                            setState(() => _tab = _FeedTab.mine);
-                            _reloadFeed();
-                          },
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          _TabPill(
+                            label: 'همه',
+                            selected: _tab == _FeedTab.all,
+                            onTap: () {
+                              setState(() => _tab = _FeedTab.all);
+                              _reloadFeed();
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _TabPill(
+                            label: 'دنبال‌شده‌ها',
+                            selected: _tab == _FeedTab.followed,
+                            onTap: () {
+                              setState(() => _tab = _FeedTab.followed);
+                              _reloadFeed();
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _TabPill(
+                            label: 'فعالیت من',
+                            selected: _tab == _FeedTab.mine,
+                            onTap: () {
+                              setState(() => _tab = _FeedTab.mine);
+                              _reloadFeed();
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -475,7 +491,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
               const SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: CircularProgressIndicator(color: AppColors.moduleGreen),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               )
             else if (_error != null)
@@ -499,14 +515,47 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                 ),
               )
             else if (_posts.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Text(
-                      'هنوز گفتگویی در این بخش نیست.\nاولین پست را بنویسید.',
-                      textAlign: TextAlign.center,
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: const BoxDecoration(
+                            color: AppColors.backgroundAccent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.forum_outlined,
+                            size: 30,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'هنوز گفتگویی در این بخش نیست',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'می‌توانید اولین گفتگو یا پیشنهاد را با دیگران به اشتراک بگذارید.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -523,7 +572,7 @@ class _PeopleDialoguePageState extends State<PeopleDialoguePage> {
                         padding: EdgeInsets.all(16),
                         child: Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.moduleGreen,
+                            color: AppColors.primary,
                           ),
                         ),
                       );
@@ -559,20 +608,21 @@ class _TopicChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.moduleGreen.withValues(alpha: 0.18),
+        selectedColor: AppColors.backgroundAccent,
         labelStyle: TextStyle(
-          color: selected ? AppColors.moduleGreen : AppColors.textSecondary,
+          color: selected ? AppColors.primaryDark : AppColors.textSecondary,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          fontSize: 12.5,
         ),
         side: BorderSide(
-          color: selected ? AppColors.moduleGreen : AppColors.border,
+          color: selected ? AppColors.primary : AppColors.border,
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
       ),
     );
   }
@@ -592,21 +642,41 @@ class _TabPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Material(
-        color: selected ? AppColors.moduleGreen : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.24),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                ),
               ),
             ),
           ),

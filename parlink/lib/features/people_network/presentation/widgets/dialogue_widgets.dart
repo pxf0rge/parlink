@@ -43,32 +43,42 @@ class DialogueHeroBanner extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.18),
+        ),
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Color(0xFFE8F8F4),
-            Color(0xFFD4F0EA),
-            Color(0xFFC8E8F5),
+            Color(0xFFE3F7F4),
+            Color(0xFFD9F0ED),
+            Color(0xFFDCEEFB),
           ],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           Positioned(
-            left: -8,
-            bottom: -12,
+            left: -6,
+            bottom: -10,
             child: Image.asset(
               asset,
-              height: height * 0.95,
+              height: height * 0.92,
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 110, 18),
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 120, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -84,9 +94,11 @@ class DialogueHeroBanner extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       subtitle!,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
-                            height: 1.4,
+                            height: 1.45,
                           ),
                     ),
                   ],
@@ -115,13 +127,13 @@ class DialogueAuthorAvatar extends StatelessWidget {
     final url = author.avatarUrl;
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: AppColors.moduleGreen.withValues(alpha: 0.15),
+      backgroundColor: AppColors.backgroundAccent,
       backgroundImage: appCachedImageProvider(url),
       child: url == null || url.isEmpty
           ? Text(
               author.initials,
               style: TextStyle(
-                color: AppColors.moduleGreen,
+                color: AppColors.primaryDark,
                 fontWeight: FontWeight.w700,
                 fontSize: size * 0.32,
               ),
@@ -196,14 +208,14 @@ class DialoguePostCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.moduleGreen.withValues(alpha: 0.1),
+                    color: AppColors.backgroundAccent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     post.topic!.title,
                     style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.moduleGreen,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryDark,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -232,13 +244,13 @@ class DialoguePostCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.moduleGreen.withValues(alpha: 0.08),
+                    color: AppColors.backgroundAccent.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.link_rounded, size: 14, color: AppColors.moduleGreen),
+                      const Icon(Icons.link_rounded, size: 14, color: AppColors.primaryDark),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -250,7 +262,7 @@ class DialoguePostCard extends StatelessWidget {
                                       ? 'قانون شماره ${post.linkedLawId}'
                                       : 'پیشنهاد شماره ${post.linkedSuggestionId}',
                           style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.moduleGreen,
+                            color: AppColors.primaryDark,
                             fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
@@ -318,7 +330,7 @@ class DialoguePostCard extends StatelessWidget {
                                 : Icons.bookmark_border_rounded,
                             size: 18,
                             color: post.savedByMe
-                                ? AppColors.moduleGreen
+                                ? AppColors.primaryDark
                                 : AppColors.textMuted,
                           ),
                           const SizedBox(width: 4),
@@ -333,11 +345,18 @@ class DialoguePostCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    'مشاهده گفتگو',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.moduleGreen,
-                      fontWeight: FontWeight.w700,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundAccent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      'مشاهده گفتگو',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.primaryDark,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -404,7 +423,7 @@ class DialoguePollBlock extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: selected
-                          ? AppColors.moduleGreen
+                          ? AppColors.primary
                           : AppColors.border,
                     ),
                   ),
@@ -416,7 +435,7 @@ class DialoguePollBlock extends StatelessWidget {
                           widthFactor: ratio.clamp(0.0, 1.0),
                           child: Container(
                             height: 42,
-                            color: AppColors.moduleGreen.withValues(alpha: 0.18),
+                            color: AppColors.primary.withValues(alpha: 0.16),
                           ),
                         ),
                       SizedBox(
@@ -474,7 +493,7 @@ class _StatusChip extends StatelessWidget {
       PeoplePostStatus.needsEdit => AppColors.moduleOrange,
       PeoplePostStatus.pendingReview => AppColors.moduleAmber,
       PeoplePostStatus.hidden => AppColors.moduleRose,
-      PeoplePostStatus.published => AppColors.moduleGreen,
+      PeoplePostStatus.published => AppColors.primaryDark,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

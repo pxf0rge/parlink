@@ -744,6 +744,32 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Representatives now have a modern, rich editorial post composer with live preview, and formatted posts render cleanly in both apps.
 
+---
+
+### Change #26
+
+- **Date:** 2026-12-09 00:36 (+03:30)
+- **Request:** Redesign the People's Network ("شبکه افراد" / `PeopleDialoguePage`) UI to look modern and match the app's teal/glass theme ("ببین بخش شبکه افراد اصلا UI جالبی نداره و با تم برنامه هماهنگ نیست. لطفا درستش کن").
+- **Objective:** Align `PeopleDialoguePage` and `dialogue_widgets.dart` with the Parlink teal brand palette (`AppColors.primary`, `AppColors.primaryDark`, `AppColors.backgroundAccent`), fix the RTL hero banner padding, and polish the filter/tab/empty-state UI.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\pages\people_dialogue_page.dart`
+  - `c:\Parlink\parlink\lib\features\people_network\presentation\widgets\dialogue_widgets.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** People Network / Dialogue (`parlink/lib/features/people_network/`).
+- **Technical Details:**
+  - `dialogue_widgets.dart`: fixed `DialogueHeroBanner` RTL padding (`EdgeInsetsDirectional.fromSTEB(18, 16, 120, 16)`), updated gradient/border/shadow to match Parlink's teal/sky theme, replaced all clashing `AppColors.moduleGreen` accents with `AppColors.primary` / `AppColors.primaryDark` / `AppColors.backgroundAccent`, and turned the "مشاهده گفتگو" CTA into a clean pill badge.
+  - `people_dialogue_page.dart`: replaced `AppColors.moduleGreen` and hardcoded dark-green hex colors (`#005944`, `#1A332B`, `#6E857C`, `#D6E4DE`) with `AppColors.primary`, `AppColors.primaryDark`, `AppColors.textPrimary`, `AppColors.textSecondary`, and `AppColors.border`; wrapped `_TabPill`s in a unified segmented pill container with gradient active state; fixed `_TopicChip` directional spacing; and added a styled empty-state card.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub lib/features/people_network/presentation/pages/people_dialogue_page.dart lib/features/people_network/presentation/widgets/dialogue_widgets.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** The People's Network feed now has a cohesive, theme-matched, RTL-correct UI.
+
+
 
 
 
