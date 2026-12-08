@@ -170,6 +170,38 @@
 - **Deployment:** Not Required (client build configuration & documentation only; no server/backend changes).
 - **Result:** Resolved `:gradle:compileKotlin` artifact resolution failure and Flutter `3.50.2` Gradle/AGP version check; `flutter build apk` now runs and succeeds directly.
 
+---
+
+### Change #6
+
+- **Date:** 2026-12-08 18:12 (+03:30)
+- **Request:** Fix duplicate email error during profile completion ("هنگام تکمیل پروفایل، اگر ایمیل را تکراری وارد کنیم می نویسه درخواست ناموفق بود، باید بنویسه که این ایمیل قبلا استفاده شده ... برای بخش نمایندگان هم وجود دارد", `SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry ... for key 'users.uq_users_email'`).
+- **Objective:** Ensure both citizen and representative profile/registration endpoints return HTTP `409` with `'این ایمیل قبلاً استفاده شده است.'` when a duplicate email hits `users.uq_users_email`, prevent the representatives app from mutating local store state on server rejection, and deploy the backend fix selectively to production.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\auth\AuthController.php`
+  - `c:\Parlink\representatives\lib\presentation\profile\edit_profile_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Profile & Auth APIs (`api/profile/ProfileController.php`, `api/auth/AuthController.php`, `models/User.php`) and Representatives Flutter App (`representatives/lib/presentation/profile/edit_profile_page.dart`).
+- **Technical Details:**
+  - Verified production vs local diff on `parlinkapp.ir`: production `ProfileController.php` and `models/User.php` did not yet have `uq_users_email` / `EMAIL_ALREADY_EXISTS` handling (`ProfileService.php` was kept at production version because production `models/` does not yet define `listActiveCivicTopics()`). When MySQL threw `SQLSTATE[23000] ... users.uq_users_email`, production `ProfileController::handle()` fell through to the default `[400, 'درخواست ناموفق بود.']` for both citizen (`parlink`) and representative (`representatives` via `RepAuthApi.updateProfile` -> `PUT /api/profile`) apps.
+  - Updated `c:\Parlink\xampp\htdocs\parlink_backend\api\auth\AuthController.php` (`handle()`) so `uq_users_email` `PDOException`s and `EMAIL_ALREADY_EXISTS` return HTTP `409` with `'این ایمیل قبلاً استفاده شده است.'` during registration completion as well.
+  - Updated `c:\Parlink\representatives\lib\presentation\profile\edit_profile_page.dart` (`_save()`) so `store.updateRepresentative(...)` is only applied when `!MockStore.remoteEnabled || remoteOk`, preventing local state overwrite when the server rejects a duplicate email.
+  - Selectively deployed `api/profile/ProfileController.php`, `api/auth/AuthController.php`, and `models/User.php` via `tools/deploy_backend.py` (pre-overwrite backup created at `/var/backups/parlinkapp/20261208_181108_backend`).
+- **Dependencies:** Both `parlink` (`ApiClient`) and `representatives` (`RepAuthApi._putJsonAuthed`) display the server `message` field on HTTP `409`.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment and verification (`AuthController.php`, `edit_profile_page.dart`, `CHANGES_MADE.md`).
+- **Tests & Post-Deployment Verification:**
+  - Local `php -l` on `AuthController.php`, `ProfileController.php`, `User.php` — passed (`No syntax errors detected`).
+  - Selective deployment via `python c:\Parlink\tools\deploy_backend.py api/profile/ProfileController.php api/auth/AuthController.php models/User.php` — backed up 3 files, uploaded 3 files, Health HTTP `200`.
+  - Remote `php -l` on all 3 deployed files and `systemctl is-active nginx php8.3-fpm mysql` (`active`, `active`, `active`) — passed.
+  - PHP CLI verification on `ProfileController::handle()` and `AuthController::handle()` with `uq_users_email` `PDOException` — verified JSON response `'EMAIL_ALREADY_EXISTS'` / `'این ایمیل قبلاً استفاده شده است.'`.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 3 files selectively deployed and verified).
+- **Result:** Duplicate email errors during profile update/completion for both citizens and representatives now return `'این ایمیل قبلاً استفاده شده است.'` (HTTP `409`) instead of `'درخواست ناموفق بود.'`.
+
+
 
 
 

@@ -124,15 +124,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
       }
     }
 
-    final rep = store.representative;
-    store.updateRepresentative(
-      rep.copyWith(
-        fullName: name,
-        email: email,
-        officeAddress: office,
-        bio: bio,
-      ),
-    );
+    if (!MockStore.remoteEnabled || remoteOk) {
+      final rep = store.representative;
+      store.updateRepresentative(
+        rep.copyWith(
+          fullName: name,
+          email: email,
+          officeAddress: office,
+          bio: bio,
+        ),
+      );
+    }
 
     if (!mounted) return;
     setState(() => _saving = false);

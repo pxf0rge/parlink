@@ -197,6 +197,10 @@ final class AuthController
     {
         // PDOException extends RuntimeException — never leak SQL to the client.
         if ($e instanceof \PDOException || str_starts_with($e->getMessage(), 'SQLSTATE[')) {
+            if (str_contains($e->getMessage(), 'uq_users_email')) {
+                Response::error('EMAIL_ALREADY_EXISTS', 'این ایمیل قبلاً استفاده شده است.', 409);
+                return;
+            }
             Response::error('SERVER_ERROR', 'خطای سرور.', 500);
             return;
         }
@@ -213,6 +217,7 @@ final class AuthController
             'PASSWORD_LOGIN_REQUIRED' => [400, 'برای این حساب از نام کاربری و رمز عبور استفاده کنید.'],
             'PASSWORD_NOT_SET' => [400, 'برای این حساب رمزی تعریف نشده است.'],
             'PHONE_ALREADY_EXISTS' => [409, 'این شماره قبلاً ثبت شده است.'],
+            'EMAIL_ALREADY_EXISTS' => [409, 'این ایمیل قبلاً استفاده شده است.'],
             'PHONE_ALREADY_LINKED' => [409, 'شماره موبایل قبلاً برای این حساب ثبت شده است.'],
             'PHONE_UNCHANGED' => [400, 'شماره جدید با شماره فعلی یکسان است.'],
             'PHONE_REQUIRED' => [400, 'شماره موبایل برای این حساب ثبت نشده است.'],
