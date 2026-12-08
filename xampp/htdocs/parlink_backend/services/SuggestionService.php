@@ -74,7 +74,8 @@ final class SuggestionService
         }
 
         $baseUrl = rtrim((string) ($this->config['public']['base_url'] ?? 'https://parlinkapp.ir'), '/');
-        $url = $baseUrl . '/parlink_backend/uploads/suggestion-attachments/' . $filename;
+        $prefix = str_ends_with($baseUrl, '/parlink_backend') ? '' : '/parlink_backend';
+        $url = $baseUrl . $prefix . '/uploads/suggestion-attachments/' . $filename;
 
         return [
             'name' => $safeName,

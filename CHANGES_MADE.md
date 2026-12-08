@@ -507,6 +507,34 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
 - **Result:** Media organizations can no longer spam interview requests, and the submission form closes whenever an active request exists.
 
+---
+
+### Change #18
+
+- **Date:** 2026-12-08 20:00 (+03:30)
+- **Request:** Fix suggestion attachments not displaying in the representative popular suggestions inbox ("پیوست ثبت شده برای پیشنهاد در کارتابل پیشنهاد های مردمی نمایش داده نمیشه").
+- **Objective:** Remove the doubled `/parlink_backend/parlink_backend/` prefix in suggestion attachment URLs for both new uploads and existing database records.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\SuggestionService.php`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Suggestions (`services/SuggestionService.php`), Production `suggestions` table, and Representative Suggestions Inbox.
+- **Technical Details:**
+  - Inspected production `suggestions` rows and found `attachment_url` values contained `https://parlinkapp.ir/parlink_backend/parlink_backend/uploads/suggestion-attachments/...` because `config.local.php`'s `public.base_url` already ends with `/parlink_backend` while `SuggestionService::uploadAttachment()` unconditionally concatenated `/parlink_backend/uploads/...`.
+  - Updated `SuggestionService::uploadAttachment()` to avoid repeating `/parlink_backend` when `$baseUrl` already ends with `/parlink_backend`.
+  - Backed up remote `services/SuggestionService.php` (`/var/backups/parlinkapp/20261208_195800_backend/services/SuggestionService.php`), applied the targeted URL fix on production, and updated existing `suggestions` rows (`UPDATED_ROWS: 2`).
+- **Dependencies:** `rep_suggestions_inbox_page.dart` and `suggestion_detail_page.dart` already render `attachment_url` directly once valid.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after verification (`SuggestionService.php`, `CHANGES_MADE.md`).
+- **Tests & Post-Deployment Verification:**
+  - Local and remote `php -l` on `SuggestionService.php` — passed (`No syntax errors detected`).
+  - Live `curl.exe -sI` on both updated attachment URLs (`sug_u2847_1796743743_1da26e.jpg` and `sug_u2849_1795817005_3cd258.jpg`) — returned `HTTP/1.1 200 OK`.
+- **Deployment:** **Deployed & DB Updated Successfully** (`parlinkapp.ir` `services/SuggestionService.php` patched + 2 existing `suggestions` rows fixed).
+- **Result:** Suggestion attachments now load and display cleanly in the representative popular suggestions inbox without needing an APK rebuild.
+
+
 
 
 
