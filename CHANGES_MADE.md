@@ -561,6 +561,30 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** The "پایان جلسه" button is fully visible, camera controls are in the top bar, and live chat & Q&A are unified in a single tabbed sheet.
 
+---
+
+### Change #20
+
+- **Date:** 2026-12-08 20:39 (+03:30)
+- **Request:** Remove the fake hardcoded A4 letter preview box in the office attachment preview page ("در صفحه پیش نمایش پیوست برای ارسال به نماینده یک باکس ساختگی وجود داره که باید حذف بشه").
+- **Objective:** Remove the hardcoded mock A4 document card (`توضیح دربارهٔ کتابخانه` / `جمهوری اسلامی ایران` / `امضا و ثبت شهروند`) from `OfficeAttachmentPreviewPage`.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\office_attachment_preview_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Representative Office Chat Attachment Preview (`parlink/lib/features/representatives/`).
+- **Technical Details:**
+  - Removed the mock A4 container (`// شبیه‌ساز برگه A4`) and unused `_currentPage` / `_totalPages` fields from `OfficeAttachmentPreviewPage`.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after static analysis.
+- **Tests:** `flutter analyze --no-pub` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** The fake preview box is removed from `OfficeAttachmentPreviewPage`.
+
+
 
 
 

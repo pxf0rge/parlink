@@ -21,8 +21,6 @@ class OfficeAttachmentPreviewPage extends StatefulWidget {
 class _OfficeAttachmentPreviewPageState
     extends State<OfficeAttachmentPreviewPage> {
   final _noteController = TextEditingController();
-  int _currentPage = 1;
-  static const int _totalPages = 2;
 
   @override
   void dispose() {
@@ -121,110 +119,6 @@ class _OfficeAttachmentPreviewPageState
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // شبیه‌ساز برگه A4
-                      Center(
-                        child: Container(
-                          width: double.infinity,
-                          constraints: const BoxConstraints(maxWidth: 360, minHeight: 380),
-                          padding: const EdgeInsets.all(22),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFCBD5E1)),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x12000000),
-                                blurRadius: 16,
-                                offset: Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // سربرگ سند
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      'صفحه $_currentPage از $_totalPages',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: 'Vazirmatn',
-                                        fontSize: 10.5,
-                                        color: Color(0xFF94A3B8),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  const Flexible(
-                                    child: Text(
-                                      'جمهوری اسلامی ایران',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Vazirmatn',
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: 18, color: Color(0xFFCBD5E1)),
-                              const SizedBox(height: 10),
-
-                              // عنوان سند
-                              const Text(
-                                'توضیح دربارهٔ کتابخانه',
-                                style: TextStyle(
-                                  fontFamily: 'Vazirmatn',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0F2925),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'موضوع: کمبود فضای مطالعه',
-                                style: TextStyle(
-                                  fontFamily: 'Vazirmatn',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF055B53),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'در ساعت‌های عصر، صندلی‌های مطالعه کافی نیست. درخواست داریم امکان افزایش ظرفیت و ساعات فعالیت سالن مطالعه مورد بررسی کارگروه محترم قرار گیرد تا جوانان و دانشجویان امکان بهره‌مندی کامل داشته باشند.',
-                                style: TextStyle(
-                                  fontFamily: 'Vazirmatn',
-                                  fontSize: 12.5,
-                                  color: Color(0xFF334155),
-                                  height: 1.6,
-                                ),
-                              ),
-                              const SizedBox(height: 40),
-                              const Align(
-                                alignment: Alignment.bottomLeft,
-                                child: Text(
-                                  'امضا و ثبت شهروند',
-                                  style: TextStyle(
-                                    fontFamily: 'Vazirmatn',
-                                    fontSize: 10.5,
-                                    color: Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
