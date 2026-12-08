@@ -885,6 +885,32 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Home is now the first tab from the right in the bottom navigation bar, swapped with Support.
 
+---
+
+### Change #31
+
+- **Date:** 2026-12-09 01:43 (+03:30)
+- **Request:** Improve the UI of the Housing & Accommodation section (`اسکان و اقامت`) and province/city selection ("ui بخش اسکان و اقامت و انتخاب شهر و استان رو بهر کن").
+- **Objective:** Redesign `SupportResourcesPage` with a gradient summary header, live text search, searchable bottom-sheet province/city pickers (`_LocationPickerPill` + `_openLocationSheet`), and an improved empty state.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\support\presentation\pages\support_resources_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Support & Housing (`parlink/lib/features/support/presentation/pages/`).
+- **Technical Details:**
+  - Added a teal/sky gradient summary header showing category icon, description, and live resource count (`X مورد`).
+  - Replaced raw `DropdownButton` province/city menus with `_LocationPickerPill` buttons opening a searchable `DraggableScrollableSheet` (`جستجو…`, "همه استان‌ها / شهرها" reset row, active checkmark).
+  - Added inline search filtering across accommodation title, subcategory, province, city, and address, plus a reset-filters button in the empty state.
+- **Dependencies:** Takes effect on the next `parlink` APK build.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after `flutter analyze`.
+- **Tests:** `flutter analyze --no-pub lib/features/support/presentation/pages/support_resources_page.dart` — verified.
+- **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
+- **Result:** Housing & Accommodation and province/city selection now have a clean, searchable, theme-consistent UI.
+
+
 
 
 

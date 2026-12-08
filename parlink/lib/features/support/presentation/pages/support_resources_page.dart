@@ -22,11 +22,19 @@ class SupportResourcesPage extends StatefulWidget {
 class _SupportResourcesPageState extends State<SupportResourcesPage> {
   String? _selectedProvince;
   String? _selectedCity;
+  String _searchQuery = '';
+  final _searchCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     SupportStore.instance.ensureSeeded();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -68,11 +76,98 @@ class _SupportResourcesPageState extends State<SupportResourcesPage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Color(0xFFE3F7F4),
+                        Color(0xFFD9F0ED),
+                        Color(0xFFDCEEFB),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(
+                          widget.category == SupportCategory.accommodation
+                              ? Icons.night_shelter_rounded
+                              : Icons.account_balance_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.category.label,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.category == SupportCategory.accommodation
+                                  ? 'اسکان‌گاه‌های معرفی‌شده با فیلتر استان و شهر و درخواست فوری'
+                                  : 'برنامه‌ها و تسهیلات حمایتی معرفی‌شده',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Text(
+                          '${toPersianNumber(filtered.length)} مورد',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               if (widget.category == SupportCategory.accommodation)
                 _FilterBar(
                   resources: all,
                   selectedProvince: _selectedProvince,
                   selectedCity: _selectedCity,
+                  searchController: _searchCtrl,
+                  onSearchChanged: (v) => setState(() => _searchQuery = v.trim()),
                   onProvinceChanged: (value) {
                     setState(() {
                       _selectedProvince = value;
@@ -82,28 +177,72 @@ class _SupportResourcesPageState extends State<SupportResourcesPage> {
                   onCityChanged: (value) {
                     setState(() => _selectedCity = value);
                   },
+                  onResetAll: () {
+                    _searchCtrl.clear();
+                    setState(() {
+                      _selectedProvince = null;
+                      _selectedCity = null;
+                      _searchQuery = '';
+                    });
+                  },
                 ),
               if (filtered.isEmpty)
                 Expanded(
                   child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.search_off_rounded,
-                          size: 44,
-                          color: AppColors.textMuted,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _selectedProvince == null && _selectedCity == null
-                              ? 'هنوز موردی ثبت نشده است.'
-                              : 'برای این استان/شهر موردی پیدا نشد.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                        ),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: const BoxDecoration(
+                              color: AppColors.backgroundAccent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.location_searching_rounded,
+                              size: 30,
+                              color: AppColors.primaryDark,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _selectedProvince == null &&
+                                    _selectedCity == null &&
+                                    _searchQuery.isEmpty
+                                ? 'هنوز موردی ثبت نشده است.'
+                                : 'برای این استان/شهر یا جستجو موردی پیدا نشد.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                          ),
+                          if (_selectedProvince != null ||
+                              _selectedCity != null ||
+                              _searchQuery.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                setState(() {
+                                  _selectedProvince = null;
+                                  _selectedCity = null;
+                                  _searchQuery = '';
+                                });
+                              },
+                              icon: const Icon(Icons.filter_alt_off_rounded,
+                                  size: 18),
+                              label: const Text('پاک کردن فیلترها'),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 )
@@ -140,30 +279,218 @@ class _SupportResourcesPageState extends State<SupportResourcesPage> {
       if (_selectedCity != null && r.city != _selectedCity) {
         return false;
       }
+      if (_searchQuery.isNotEmpty) {
+        final q = _searchQuery;
+        final hay =
+            '${r.title} ${r.subcategory} ${r.province} ${r.city} ${r.locationLabel}';
+        if (!hay.contains(q)) return false;
+      }
       return true;
     }).toList();
   }
 }
 
-/// فیلتر استان/شهر — گزینه‌ها از روی خود منابع ساخته می‌شوند تا آفلاین هم کار کند.
+/// فیلتر جستجو و انتخاب استان/شهر با باتم‌شیت جستجوپذیر.
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
     required this.resources,
     required this.selectedProvince,
     required this.selectedCity,
+    required this.searchController,
+    required this.onSearchChanged,
     required this.onProvinceChanged,
     required this.onCityChanged,
+    required this.onResetAll,
   });
 
   final List<SupportResource> resources;
   final String? selectedProvince;
   final String? selectedCity;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
   final ValueChanged<String?> onProvinceChanged;
   final ValueChanged<String?> onCityChanged;
+  final VoidCallback onResetAll;
+
+  Future<void> _openLocationSheet(
+    BuildContext context, {
+    required String title,
+    required String allLabel,
+    required List<String> items,
+    required String? current,
+    required ValueChanged<String?> onPicked,
+  }) async {
+    final searchCtrl = TextEditingController();
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final q = searchCtrl.text.trim();
+            final visible = q.isEmpty
+                ? items
+                : items.where((e) => e.contains(q)).toList();
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: DraggableScrollableSheet(
+                initialChildSize: 0.65,
+                minChildSize: 0.4,
+                maxChildSize: 0.9,
+                expand: false,
+                builder: (_, scrollCtrl) => Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    top: 12,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.border,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: searchCtrl,
+                        onChanged: (_) => setModalState(() {}),
+                        decoration: InputDecoration(
+                          hintText: 'جستجو…',
+                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          suffixIcon: searchCtrl.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  onPressed: () {
+                                    searchCtrl.clear();
+                                    setModalState(() {});
+                                  },
+                                )
+                              : null,
+                          isDense: true,
+                          filled: true,
+                          fillColor: AppColors.background,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: AppColors.border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: AppColors.border),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: ListView(
+                          controller: scrollCtrl,
+                          children: [
+                            ListTile(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              selected: current == null,
+                              selectedTileColor: AppColors.backgroundAccent,
+                              leading: Icon(
+                                Icons.public_rounded,
+                                color: current == null
+                                    ? AppColors.primaryDark
+                                    : AppColors.textMuted,
+                              ),
+                              title: Text(
+                                allLabel,
+                                style: TextStyle(
+                                  fontWeight: current == null
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: current == null
+                                      ? AppColors.primaryDark
+                                      : AppColors.textPrimary,
+                                ),
+                              ),
+                              trailing: current == null
+                                  ? const Icon(
+                                      Icons.check_circle_rounded,
+                                      color: AppColors.primary,
+                                    )
+                                  : null,
+                              onTap: () => Navigator.pop(ctx, '__ALL__'),
+                            ),
+                            const Divider(height: 8),
+                            if (visible.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(24),
+                                child: Text(
+                                  'موردی یافت نشد.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: AppColors.textMuted),
+                                ),
+                              )
+                            else
+                              for (final item in visible)
+                                ListTile(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  selected: current == item,
+                                  selectedTileColor: AppColors.backgroundAccent,
+                                  title: Text(
+                                    item,
+                                    style: TextStyle(
+                                      fontWeight: current == item
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
+                                      color: current == item
+                                          ? AppColors.primaryDark
+                                          : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  trailing: current == item
+                                      ? const Icon(
+                                          Icons.check_circle_rounded,
+                                          color: AppColors.primary,
+                                        )
+                                      : null,
+                                  onTap: () => Navigator.pop(ctx, item),
+                                ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (picked == null) return;
+    onPicked(picked == '__ALL__' ? null : picked);
+  }
 
   @override
   Widget build(BuildContext context) {
-    // همه استان‌های کشور را شامل می‌شود حتی اگر هنوز رکوردی در آن استان ثبت نشده باشد
     final provinceSet = <String>{
       ...IranLocations.provinces,
       for (final r in resources)
@@ -182,115 +509,183 @@ class _FilterBar extends StatelessWidget {
     final safeProvince =
         provinces.contains(selectedProvince) ? selectedProvince : null;
     final safeCity = cities.contains(selectedCity) ? selectedCity : null;
+    final hasFilter =
+        safeProvince != null || safeCity != null || searchController.text.isNotEmpty;
 
-    final hasFilter = safeProvince != null || safeCity != null;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: _FilterDropdown<String>(
-              value: safeProvince,
-              hint: 'استان',
-              icon: Icons.map_outlined,
-              items: [
-                for (final p in provinces)
-                  DropdownMenuItem(value: p, child: Text(p)),
-              ],
-              onChanged: onProvinceChanged,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          children: [
+            TextField(
+              controller: searchController,
+              onChanged: onSearchChanged,
+              decoration: InputDecoration(
+                hintText: 'جستجو در نام اقامتگاه، شهر یا آدرس…',
+                hintStyle: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          searchController.clear();
+                          onSearchChanged('');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.background,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _FilterDropdown<String>(
-              value: safeCity,
-              hint: safeProvince == null ? 'ابتدا استان' : 'شهر',
-              icon: Icons.location_city_outlined,
-              items: [
-                for (final c in cities)
-                  if (c.isNotEmpty)
-                    DropdownMenuItem(value: c, child: Text(c)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _LocationPickerPill(
+                    icon: Icons.map_outlined,
+                    label: 'استان',
+                    value: safeProvince ?? 'همه استان‌ها',
+                    selected: safeProvince != null,
+                    onTap: () => _openLocationSheet(
+                      context,
+                      title: 'انتخاب استان',
+                      allLabel: 'همه استان‌ها',
+                      items: provinces,
+                      current: safeProvince,
+                      onPicked: onProvinceChanged,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _LocationPickerPill(
+                    icon: Icons.location_city_outlined,
+                    label: 'شهر',
+                    value: safeCity ?? 'همه شهرها',
+                    selected: safeCity != null,
+                    onTap: () => _openLocationSheet(
+                      context,
+                      title: safeProvince != null
+                          ? 'انتخاب شهر ($safeProvince)'
+                          : 'انتخاب شهر',
+                      allLabel: 'همه شهرها',
+                      items: cities,
+                      current: safeCity,
+                      onPicked: onCityChanged,
+                    ),
+                  ),
+                ),
+                if (hasFilter) ...[
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: onResetAll,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundAccent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.filter_alt_off_rounded,
+                        size: 18,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ),
+                ],
               ],
-              onChanged: safeProvince == null && cities.isEmpty
-                  ? null
-                  : onCityChanged,
-            ),
-          ),
-          if (hasFilter) ...[
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: 'حذف فیلتر',
-              onPressed: () {
-                onProvinceChanged(null);
-                onCityChanged(null);
-              },
-              icon: const Icon(Icons.close_rounded, size: 20),
-              color: AppColors.textMuted,
             ),
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _FilterDropdown<T> extends StatelessWidget {
-  const _FilterDropdown({
-    required this.value,
-    required this.hint,
+class _LocationPickerPill extends StatelessWidget {
+  const _LocationPickerPill({
     required this.icon,
-    required this.items,
-    required this.onChanged,
+    required this.label,
+    required this.value,
+    required this.selected,
+    required this.onTap,
   });
 
-  final T? value;
-  final String hint;
   final IconData icon;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?>? onChanged;
+  final String label;
+  final String value;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isExpanded: true,
-          menuMaxHeight: 360,
-          hint: Row(
-            children: [
-              Icon(icon, size: 16, color: AppColors.textMuted),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  hint,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 13,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.backgroundAccent : AppColors.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 17,
+              color: selected ? AppColors.primaryDark : AppColors.textMuted,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? AppColors.primaryDark
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          items: items,
-          onChanged: onChanged == null
-              ? null
-              : (v) {
-                  if (v != null) onChanged!(v);
-                },
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
+            ),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 18,
+              color: selected ? AppColors.primaryDark : AppColors.textMuted,
+            ),
+          ],
         ),
       ),
     );
