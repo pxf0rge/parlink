@@ -11,7 +11,7 @@ final class NvidiaAiController
 {
     private const DEFAULT_ACCESS_TOKEN = 'parlink_sec_16eb2661b4c7e3f192c92cb4e519a8efa10ed61104dfccd7';
     private const DEFAULT_UPSTREAM_URL = 'https://nproxy.pxforge.workers.dev/v1/chat/completions';
-    private const MODEL_NAME = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+    private const DEFAULT_MODEL_NAME = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
     public function __construct(private readonly array $config = [])
     {
@@ -21,8 +21,14 @@ final class NvidiaAiController
     {
         $body = Request::jsonBody();
 
-        // 1. Authentication & Security
+        // 1. Authentication & Security (supports both JSON access_token and Bearer header)
         $providedToken = $body['access_token'] ?? null;
+        if (!is_string($providedToken) || trim($providedToken) === '') {
+            $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+            if (is_string($authHeader) && stripos($authHeader, 'Bearer ') === 0) {
+                $providedToken = trim(substr($authHeader, 7));
+            }
+        }
         $expectedToken = $this->getExpectedAccessToken();
 
         if (!is_string($providedToken) || !hash_equals($expectedToken, $providedToken)) {
@@ -33,12 +39,29 @@ final class NvidiaAiController
             return;
         }
 
-        // 2. Validate input message
-        $userMessage = $body['message'] ?? null;
-        if (!is_string($userMessage) || trim($userMessage) === '') {
+        // 2. Validate input: supports OpenAI-compatible `messages` OR legacy `message`
+        $isOpenAiFormat = isset($body['messages']) && is_array($body['messages']) && !empty($body['messages']);
+        $messages = [];
+        if ($isOpenAiFormat) {
+            foreach ($body['messages'] as $m) {
+                if (is_array($m) && isset($m['role'], $m['content'])) {
+                    $messages[] = [
+                        'role' => (string) $m['role'],
+                        'content' => (string) $m['content'],
+                    ];
+                }
+            }
+        } else {
+            $userMessage = $body['message'] ?? null;
+            if (is_string($userMessage) && trim($userMessage) !== '') {
+                $messages[] = ['role' => 'user', 'content' => trim($userMessage)];
+            }
+        }
+
+        if (empty($messages)) {
             Response::json([
                 'status' => 'error',
-                'message' => 'Validation error: Field \'message\' is required and cannot be empty',
+                'message' => 'Validation error: Field \'message\' or \'messages\' is required and cannot be empty',
             ], 400);
             return;
         }
@@ -52,15 +75,26 @@ final class NvidiaAiController
             return;
         }
         $upstreamUrl = $this->getUpstreamUrl();
+        $modelName = $this->getModelName();
 
         // 3. Upstream API Call
-        $payload = json_encode([
-            'model' => self::MODEL_NAME,
-            'messages' => [
-                ['role' => 'user', 'content' => trim($userMessage)],
-            ],
-            'max_tokens' => 1024,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $maxTokens = isset($body['max_tokens']) && is_numeric($body['max_tokens'])
+            ? min(8192, max(64, (int) $body['max_tokens']))
+            : 4096;
+        $temperature = isset($body['temperature']) && is_numeric($body['temperature'])
+            ? (float) $body['temperature']
+            : 0.3;
+
+        $payloadArr = [
+            'model' => $modelName,
+            'messages' => $messages,
+            'max_tokens' => $maxTokens,
+            'temperature' => $temperature,
+        ];
+        if (str_contains(strtolower($modelName), 'nemotron')) {
+            $payloadArr['reasoning_effort'] = 'none';
+        }
+        $payload = json_encode($payloadArr, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $ch = curl_init($upstreamUrl);
         curl_setopt_array($ch, [
@@ -69,7 +103,7 @@ final class NvidiaAiController
             CURLOPT_HTTPHEADER => [
                 'Authorization: Bearer ' . $upstreamKey,
                 'Content-Type: application/json',
-                'User-Agent: Parlink-Backend-AiClient/1.0',
+                'User-Agent: Parlink-Backend-AiClient/2.0',
             ],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 60,
@@ -128,10 +162,23 @@ final class NvidiaAiController
             return;
         }
 
-        // 6. Return Clean Success Response
+        if (is_string($replyText)) {
+            $replyText = preg_replace('/<think>[\s\S]*?<\/think>/i', '', $replyText);
+            $replyText = trim((string) $replyText);
+        }
+
+        // 6. Return OpenAI-compatible response if caller sent `messages`, else legacy Parlink format
+        if ($isOpenAiFormat) {
+            $decoded['choices'][0]['message']['content'] = $replyText;
+            $decoded['model'] = $modelName;
+            Response::json($decoded, 200);
+            return;
+        }
+
         Response::json([
             'status' => 'success',
             'response' => $replyText,
+            'model' => $modelName,
         ], 200);
     }
 
@@ -185,5 +232,15 @@ final class NvidiaAiController
             return $baseUrl . '/chat/completions';
         }
         return self::DEFAULT_UPSTREAM_URL;
+    }
+
+    private function getModelName(): string
+    {
+        $cfg = $this->config ?: ($GLOBALS['config'] ?? []);
+        $model = trim((string) ($cfg['ai']['model'] ?? ''));
+        if ($model !== '' && !str_contains(strtolower($model), 'gapgpt') && !str_contains(strtolower($model), 'gpt-5')) {
+            return $model;
+        }
+        return self::DEFAULT_MODEL_NAME;
     }
 }

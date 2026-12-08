@@ -67,7 +67,7 @@
 6. **Backend ↔ Google OAuth:** `GoogleIdTokenVerifier` validates Google Sign-In ID tokens against configured `google.client_ids` (Web + Android client IDs).
 7. **Backend ↔ AI Upstream:**
    - `GapGptClient` sends chat completions to `https://nproxy.pxforge.workers.dev/v1/chat/completions` (`nvidia/nemotron-3.5-lightning-30b-a3b`) with `reasoning_effort: none` and fallback to `reasoning_content`. Used by `LawChatService`, `LawHistoryService`, `LawTextRewriter`, `ReportTextRewriter`, `AiPerformanceReportService`, `RepNewsMonitorService`, and `SharafAiService`.
-   - `NvidiaAiController` exposes `POST /ai` & `/api/ai` authenticated via static `access_token` (`parlink_sec_...`).
+   - `NvidiaAiController` exposes `POST /ai` & `/api/ai` supporting both JSON `access_token` and `Authorization: Bearer` headers, and both legacy `message` and OpenAI-compatible `messages` payloads, forwarding to the configured upstream in `config.local.php`.
    - Standalone `parlink-laws-rewriter` daemon on prod uses Bynara (`agnes-3-flash`) directly against MySQL.
 8. **Backend ↔ Majlis Research Center (`rc.majlis.ir`):** `MajlisLawScraper`, `MajlisReportScraper`, and `MajlisRepresentativeScraper` fetch laws, research reports, and Period 36 MP records/photos via `HttpFetcher` or `BrowserFetcher` (`tools/majlis-browser/session.mjs` Puppeteer).
 
@@ -117,3 +117,4 @@
    - `xampp/htdocs/.env` and `.env.production` belong to an earlier `hoda` / `bahamcity.ir` configuration and are **not** loaded by `parlink_backend` (which uses `config/config.php` + `config/config.local.php`).
 5. **Git Repository:** Initialized at `c:\Parlink` with `.gitignore` excluding `.deploy-secrets`, `DEPLOY_INFO.md`, `GapGPT API Key.txt`, `config.local.php`, `firebase-service-account.json`, XAMPP runtime/unrelated projects, `uploads/`, and build/generated caches.
 6. **XAMPP Profile Note:** Windows PowerShell profile (`Microsoft.PowerShell_profile.ps1`) prints a non-fatal `Out-File` error looking for `C:\Users\Administrator\Desktop\Salin TV\_extract_log.txt` when starting PowerShell sessions; commands still execute with their true exit codes.
+7. **Deployment Policy Override:** Per user instruction (2026-12-08), selective production deployments via `tools/deploy_backend.py` are pre-authorized after local testing without pausing for approval (`git push` remains strictly prohibited unless explicitly requested).

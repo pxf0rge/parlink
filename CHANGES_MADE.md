@@ -104,4 +104,38 @@
 - **Deployment:** Not Required (client APK build; no server changes).
 - **Result:** Successfully built a fresh release APK for `parlink` (`version 1.0.1+2`) without modifying application source code.
 
+---
+
+### Change #4
+
+- **Date:** 2026-12-08 14:00 (+03:30)
+- **Request:** "از من هیچوقت اجازه دیپلوی نگیر انجام بده دیپلوی رو" (Grant standing deployment authorization and deploy the pending backend changes).
+- **Objective:** Verify diff against production, preserve production-only `NvidiaAiController` features (`Bearer` auth, OpenAI `messages` support, `<think>` tag stripping), selectively deploy the 4 modified backend files, verify production health/endpoints, and record standing deployment authorization.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\Ai\NvidiaAiController.php`
+  - `c:\Parlink\DEPLOY_INFO.md` (gitignored)
+  - `c:\Parlink\PROJECT_CONTEXT.md`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend AI proxy & core DI (`bootstrap.php`, `NvidiaAiController.php`, `GapGptClient.php`, `SharafAiService.php`) and Project Documentation.
+- **Technical Details:**
+  - Pre-deploy remote diff revealed production `NvidiaAiController.php` had `Authorization: Bearer` header support, OpenAI-compatible `messages` input/output formatting, `max_tokens`/`temperature` parameters, and `<think>` stripping while pointing to deprecated `api.gapgpt.ir`/`glm-4-flash`. Merged those features into local `NvidiaAiController.php` while preserving `$config['ai']` / `AI_UPSTREAM_KEY` resolution (`nproxy.pxforge.workers.dev`, `nvidia/nemotron-3.5-lightning-30b-a3b`).
+  - Executed selective deployment: `python c:\Parlink\tools\deploy_backend.py bootstrap.php api/Ai/NvidiaAiController.php services/GapGptClient.php services/SharafAiService.php`.
+  - Pre-overwrite remote backup automatically created at `/var/backups/parlinkapp/20261208_135823_backend/` (4 files).
+  - Updated `DEPLOY_INFO.md` and `PROJECT_CONTEXT.md` to document pre-authorized selective deployments (while retaining selective scoping, backups, post-deploy verification, and `git push` restriction).
+- **Dependencies:** Production `config/config.local.php` (already defines `ai.api_key`, `ai.base_url`, `ai.model`).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment verification (`NvidiaAiController.php`, `PROJECT_CONTEXT.md`, `CHANGES_MADE.md`).
+- **Tests & Post-Deployment Verification:**
+  - Local `php -l` on `NvidiaAiController.php` — passed.
+  - Local XAMPP `POST /api/ai` Bearer auth empty-body (`HTTP 400`) and invalid token (`HTTP 401`) — passed.
+  - Remote `php -l` on all 4 deployed files (`bootstrap.php`, `NvidiaAiController.php`, `GapGptClient.php`, `SharafAiService.php`) — passed (`No syntax errors detected`).
+  - Remote services (`nginx`, `php8.3-fpm`, `mysql`) — all `active`; remote backup files verified in `/var/backups/parlinkapp/20261208_135823_backend/`.
+  - Production HTTPS checks: `GET /api/health` (`HTTP 200`), `POST /api/ai` invalid token (`HTTP 401`), `POST /api/ai` Bearer header empty payload (`HTTP 400`) — all passed.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 4 files selectively deployed and verified).
+- **Result:** Merged production AI proxy capabilities safely, selectively deployed all 4 backend files with automatic backup, verified production health/endpoints, and recorded standing deployment authorization.
+
+
 
