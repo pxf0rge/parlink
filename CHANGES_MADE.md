@@ -447,6 +447,38 @@
 - **Deployment:** Not Required (Flutter client UI change; requires APK rebuild).
 - **Result:** Back arrow in `RepresentativeProfilePage` AppBar is now mirrored properly.
 
+---
+
+### Change #16
+
+- **Date:** 2026-12-08 19:42 (+03:30)
+- **Request:** Fix 404 errors for media profile logo and license image in the admin panel ("در پنل ادمین تصویر ثبت شده برای پروفایل رسانه و تصویر پروانه 404 میده باز نمیشه").
+- **Objective:** Ensure `AdminApi.apiBase` and `resolveUrl` / `resolveAvatarUrl` in admin panel JS modules prepend `/parlink_backend` (`AdminApi.getApiBase()`) so `/uploads/media/...` URLs resolve to `https://parlinkapp.ir/parlink_backend/uploads/media/...` (`200 OK`) instead of `https://parlinkapp.ir/uploads/media/...` (`404 Not Found`).
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\admin\js\admin-api.js`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\content.js`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\dashboard.js`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\core.js`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Admin Panel (`xampp/htdocs/admin/js/`).
+- **Technical Details:**
+  - Verified files on production `/var/www/parlinkapp/parlink_backend/uploads/media/` (`logo_0d8b016efa11d818.jpg`, `license_138b2e60e7fca8f5.jpg`) return `HTTP 200` under `/parlink_backend/uploads/...` and `HTTP 404` under `/uploads/...`.
+  - Root cause: `AdminApi` (`admin-api.js`) only exported `getApiBase()` and did not define an `apiBase` getter, so `(AdminApi.apiBase || '')` in `content.js`, `dashboard.js`, and `core.js` evaluated to `""` (empty string) and requested `/uploads/media/...` from the site root.
+  - Added `get apiBase() { return apiBase; }` on `global.AdminApi` in `admin-api.js` and updated `resolveUrl` / `resolveAvatarUrl` in `content.js`, `dashboard.js`, and `core.js` to use `AdminApi.getApiBase()`.
+  - Selectively deployed all 4 admin JS files via `python c:\Parlink\tools\deploy_backend.py --admin ...`.
+- **Dependencies:** Browser cache on admin panel (hard refresh Ctrl+F5 if cached).
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment verification.
+- **Tests & Post-Deployment Verification:**
+  - Verified `https://parlinkapp.ir/parlink_backend/uploads/media/logo_0d8b016efa11d818.jpg` returns `HTTP 200` and `/uploads/media/...` returns `HTTP 404`.
+  - Verified `deploy_backend.py --admin` uploaded all 4 JS files cleanly.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/admin/` — 4 JS files selectively deployed).
+- **Result:** Media logo and license images in the admin panel now resolve to `/parlink_backend/uploads/media/...` and load properly.
+
+
 
 
 

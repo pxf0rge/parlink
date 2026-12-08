@@ -167,6 +167,7 @@
   }
 
   global.AdminApi = {
+    get apiBase() { return apiBase; },
     getToken: () => session?.accessToken || null,
     getUser: () => session?.user || null,
     getApiBase: () => apiBase,

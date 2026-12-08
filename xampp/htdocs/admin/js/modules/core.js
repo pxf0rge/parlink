@@ -15,7 +15,7 @@
   function resolveAvatarUrl(path) {
     if (!path) return '';
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    const base = (AdminApi.apiBase || '').replace(/\/+$/, '');
+    const base = ((AdminApi.getApiBase ? AdminApi.getApiBase() : AdminApi.apiBase) || '').replace(/\/+$/, '');
     const cleanPath = path.startsWith('/') ? path : '/' + path;
     if (cleanPath.startsWith('/parlink_backend/')) {
       const origin = base.replace(/\/parlink_backend$/, '');
