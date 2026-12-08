@@ -123,44 +123,69 @@ final class Law
     }
 
     /**
-     * جست‌وجوی سبک برای چت‌بات قوانین بدون بارگذاری متن کامل همهٔ قوانین در حافظه.
+     * جست‌وجوی جداگانه برای هر کلمهٔ کلیدی در عنوان، موضوع، خلاصه و متن قوانین و تجمیع نتایج یکتا.
      *
      * @param list<string> $tokens
      * @return list<array<string, mixed>>
      */
     public function searchForChat(array $tokens, string $phrase, int $limit = 6): array
     {
-        $whereParts = [];
-        $params = [];
-        if ($phrase !== '') {
-            $whereParts[] = '(title LIKE ? OR title_raw LIKE ? OR subject LIKE ? OR summary LIKE ? OR body_text LIKE ?)';
-            $likePhrase = '%' . $phrase . '%';
-            array_push($params, $likePhrase, $likePhrase, $likePhrase, $likePhrase, $likePhrase);
+        $terms = [];
+        foreach (array_slice($tokens, 0, 6) as $token) {
+            $t = trim($token);
+            if ($t !== '' && !in_array($t, $terms, true)) {
+                $terms[] = $t;
+            }
         }
-        foreach (array_slice($tokens, 0, 8) as $token) {
-            $whereParts[] = '(title LIKE ? OR title_raw LIKE ? OR subject LIKE ? OR summary LIKE ? OR body_text LIKE ?)';
-            $likeTok = '%' . $token . '%';
-            array_push($params, $likeTok, $likeTok, $likeTok, $likeTok, $likeTok);
+        if ($terms === [] && trim($phrase) !== '') {
+            $terms[] = trim($phrase);
         }
-        if ($whereParts === []) {
+        if ($terms === []) {
             return [];
         }
 
-        $sql = 'SELECT id, title, title_raw AS titleRaw, subject, summary, status,
-                       approval_date_jalali AS approvalDateJalali,
-                       announcement_number AS announcementNumber,
-                       gazette_number AS gazetteNumber,
-                       approving_authority AS approvingAuthority,
-                       text_rewritten_at AS textRewrittenAt,
-                       source_url AS sourceUrl,
-                       LEFT(COALESCE(body_text, ""), 3000) AS bodyText
-                FROM laws
-                WHERE ' . implode(' OR ', $whereParts) . '
-                ORDER BY id DESC
-                LIMIT 60';
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll() ?: [];
+        $cols = 'id, title, title_raw AS titleRaw, subject, summary, status,
+                 approval_date_jalali AS approvalDateJalali,
+                 announcement_number AS announcementNumber,
+                 gazette_number AS gazetteNumber,
+                 approving_authority AS approvingAuthority,
+                 text_rewritten_at AS textRewrittenAt,
+                 source_url AS sourceUrl,
+                 LEFT(COALESCE(body_text, ""), 1500) AS bodyText';
+
+        $metaStmt = $this->db->prepare(
+            "SELECT $cols FROM laws
+             WHERE title LIKE ? OR title_raw LIKE ? OR subject LIKE ? OR summary LIKE ?
+             LIMIT 25"
+        );
+        $bodyStmt = $this->db->prepare(
+            "SELECT $cols FROM laws
+             WHERE body_text LIKE ?
+             LIMIT 15"
+        );
+
+        $byId = [];
+        foreach ($terms as $term) {
+            $like = '%' . $term . '%';
+            $metaStmt->execute([$like, $like, $like, $like]);
+            $metaRows = $metaStmt->fetchAll() ?: [];
+            foreach ($metaRows as $row) {
+                $byId[(int) $row['id']] = $row;
+            }
+
+            if (count($metaRows) < 10) {
+                $bodyStmt->execute([$like]);
+                $bodyRows = $bodyStmt->fetchAll() ?: [];
+                foreach ($bodyRows as $row) {
+                    $id = (int) $row['id'];
+                    if (!isset($byId[$id])) {
+                        $byId[$id] = $row;
+                    }
+                }
+            }
+        }
+
+        return array_values($byId);
     }
 
     /**

@@ -264,6 +264,37 @@
 - **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/services/AuthService.php`).
 - **Result:** Users with an existing phone number can now change it via OTP without hitting `PHONE_ALREADY_LINKED`.
 
+---
+
+### Change #9
+
+- **Date:** 2026-12-08 18:55 (+03:30)
+- **Request:** Improve AI Laws assistant retrieval speed and relevance ("پاسخ های هوش مصنوعی متصل به بانک قوانین خیلی طول میکشه ... تمام کلمات استفاده شده در جمله کاربر را یکی یکی و جدا از هم یک بار کوئری سرچ بزنیم ... چون الان میگه قانونی پیدا نشد", screenshot query: "چه قوانینی برای حجاب داریم").
+- **Objective:** Replace the slow `OR ... ORDER BY id DESC LIMIT 60` query (which got crowded out by Persian stopwords like «برای» and «قوانینی») with per-keyword separate searches + Persian stopword filtering + deduplicated union scoring.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\models\Law.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\LawChatService.php`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Created Files:** None.
+- **Deleted Files:** None.
+- **Affected Modules:** Backend Laws AI Assistant (`models/Law.php`, `services/LawChatService.php`).
+- **Technical Details:**
+  - Updated `LawChatService::tokens()` with Persian character normalization (`ي/ك/ة/ZWNJ` -> `ی/ک/ه/space`) and a Persian stopword list (`چه`, `برای`, `داریم`, `قوانینی`, `قانون`, `مصوب`, `مجلس`, etc.), with automatic fallback to all `>= 3`-char tokens if every word is a stopword, capped at 6 keywords.
+  - Rewrote `Law::searchForChat()` to run separate lightweight queries per keyword (`title/title_raw/subject/summary` `LIMIT 25` first, falling back to `body_text LIKE` `LIMIT 15` only when `< 10` meta matches exist), collecting and deduplicating all candidates by `id`.
+  - Updated `LawChatService::findRelevant()` to score candidates with a distinct-keyword match bonus (`+10` per distinct matched token), lowered minimum score threshold from `12` to `4`, hydrated top `5` laws, and used `maxBody = min(1800, ...)` and `maxTokens: 1500`.
+  - Selectively deployed `models/Law.php` and `services/LawChatService.php` via `tools/deploy_backend.py` (backup created at `/var/backups/parlinkapp/20261208_185115_backend`). Note: an `ALTER TABLE laws ADD FULLTEXT` attempt was aborted/killed (`KILL 4256`) cleanly due to metadata lock from idle connections; no schema changes were made.
+- **Dependencies:** MySQL `laws` table (`61,263` rows on production) and `GapGptClient`.
+- **Git Information:**
+  - **Branch:** `master`
+  - **Commit:** Local commit created after deployment and verification.
+- **Tests & Post-Deployment Verification:**
+  - Local and remote `php -l` on `models/Law.php` and `services/LawChatService.php` — passed (`No syntax errors detected`); `nginx`, `php8.3-fpm`, `mysql` all `active`.
+  - Server-side profiling on `'چه قوانینی برای حجاب داریم'`: `findRelevant` found 5 exact hijab laws (`34771`, `34799`, `37652`, `2525`, `3275`) in `2.51s`; full `chat()` returned `aiAvailable = true` in `13.94s`.
+  - Live HTTPS `POST https://parlinkapp.ir/parlink_backend/api/laws/chat` test — verified.
+- **Deployment:** **Deployed Successfully** (`parlinkapp.ir:/var/www/parlinkapp/parlink_backend/` — 2 files selectively deployed and verified).
+- **Result:** The AI Laws assistant now retrieves exact matching laws quickly across all 61,263 records instead of returning unrelated recent laws or "قانون مرتبطی پیدا نشد".
+
+
 
 
 

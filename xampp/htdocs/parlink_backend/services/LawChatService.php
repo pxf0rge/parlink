@@ -74,7 +74,7 @@ PROMPT;
             $audience = 'representative';
         }
 
-        $matches = $this->findRelevant($message, 6);
+        $matches = $this->findRelevant($message, 5);
         $sources = array_map([$this, 'presentSource'], $matches);
 
         $systemPrompt = $audience === 'citizen'
@@ -93,7 +93,7 @@ PROMPT;
         $messages[] = ['role' => 'user', 'content' => $message];
 
         try {
-            $answer = $this->ai->chat($messages, maxTokens: 4096);
+            $answer = $this->ai->chat($messages, maxTokens: 1500);
         } catch (RuntimeException) {
             return [
                 'answer' => $this->fallbackAnswer($matches, $message),
@@ -121,10 +121,10 @@ PROMPT;
             return [];
         }
 
-        $phrase = mb_strtolower($message);
+        $phrase = $this->normalizePersian(mb_strtolower($message));
         $fields = ['title', 'titleRaw', 'subject', 'summary', 'bodyText'];
         $phraseWeights = [40, 40, 20, 12, 4];
-        $tokenWeights = [8, 8, 4, 3, 1];
+        $tokenWeights = [14, 12, 8, 6, 2];
 
         $candidates = $this->laws->searchForChat($tokens, $message, $limit);
         $scored = [];
@@ -132,7 +132,7 @@ PROMPT;
             $lower = [];
             foreach ($fields as $field) {
                 $value = trim((string) ($row[$field] ?? ''));
-                $lower[$field] = $value !== '' ? mb_strtolower(mb_substr($value, 0, 30000)) : '';
+                $lower[$field] = $value !== '' ? $this->normalizePersian(mb_strtolower(mb_substr($value, 0, 15000))) : '';
             }
 
             $score = 0;
@@ -141,12 +141,21 @@ PROMPT;
                     $score += $phraseWeights[$i];
                 }
             }
+            $matchedTokens = 0;
             foreach ($tokens as $token) {
+                $tokenMatched = false;
                 foreach ($fields as $i => $field) {
                     if ($lower[$field] !== '' && mb_strpos($lower[$field], $token) !== false) {
                         $score += $tokenWeights[$i];
+                        $tokenMatched = true;
                     }
                 }
+                if ($tokenMatched) {
+                    $matchedTokens++;
+                }
+            }
+            if ($matchedTokens > 0) {
+                $score += $matchedTokens * 10;
             }
             if ($score > 0) {
                 $scored[] = ['law' => $row, 'score' => $score];
@@ -158,9 +167,8 @@ PROMPT;
         }
         usort($scored, static fn (array $a, array $b) => $b['score'] <=> $a['score']);
 
-        // اگر هیچ برخورد معنی‌داری نبود (فقط واژه‌های عام)، قانونی ارجاع نده.
         $best = $scored[0]['score'];
-        if ($best < 12) {
+        if ($best < 4) {
             return [];
         }
 
@@ -173,20 +181,42 @@ PROMPT;
         return $hydrated;
     }
 
+    private function normalizePersian(string $text): string
+    {
+        return str_replace(['ي', 'ك', 'ة', "\u{200C}"], ['ی', 'ک', 'ه', ' '], $text);
+    }
+
     /** @return list<string> */
     private function tokens(string $message): array
     {
-        $normalized = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $message) ?? $message;
+        $clean = $this->normalizePersian($message);
+        $normalized = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $clean) ?? $clean;
         $parts = preg_split('/\s+/u', trim($normalized)) ?: [];
-        $tokens = [];
+
+        $stopwords = [
+            'چه', 'کدام', 'کدامند', 'چند', 'چگونه', 'چطور', 'چرا', 'آیا', 'برای', 'درباره',
+            'راجع', 'مورد', 'مربوط', 'داریم', 'دارد', 'دارند', 'هست', 'هستند', 'است', 'نیست',
+            'بود', 'باشد', 'باشند', 'شود', 'شده', 'میشود', 'میکند', 'کنند', 'کرد', 'قانون',
+            'قوانین', 'قوانینی', 'مصوب', 'مجلس', 'ایران', 'کشور', 'بگو', 'توضیح', 'بده',
+            'لطفا', 'این', 'آن', 'های', 'هایی', 'همه', 'هیچ', 'فقط', 'خیلی', 'اگر', 'چون',
+            'ولی', 'اما', 'جدیدترین', 'جدید', 'کلی', 'چیه', 'چیست',
+        ];
+
+        $all = [];
+        $keywords = [];
         foreach ($parts as $part) {
-            $part = trim($part);
+            $part = mb_strtolower(trim($part));
             if (mb_strlen($part) < 3) {
                 continue;
             }
-            $tokens[] = mb_strtolower($part);
+            $all[] = $part;
+            if (!in_array($part, $stopwords, true)) {
+                $keywords[] = $part;
+            }
         }
-        return array_values(array_unique($tokens));
+
+        $chosen = $keywords !== [] ? $keywords : $all;
+        return array_slice(array_values(array_unique($chosen)), 0, 6);
     }
 
     /** @param list<array<string, mixed>> $laws */
@@ -196,7 +226,7 @@ PROMPT;
             return '(هیچ قانون مرتبطی در بانک قوانین پارلینک برای این سؤال پیدا نشد.)';
         }
 
-        $maxBody = min(2500, (int) ($this->config['ai']['max_input_chars'] ?? 2500));
+        $maxBody = min(1800, (int) ($this->config['ai']['max_input_chars'] ?? 1800));
         $context = [];
         foreach ($laws as $law) {
             $entry = [
