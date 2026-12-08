@@ -1,0 +1,20 @@
+[Unit]
+Description=Parlink laws Bynara rewriter (easy title/body)
+After=network-online.target mysql.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/parlink-laws-rewriter
+Environment=REWRITER_DIR=/opt/parlink-laws-rewriter
+Environment=BYNARA_MODEL=agnes-3-flash
+Environment=REWRITER_DELAY_SEC=1.2
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/parlink-laws-rewriter/rewrite_laws_bynara.py
+Restart=always
+RestartSec=20
+StandardOutput=append:/opt/parlink-laws-rewriter/logs/service.out
+StandardError=append:/opt/parlink-laws-rewriter/logs/service.err
+
+[Install]
+WantedBy=multi-user.target

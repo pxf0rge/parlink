@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پیش‌نمایش سؤال | بازی قوانین پارلینک</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<style>
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('assets/fonts/Vazirmatn-FD-Regular.ttf') format('truetype');
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  :root {
+    --primary: #0F766E;
+    --primary-2: #00A898;
+    --bg: #F4E6D4;
+    --card: #FFFBF5;
+    --text: #1A1A1A;
+    --muted: #5A6570;
+    --ok: #2E9E5B;
+    --bad: #E53935;
+    --gold: #C9A227;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background:
+      radial-gradient(900px 420px at 10% -10%, rgba(0,168,152,.18), transparent 55%),
+      radial-gradient(800px 400px at 100% 0%, rgba(201,162,39,.16), transparent 50%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+  .phone {
+    max-width: 390px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #FFFBF5, #F8F1E6);
+    border: 1px solid #E6D7C0;
+    border-radius: 28px;
+    padding: 22px 18px 28px;
+    box-shadow: 0 18px 48px rgba(80,50,20,.12);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(15,118,110,.12);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 18px; font-weight: 800; line-height: 1.7; margin-bottom: 18px; }
+  .opt {
+    display: block; width: 100%;
+    text-align: right;
+    background: #fff;
+    border: 1px solid #E6D7C0;
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .opt.sel { border-color: var(--primary); background: rgba(0,168,152,.12); }
+  .opt.ok { border-color: var(--ok); }
+  .opt.bad { border-color: var(--bad); }
+  input[type=range] { width: 100%; accent-color: var(--primary); }
+  .meta { margin-top: 16px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .btn {
+    margin-top: 16px; width: 100%;
+    background: linear-gradient(135deg, var(--primary-2), var(--primary));
+    border: 0; color: #fff; font: inherit; font-weight: 800;
+    padding: 12px; border-radius: 14px; cursor: pointer;
+  }
+  .feedback { margin-top: 14px; padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.7; }
+  .feedback.ok { background: rgba(46,158,91,.12); color: var(--ok); }
+  .feedback.bad { background: rgba(229,57,53,.1); color: var(--bad); }
+  .pair { display: flex; gap: 8px; margin-bottom: 8px; }
+  .pair span { flex: 1; background: #fff; border: 1px solid #E6D7C0; padding: 10px; border-radius: 10px; font-size: 13px; }
+  .order-item {
+    background: #fff; border: 1px solid #E6D7C0; padding: 10px 12px; border-radius: 10px;
+    margin-bottom: 6px; cursor: grab; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="root">در حال بارگذاری…</div>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  let q;
+  try { q = JSON.parse(params.get('q') || '{}'); } catch { q = null; }
+  if (!q || !q.text) {
+    document.getElementById('root').innerHTML = '<p>سؤال نامعتبر است.</p>';
+    return;
+  }
+
+  const typeLabels = {
+    multiple_choice: 'چندگزینه‌ای', true_false: 'درست/غلط', dial: 'عقربه',
+    slider: 'اسلایدر', ranking: 'رتبه‌بندی', matching: 'جفت‌سازی',
+    scenario: 'سناریو', fill_blank: 'جای خالی', multi_select: 'چندانتخابی',
+    ordering: 'ترتیب‌دهی', find_mistake: 'پیدا کردن اشتباه', memory_match: 'حافظه',
+  };
+
+  let selected = null;
+  let multi = new Set();
+  let dialVal = q.payload?.target ?? 50;
+
+  function render() {
+    const type = q.type || 'multiple_choice';
+    let body = '';
+    if (['multiple_choice', 'true_false', 'scenario', 'fill_blank'].includes(type)) {
+      body = (q.options || []).map((o, i) =>
+        `<button class="opt ${selected === i ? 'sel' : ''}" data-i="${i}">${o.label}</button>`
+      ).join('');
+    } else if (type === 'multi_select') {
+      body = (q.options || []).map((o, i) =>
+        `<button class="opt ${multi.has(i) ? 'sel' : ''}" data-i="${i}">${o.label}</button>`
+      ).join('');
+    } else if (type === 'dial' || type === 'slider') {
+      const min = q.payload?.min ?? 0, max = q.payload?.max ?? 100;
+      body = `<div style="text-align:center;font-size:28px;font-weight:800;margin:12px 0">${dialVal}${q.payload?.unit || ''}</div>
+        <input type="range" min="${min}" max="${max}" step="${q.payload?.step || 1}" value="${dialVal}" id="dial">`;
+    } else if (type === 'ranking' || type === 'ordering') {
+      const items = q.payload?.items || q.correctKey?.order || [];
+      body = items.map((t) => `<div class="order-item">${t}</div>`).join('') +
+        '<div class="meta">ترتیب نمایش‌داده‌شده همان ترتیب درست ذخیره‌شده است (پیش‌نمایش ادمین).</div>';
+    } else if (type === 'matching' || type === 'memory_match') {
+      body = (q.payload?.pairs || []).map((p) =>
+        `<div class="pair"><span>${p.left || p.a || ''}</span><span>${p.right || p.b || ''}</span></div>`
+      ).join('');
+    } else if (type === 'find_mistake') {
+      body = `<div style="line-height:1.9;background:rgba(255,255,255,.06);padding:12px;border-radius:12px">${q.payload?.text || q.text}</div>
+        <div class="meta">اشتباه مورد انتظار: <b>${q.correctKey?.mistake || q.payload?.mistake || '—'}</b></div>`;
+    } else {
+      body = '<div class="meta">پیش‌نمایش عمومی برای این نوع.</div>';
+    }
+
+    document.getElementById('root').innerHTML = `
+      <span class="badge">${typeLabels[type] || type}</span>
+      <h1>${q.text}</h1>
+      <div id="body">${body}</div>
+      <button class="btn" id="check">بررسی پاسخ (محلی)</button>
+      <div id="fb"></div>
+      <div class="meta">
+        ${q.lawName ? 'قانون: ' + q.lawName + (q.lawArticle ? ' — ماده ' + q.lawArticle : '') + '<br>' : ''}
+        ${q.explanation ? 'توضیح: ' + q.explanation : ''}
+      </div>`;
+
+    document.querySelectorAll('.opt').forEach((btn) => {
+      btn.onclick = () => {
+        const i = +btn.dataset.i;
+        if (type === 'multi_select') {
+          if (multi.has(i)) multi.delete(i); else multi.add(i);
+        } else selected = i;
+        render();
+      };
+    });
+    const dial = document.getElementById('dial');
+    if (dial) dial.oninput = () => { dialVal = +dial.value; document.querySelector('#body div').textContent = dialVal + (q.payload?.unit || ''); };
+    document.getElementById('check').onclick = check;
+  }
+
+  function check() {
+    const type = q.type || 'multiple_choice';
+    let ok = false;
+    if (['multiple_choice', 'true_false', 'scenario', 'fill_blank'].includes(type)) {
+      const opt = (q.options || [])[selected];
+      ok = !!(opt && opt.isCorrect);
+      document.querySelectorAll('.opt').forEach((b, i) => {
+        const o = q.options[i];
+        if (o?.isCorrect) b.classList.add('ok');
+        if (i === selected && !o?.isCorrect) b.classList.add('bad');
+      });
+    } else if (type === 'multi_select') {
+      const correct = new Set((q.options || []).map((o, i) => o.isCorrect ? i : -1).filter((i) => i >= 0));
+      ok = correct.size === multi.size && [...correct].every((i) => multi.has(i));
+    } else if (type === 'dial' || type === 'slider') {
+      const target = q.correctKey?.value ?? q.payload?.target;
+      const tol = q.correctKey?.tolerance ?? q.payload?.tolerance ?? 0;
+      ok = Math.abs(dialVal - target) <= tol;
+    } else if (type === 'find_mistake') {
+      const idx = q.correctKey?.index ?? q.payload?.correctIndex;
+      ok = idx != null && Number(selected) === Number(idx);
+    } else {
+      ok = false;
+    }
+    const fb = document.getElementById('fb');
+    fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+    fb.textContent = ok ? 'پاسخ درست است (ارزیابی محلی پیش‌نمایش).' : 'پاسخ نادرست — کلید ادمین را بررسی کنید.';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

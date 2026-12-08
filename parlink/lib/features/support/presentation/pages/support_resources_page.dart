@@ -1,0 +1,720 @@
+import 'package:flutter/material.dart';
+import 'package:parlink/core/constants/iran_locations.dart';
+import 'package:parlink/core/theme/app_colors.dart';
+import 'package:parlink/core/utils/persian_digits.dart';
+import 'package:parlink/core/widgets/glass_widgets.dart';
+import 'package:parlink/features/support/data/support_store.dart';
+import 'package:parlink/features/support/domain/support_models.dart';
+
+/// فهرست منابع حمایتی یک دسته (اسکان یا وام) + «درخواست خودکار».
+///
+/// برای اسکان (مسکن‌ها) فیلتر استان/شهر بالای فهرست نمایش داده می‌شود و
+/// شهروند هنگام درخواست، تعداد نفرات را هم مشخص می‌کند.
+class SupportResourcesPage extends StatefulWidget {
+  const SupportResourcesPage({super.key, required this.category});
+
+  final SupportCategory category;
+
+  @override
+  State<SupportResourcesPage> createState() => _SupportResourcesPageState();
+}
+
+class _SupportResourcesPageState extends State<SupportResourcesPage> {
+  String? _selectedProvince;
+  String? _selectedCity;
+
+  @override
+  void initState() {
+    super.initState();
+    SupportStore.instance.ensureSeeded();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: parlinkAppBar(
+        context,
+        title: widget.category.label,
+        actions: [
+          IconButton(
+            tooltip: 'تازه‌سازی',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              await SupportStore.instance.refreshResources(widget.category);
+              if (!mounted) return;
+              messenger.showSnackBar(
+                SnackBar(
+                  content: const Text('فهرست به‌روزرسانی شد.'),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: SupportStore.instance,
+        builder: (context, _) {
+          final store = SupportStore.instance;
+          final all = store.resources(widget.category);
+          final filtered = _applyFilter(all);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.category == SupportCategory.accommodation)
+                _FilterBar(
+                  resources: all,
+                  selectedProvince: _selectedProvince,
+                  selectedCity: _selectedCity,
+                  onProvinceChanged: (value) {
+                    setState(() {
+                      _selectedProvince = value;
+                      _selectedCity = null;
+                    });
+                  },
+                  onCityChanged: (value) {
+                    setState(() => _selectedCity = value);
+                  },
+                ),
+              if (filtered.isEmpty)
+                Expanded(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.search_off_rounded,
+                          size: 44,
+                          color: AppColors.textMuted,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _selectedProvince == null && _selectedCity == null
+                              ? 'هنوز موردی ثبت نشده است.'
+                              : 'برای این استان/شهر موردی پیدا نشد.',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () =>
+                        SupportStore.instance.refreshResources(widget.category),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _ResourceCard(resource: filtered[index]),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  List<SupportResource> _applyFilter(List<SupportResource> all) {
+    return all.where((r) {
+      if (_selectedProvince != null && r.province != _selectedProvince) {
+        return false;
+      }
+      if (_selectedCity != null && r.city != _selectedCity) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+}
+
+/// فیلتر استان/شهر — گزینه‌ها از روی خود منابع ساخته می‌شوند تا آفلاین هم کار کند.
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.resources,
+    required this.selectedProvince,
+    required this.selectedCity,
+    required this.onProvinceChanged,
+    required this.onCityChanged,
+  });
+
+  final List<SupportResource> resources;
+  final String? selectedProvince;
+  final String? selectedCity;
+  final ValueChanged<String?> onProvinceChanged;
+  final ValueChanged<String?> onCityChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    // همه استان‌های کشور را شامل می‌شود حتی اگر هنوز رکوردی در آن استان ثبت نشده باشد
+    final provinceSet = <String>{
+      ...IranLocations.provinces,
+      for (final r in resources)
+        if (r.province.trim().isNotEmpty) r.province.trim(),
+    };
+    final provinces = provinceSet.toList()..sort();
+
+    final citySet = <String>{
+      if (selectedProvince != null) ...IranLocations.citiesOf(selectedProvince),
+      for (final r in resources)
+        if (selectedProvince == null || r.province.trim() == selectedProvince)
+          if (r.city.trim().isNotEmpty) r.city.trim(),
+    };
+    final cities = citySet.toList()..sort();
+
+    final safeProvince =
+        provinces.contains(selectedProvince) ? selectedProvince : null;
+    final safeCity = cities.contains(selectedCity) ? selectedCity : null;
+
+    final hasFilter = safeProvince != null || safeCity != null;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: _FilterDropdown<String>(
+              value: safeProvince,
+              hint: 'استان',
+              icon: Icons.map_outlined,
+              items: [
+                for (final p in provinces)
+                  DropdownMenuItem(value: p, child: Text(p)),
+              ],
+              onChanged: onProvinceChanged,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _FilterDropdown<String>(
+              value: safeCity,
+              hint: safeProvince == null ? 'ابتدا استان' : 'شهر',
+              icon: Icons.location_city_outlined,
+              items: [
+                for (final c in cities)
+                  if (c.isNotEmpty)
+                    DropdownMenuItem(value: c, child: Text(c)),
+              ],
+              onChanged: safeProvince == null && cities.isEmpty
+                  ? null
+                  : onCityChanged,
+            ),
+          ),
+          if (hasFilter) ...[
+            const SizedBox(width: 6),
+            IconButton(
+              tooltip: 'حذف فیلتر',
+              onPressed: () {
+                onProvinceChanged(null);
+                onCityChanged(null);
+              },
+              icon: const Icon(Icons.close_rounded, size: 20),
+              color: AppColors.textMuted,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterDropdown<T> extends StatelessWidget {
+  const _FilterDropdown({
+    required this.value,
+    required this.hint,
+    required this.icon,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final T? value;
+  final String hint;
+  final IconData icon;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          menuMaxHeight: 360,
+          hint: Row(
+            children: [
+              Icon(icon, size: 16, color: AppColors.textMuted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  hint,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          items: items,
+          onChanged: onChanged == null
+              ? null
+              : (v) {
+                  if (v != null) onChanged!(v);
+                },
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResourceCard extends StatelessWidget {
+  const _ResourceCard({required this.resource});
+
+  final SupportResource resource;
+
+  Future<void> _showDetail(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => _ResourceDetailSheet(resource: resource),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isAccommodation = resource.isAccommodation;
+    return SurfaceCard(
+      padding: const EdgeInsets.all(14),
+      radius: 18,
+      onTap: () => _showDetail(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isAccommodation
+                      ? Icons.night_shelter_rounded
+                      : Icons.account_balance_rounded,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      resource.title,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${resource.subcategory} · ${resource.locationLabel}',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (isAccommodation)
+                _Chip(
+                  icon: Icons.groups_outlined,
+                  label: resource.capacity != null
+                      ? 'ظرفیت خالی: ${toPersianNumber(resource.capacity!)} نفر'
+                      : resource.capacityLabel,
+                  color: const Color(0xFF0F766E),
+                ),
+              if (resource.costLabel.isNotEmpty)
+                _Chip(
+                  icon: Icons.payments_outlined,
+                  label: resource.costLabel,
+                  color: const Color(0xFF2E7D4F),
+                ),
+              if (resource.phone.isNotEmpty)
+                _Chip(
+                  icon: Icons.call_outlined,
+                  label: resource.phone,
+                  color: AppColors.secondary,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResourceDetailSheet extends StatefulWidget {
+  const _ResourceDetailSheet({required this.resource});
+
+  final SupportResource resource;
+
+  @override
+  State<_ResourceDetailSheet> createState() => _ResourceDetailSheetState();
+}
+
+class _ResourceDetailSheetState extends State<_ResourceDetailSheet> {
+  int _peopleCount = 1;
+  bool _submitting = false;
+
+  bool get _canRequest =>
+      !_submitting &&
+      (widget.resource.capacity == null ||
+          _peopleCount <= widget.resource.capacity!);
+
+  Future<void> _request(BuildContext context) async {
+    if (!_canRequest) return;
+    setState(() => _submitting = true);
+    try {
+      final ticket = await SupportStore.instance.requestSupport(
+        category: widget.resource.category,
+        resource: widget.resource,
+        peopleCount: _peopleCount,
+        formData: {
+          'نفرات': toPersianNumber(_peopleCount),
+          'منبع': 'درخواست خودکار از اپ',
+        },
+      );
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('درخواست ثبت شد'),
+          content: Text(
+            'درخواست اسکان برای ${toPersianNumber(_peopleCount)} نفر با کد رهگیری '
+            '«${ticket.trackingCode}» ثبت شد و برای بررسی به پنل ادمین ارسال گردید. '
+            'پس از تأیید ادمین به نماینده می‌رسد و با تأیید نماینده ظرفیت رزرو می‌شود. '
+            'وضعیت و پاسخ‌ها را از «پیگیری‌های من» دنبال کنید.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('باشه'),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('ثبت درخواست ناموفق بود. دوباره تلاش کنید.'),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final resource = widget.resource;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                resource.title,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                resource.locationLabel,
+                style: textTheme.labelMedium?.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _InfoRow(icon: Icons.info_outline_rounded, text: resource.description),
+              if (resource.address.isNotEmpty)
+                _InfoRow(
+                  icon: Icons.location_on_outlined,
+                  text: 'آدرس: ${resource.address}',
+                ),
+              if (resource.phone.isNotEmpty)
+                _InfoRow(icon: Icons.call_outlined, text: 'تلفن: ${resource.phone}'),
+              if (resource.costLabel.isNotEmpty)
+                _InfoRow(
+                  icon: Icons.payments_outlined,
+                  text: 'هزینه: ${resource.costLabel}',
+                ),
+              _InfoRow(
+                icon: Icons.groups_outlined,
+                text: resource.capacity != null
+                    ? 'ظرفیت خالی: ${toPersianNumber(resource.capacity!)} نفر'
+                    : 'ظرفیت: ${resource.capacityLabel}',
+              ),
+              if (resource.eligibility.isNotEmpty)
+                _InfoRow(
+                  icon: Icons.check_circle_outline_rounded,
+                  text: 'شرایط استفاده: ${resource.eligibility}',
+                  showDivider: false,
+                ),
+              if (resource.isAccommodation) ...[
+                const SizedBox(height: 16),
+                _PeopleCountSelector(
+                  count: _peopleCount,
+                  max: resource.capacity,
+                  onChanged: (v) => setState(() => _peopleCount = v),
+                ),
+                const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: FilledButton.icon(
+                  onPressed: _canRequest ? () => _request(context) : null,
+                  icon: _submitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.bolt_rounded, size: 20),
+                  label: Text(
+                    _submitting
+                        ? 'در حال ثبت…'
+                        : resource.isAccommodation
+                            ? 'درخواست اسکان'
+                            : 'درخواست خودکار',
+                  ),
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: Text(
+                  _canRequest
+                      ? 'درخواست با کد رهگیری ثبت می‌شود؛ ابتدا ادمین و سپس نماینده بررسی می‌کنند.'
+                      : 'ظرفیت خالی این مسکن برای ${toPersianNumber(_peopleCount)} نفر کافی نیست.',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: _canRequest ? AppColors.textMuted : AppColors.moduleRose,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// انتخاب تعداد نفرات اسکان — از ۱ تا ظرفیت خالی.
+class _PeopleCountSelector extends StatelessWidget {
+  const _PeopleCountSelector({
+    required this.count,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final int count;
+  final int? max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final canIncrease = max == null || count < max!;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundAccent,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.groups_outlined, size: 18, color: AppColors.textMuted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'تعداد نفرات اسکان',
+                  style: textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  max == null
+                      ? 'برای چند نفر درخواست می‌دهید؟'
+                      : 'حداکثر ${toPersianNumber(max!)} نفر ظرفیت خالی',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: count > 1 ? () => onChanged(count - 1) : null,
+            icon: const Icon(Icons.remove_circle_outline_rounded),
+            color: AppColors.primaryDark,
+          ),
+          Text(
+            toPersianNumber(count),
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primaryDark,
+            ),
+          ),
+          IconButton(
+            onPressed: canIncrease ? () => onChanged(count + 1) : null,
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            color: AppColors.primaryDark,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.text, this.showDivider = true});
+
+  final IconData icon;
+  final String text;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: AppColors.textMuted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.6,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showDivider) const Divider(height: 1, color: AppColors.divider),
+      ],
+    );
+  }
+}

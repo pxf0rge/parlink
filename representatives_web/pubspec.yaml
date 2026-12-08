@@ -1,0 +1,40 @@
+name: parlink_representatives_web
+description: Parlink Representatives — نسخه وب (دمو با داده محلی).
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  cached_network_image: ^4.0.4
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.2
+  image_picker: ^1.2.3
+  livekit_client: ^2.13.1
+  persian_datetime_picker: ^3.2.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icon.png
+    - assets/icon_transparent.png
+    - assets/majlis_photo.png
+    - assets/icons/
+    - assets/onboarding/
+
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-FD-Regular.ttf

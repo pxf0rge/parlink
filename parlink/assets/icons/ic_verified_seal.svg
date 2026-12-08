@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <!-- Emerald scalloped seal with white checkmark — matches representatives UI -->
+  <path fill="#059669" d="M12 1.6l1.55 1.05 1.78-.55.95 1.6 1.85.2.35 1.85 1.7.8-.35 1.85.95 1.6-1.2 1.45.35 1.85-1.7.8-.35 1.85-1.85.2-.95 1.6-1.78-.55L12 22.4l-1.55-1.05-1.78.55-.95-1.6-1.85-.2-.35-1.85-1.7-.8.35-1.85-.95-1.6 1.2-1.45-.35-1.85 1.7-.8.35-1.85 1.85-.2.95-1.6 1.78.55L12 1.6z"/>
+  <path stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.2l2.6 2.6 5.8-5.8"/>
+</svg>

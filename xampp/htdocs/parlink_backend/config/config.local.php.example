@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'app' => [
+        'env' => 'local',
+        'debug' => true,
+    ],
+    'database' => [
+        'host' => '127.0.0.1',
+        'port' => 3306,
+        'name' => 'parlink',
+        'username' => 'root',
+        'password' => '',
+    ],
+    'public' => [
+        'base_url' => 'http://127.0.0.1/parlink_backend',
+    ],
+    'jwt' => [
+        'secret' => 'replace-with-64-char-random-secret-for-production-use',
+    ],
+    'google' => [
+        'client_ids' => [
+            // 'YOUR_ANDROID_CLIENT_ID.apps.googleusercontent.com',
+        ],
+    ],
+    'security' => [
+        'otp' => [
+            'expose_code_in_response' => false,
+        ],
+    ],
+    'sms' => [
+        'provider' => 'smsir',
+        'api_key' => 'YOUR_SMS_IR_API_KEY',
+        'template_id' => 752381,
+        'parameter_name' => 'CODE',
+    ],
+    'ai' => [
+        'enabled' => true,
+        'api_key' => 'YOUR_GAPGPT_API_KEY',
+    ],
+];

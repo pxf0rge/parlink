@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "161391832275",
+    "project_id": "parlink-24474",
+    "storage_bucket": "parlink-24474.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:161391832275:android:075a00d6e4d790b86ef826",
+        "android_client_info": {
+          "package_name": "app.parlinkapp.ir"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "161391832275-s01a28mki8qpi42477fhb808bnljpudj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.parlinkapp.ir",
+            "certificate_hash": "94f78257e6724f23b392e513b48b7de46afcc388"
+          }
+        },
+        {
+          "client_id": "161391832275-qqmnbcs450fa1989ahc45khfnd3sngtb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0lhP8HJjomzLnseU3X0mlrRiuMTd_e3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "161391832275-qqmnbcs450fa1989ahc45khfnd3sngtb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:161391832275:android:6a8f7048db2d0fb46ef826",
+        "android_client_info": {
+          "package_name": "app.parlinkapp.ir.parlink_representatives"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "161391832275-qqmnbcs450fa1989ahc45khfnd3sngtb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0lhP8HJjomzLnseU3X0mlrRiuMTd_e3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "161391832275-qqmnbcs450fa1989ahc45khfnd3sngtb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

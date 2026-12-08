@@ -1,0 +1,47 @@
+[
+  {
+    "pageTitle": "به پارلینک خوش آمدید",
+    "pageText": "راهی نزدیک‌تر برای ارتباط با نماینده‌ها؛ از مجلس تا شورای شهر.",
+    "btnText": "بعدی",
+    "pageImg": "assets/onboarding/step1.png",
+    "features": [
+      {"label": "ارتباط", "icon": "chat"},
+      {"label": "مشارکت", "icon": "people"},
+      {"label": "یادگیری", "icon": "book"}
+    ]
+  },
+  {
+    "pageTitle": "گفتگو را شروع کنید",
+    "pageText": "کارهای نماینده‌ها را دنبال کنید؛ با دفترشان گفتگو کنید یا درخواست ملاقات بدهید.",
+    "btnText": "بعدی",
+    "pageImg": "assets/onboarding/step2.png",
+    "features": [
+      {"label": "نماینده‌ها", "icon": "my_rep"},
+      {"label": "گفتگو با دفتر", "icon": "chat"},
+      {"label": "ملاقات", "icon": "meeting"}
+    ]
+  },
+  {
+    "pageTitle": "با هم اثرگذار باشیم",
+    "pageText": "درباره محله و شهر گفتگو کنید، پیشنهاد بدهید و در نظرسنجی‌ها شرکت کنید.",
+    "btnText": "بعدی",
+    "pageImg": "assets/onboarding/step3.png",
+    "features": [
+      {"label": "گفتگو", "icon": "chat"},
+      {"label": "پیشنهاد", "icon": "create_suggestion"},
+      {"label": "نظرسنجی", "icon": "poll"}
+    ]
+  },
+  {
+    "pageTitle": "یاد بگیر، بازی کن",
+    "pageText": "مجلس و شورا را با چالش‌های کوتاه بشناسید.\nبا یادگیری، امتیاز و نشان بگیرید.",
+    "btnText": "شروع کنیم",
+    "pageImg": "assets/onboarding/step4.png",
+    "features": [],
+    "badge": {
+      "title": "نشان کنجکاو",
+      "subtitle": "با پایان اولین مرحله آموزشی",
+      "icon": "award"
+    }
+  }
+]

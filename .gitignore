@@ -1,0 +1,69 @@
+# Secrets, credentials, and sensitive deployment docs (NEVER COMMIT)
+.deploy-secrets
+DEPLOY_INFO.md
+GapGPT API Key.txt
+xampp/htdocs/parlink_backend/config/config.local.php
+xampp/htdocs/parlink_backend/config/firebase-service-account.json
+tools/parlink-laws-rewriter/secrets.env
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# XAMPP runtime binaries, MySQL data, and unrelated htdocs projects
+xampp/*
+!xampp/htdocs/
+xampp/htdocs/*
+!xampp/htdocs/parlink_backend/
+!xampp/htdocs/admin/
+
+# Backend uploads, generated archives, and local tool artifacts
+xampp/htdocs/parlink_backend/uploads/
+xampp/htdocs/parlink_backend/tools/majlis-browser/node_modules/
+xampp/htdocs/admin/admin.zip
+Majlis Laws.zst
+Parlink.fig
+تغییرات.docx
+tools/_laws_restore.sql
+tools/_design_preview/
+tools/_m*_crops/
+tools/_m*_shots/
+tools/_m*_work/
+tools/parlink-laws-rewriter/_*.txt
+
+# Flutter / Dart / Android / iOS build & IDE artifacts
+**/.dart_tool/
+**/build/
+**/.idea/
+**/*.iml
+**/*.ipr
+**/*.iws
+**/.gradle/
+**/.kotlin/
+**/Pods/
+**/DerivedData/
+**/coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/android/local.properties
+**/android/hs_err_pid*.log
+**/android/replay_pid*.log
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/app.*.symbols
+**/app.*.map.json
+
+# Node / Python / OS / Editor temp files
+**/node_modules/
+**/vendor/
+**/__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,227 @@
+{
+  "cities": {
+    "raw": 1659,
+    "cleaned": 1449,
+    "removed_district_rows": 208
+  },
+  "villages_total": 1572,
+  "provinces": [
+    {
+      "province_id": 100,
+      "province": "مرکزی",
+      "cities": 34,
+      "cities_with_villages": 3,
+      "villages": 14
+    },
+    {
+      "province_id": 101,
+      "province": "گیلان",
+      "cities": 56,
+      "cities_with_villages": 0,
+      "villages": 0
+    },
+    {
+      "province_id": 102,
+      "province": "مازندران",
+      "cities": 63,
+      "cities_with_villages": 0,
+      "villages": 0
+    },
+    {
+      "province_id": 103,
+      "province": "آذربایجان شرقی",
+      "cities": 72,
+      "cities_with_villages": 0,
+      "villages": 0
+    },
+    {
+      "province_id": 104,
+      "province": "آذربایجان غربی",
+      "cities": 48,
+      "cities_with_villages": 0,
+      "villages": 0
+    },
+    {
+      "province_id": 105,
+      "province": "کرمانشاه",
+      "cities": 35,
+      "cities_with_villages": 0,
+      "villages": 0
+    },
+    {
+      "province_id": 106,
+      "province": "خوزستان",
+      "cities": 89,
+      "cities_with_villages": 6,
+      "villages": 31
+    },
+    {
+      "province_id": 107,
+      "province": "فارس",
+      "cities": 124,
+      "cities_with_villages": 34,
+      "villages": 192
+    },
+    {
+      "province_id": 108,
+      "province": "کرمان",
+      "cities": 83,
+      "cities_with_villages": 17,
+      "villages": 110
+    },
+    {
+      "province_id": 109,
+      "province": "خراسان رضوی",
+      "cities": 97,
+      "cities_with_villages": 28,
+      "villages": 153
+    },
+    {
+      "province_id": 110,
+      "province": "اصفهان",
+      "cities": 114,
+      "cities_with_villages": 32,
+      "villages": 172
+    },
+    {
+      "province_id": 111,
+      "province": "سیستان و بلوچستان",
+      "cities": 55,
+      "cities_with_villages": 6,
+      "villages": 20
+    },
+    {
+      "province_id": 112,
+      "province": "کردستان",
+      "cities": 33,
+      "cities_with_villages": 10,
+      "villages": 54
+    },
+    {
+      "province_id": 113,
+      "province": "همدان",
+      "cities": 33,
+      "cities_with_villages": 18,
+      "villages": 98
+    },
+    {
+      "province_id": 114,
+      "province": "چهارمحال و بختیاری",
+      "cities": 43,
+      "cities_with_villages": 19,
+      "villages": 59
+    },
+    {
+      "province_id": 115,
+      "province": "لرستان",
+      "cities": 33,
+      "cities_with_villages": 5,
+      "villages": 23
+    },
+    {
+      "province_id": 116,
+      "province": "ایلام",
+      "cities": 28,
+      "cities_with_villages": 8,
+      "villages": 37
+    },
+    {
+      "province_id": 117,
+      "province": "کهگیلویه و بویراحمد",
+      "cities": 21,
+      "cities_with_villages": 9,
+      "villages": 49
+    },
+    {
+      "province_id": 118,
+      "province": "بوشهر",
+      "cities": 41,
+      "cities_with_villages": 9,
+      "villages": 36
+    },
+    {
+      "province_id": 119,
+      "province": "زنجان",
+      "cities": 21,
+      "cities_with_villages": 4,
+      "villages": 16
+    },
+    {
+      "province_id": 120,
+      "province": "سمنان",
+      "cities": 21,
+      "cities_with_villages": 6,
+      "villages": 31
+    },
+    {
+      "province_id": 121,
+      "province": "یزد",
+      "cities": 25,
+      "cities_with_villages": 9,
+      "villages": 52
+    },
+    {
+      "province_id": 122,
+      "province": "هرمزگان",
+      "cities": 49,
+      "cities_with_villages": 12,
+      "villages": 67
+    },
+    {
+      "province_id": 123,
+      "province": "تهران",
+      "cities": 50,
+      "cities_with_villages": 16,
+      "villages": 84
+    },
+    {
+      "province_id": 124,
+      "province": "اردبیل",
+      "cities": 35,
+      "cities_with_villages": 7,
+      "villages": 48
+    },
+    {
+      "province_id": 125,
+      "province": "قم",
+      "cities": 7,
+      "cities_with_villages": 1,
+      "villages": 9
+    },
+    {
+      "province_id": 126,
+      "province": "قزوین",
+      "cities": 28,
+      "cities_with_villages": 4,
+      "villages": 23
+    },
+    {
+      "province_id": 127,
+      "province": "گلستان",
+      "cities": 37,
+      "cities_with_villages": 17,
+      "villages": 94
+    },
+    {
+      "province_id": 128,
+      "province": "خراسان شمالی",
+      "cities": 25,
+      "cities_with_villages": 11,
+      "villages": 44
+    },
+    {
+      "province_id": 129,
+      "province": "خراسان جنوبی",
+      "cities": 31,
+      "cities_with_villages": 9,
+      "villages": 43
+    },
+    {
+      "province_id": 130,
+      "province": "البرز",
+      "cities": 18,
+      "cities_with_villages": 4,
+      "villages": 13
+    }
+  ]
+}

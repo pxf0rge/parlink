@@ -1,0 +1,23 @@
+{
+  "name": "پارلینک — پنل مدیریت",
+  "short_name": "پارلینک ادمین",
+  "description": "پنل مدیریت عملیاتی پارلینک",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/admin/",
+  "display": "standalone",
+  "background_color": "#F5F8F8",
+  "theme_color": "#00A898",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

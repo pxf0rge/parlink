@@ -1,0 +1,84 @@
+name: parlink
+description: Parlink — Android Flutter application foundation.
+publish_to: 'none'
+
+version: 1.0.1+2
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_riverpod: ^3.4.1
+  easy_localization: ^3.0.8
+  shared_preferences: ^2.5.5
+  image_picker: ^1.2.3
+  http: ^1.6.0
+  permission_handler: ^13.0.1
+  persian_datetime_picker: ^3.2.0
+  video_player: ^2.10.0
+  firebase_core: any
+  firebase_messaging: any
+  google_sign_in: ^7.2.0
+  iconsax_flutter: ^1.0.1
+  livekit_client: ^2.13.1
+  cached_network_image: ^4.0.4
+  parlink_representatives:
+    path: ../representatives
+  file_picker: ^13.4.1
+
+dependency_overrides:
+  # Local SDK is 36; permission_handler_android 14.x requires platform android-37.
+  permission_handler_android: 13.0.1
+  # 7.2.17 package is missing ResultUtils.kt and fails assembleRelease.
+  google_sign_in_android: 7.2.16
+  path_provider_foundation: 2.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/icon.png
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icon.png
+    - assets/majlis_photo.png
+    - assets/icon_transparent.png
+    - assets/majlis/
+    - assets/home/
+    - assets/onboarding/
+    - assets/translations/
+    - assets/law_game/
+    - assets/icons/
+    - assets/images/people_dialogue/
+    - assets/images/suggestions/
+    - assets/images/meetings/
+    - assets/images/representatives/
+    - assets/images/office_chat/
+    - assets/images/city_council/
+    - assets/brand/
+    - assets/images/branding/
+    - assets/images/user/
+    - assets/images/illustrations/
+    - assets/images/components/
+    - assets/images/3d/
+    - assets/images/avatars/
+    - assets/images/maps/
+    - assets/images/sharaf/
+
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-FD-Regular.ttf
