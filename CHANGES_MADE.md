@@ -1070,6 +1070,22 @@
 - **Deployment:** Not Required (client Flutter UI; requires `parlink` APK rebuild).
 - **Result:** All Sharaf role screens, headers, bottom navigation, hero cards, and badges now share the exact same color palette and visual identity as the regular citizen app.
 
+---
+
+### Change #38
+
+- **Date:** 2026-12-10 02:20 (+03:30)
+- **Request:** Make Sharaf role dashboard cards match the exact size, shape, and color of regular citizen home cards ("ببین هنوز رنگ و سایز کارت ها مثل شهروند عادی نشده").
+- **Objective:** Replace the rectangular cream/yellow gradient grid cards and bridge/quest/continue cards in `SharafHomeScreen` and `SharafSharedParlinkSection` with the exact regular citizen `QuickAccessSection` / `_QuickAccessTile` layout (`3` columns, `10px` spacing, `1:1` `AspectRatio` square cards, flat `AppColors.surface` fill, `1px` `AppColors.border`, `borderRadius: 16`, `54px` icon, `AppColors.primaryDark` label).
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\sharaf\presentation\screens\sharaf_home_screen.dart`
+  - `c:\Parlink\parlink\lib\features\sharaf\presentation\widgets\sharaf_shared_parlink_section.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Tests:**
+  - `flutter analyze --no-pub lib/features/sharaf` in `c:\Parlink\parlink` — zero errors and zero warnings.
+- **Deployment:** Not Required (client Flutter UI; requires `parlink` APK rebuild).
+- **Result:** Sharaf role cards and shared Parlink cards now have the exact same square `1:1` size, spacing, border, and `AppColors.surface` color as the regular citizen home page.
+
 
 
 

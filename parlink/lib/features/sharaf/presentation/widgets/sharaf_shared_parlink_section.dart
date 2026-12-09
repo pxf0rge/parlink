@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/features/law_game/presentation/shell/law_game_entry_route.dart';
 import 'package:parlink/features/media/presentation/pages/media_hub_page.dart';
 import 'package:parlink/features/meetings/presentation/pages/my_meetings_page.dart';
@@ -31,19 +32,18 @@ class SharafSharedParlinkSection extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F4EC),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFD0E6D8)),
+                color: AppColors.backgroundAccent,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: const Text(
                 'سراسری',
                 style: TextStyle(
                   fontFamily: 'Vazirmatn',
-                  fontSize: 10,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF00A898),
+                  color: AppColors.primaryDark,
                 ),
               ),
             ),
@@ -59,69 +59,77 @@ class SharafSharedParlinkSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 3,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 0.88,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            _SharedTile(
-              title: 'دستیار هوشمند',
-              subtitle: 'استودیوی AI قوانین',
-              assetPath: 'assets/images/sharaf/ai.webp',
-              accent: const Color(0xFF0284C7),
-              onTap: () {
-                SharafNav.push(context, const SharafAiStudioScreen());
-              },
-            ),
-            _SharedTile(
-              title: 'صفحهٔ نمایندگان',
-              subtitle: 'مجلس شورای اسلامی',
-              assetPath: 'assets/images/sharaf/parliament.webp',
-              accent: const Color(0xFF1A1A1A),
-              onTap: () {
-                SharafNav.push(context, const RepresentativesPage());
-              },
-            ),
-            _SharedTile(
-              title: 'گفتگو با دفتر',
-              subtitle: 'پیگیری و نامه‌نگاری',
-              assetPath: 'assets/images/sharaf/chat.webp',
-              accent: const Color(0xFF0D9488),
-              onTap: () {
-                SharafNav.push(context, const TrackingHubPage());
-              },
-            ),
-            _SharedTile(
-              title: 'خبرها و رسانه',
-              subtitle: 'نشست‌ها و برنامه‌ها',
-              assetPath: 'assets/images/sharaf/media.webp',
-              accent: const Color(0xFFDC2626),
-              onTap: () {
-                SharafNav.push(context, const MediaHubPage());
-              },
-            ),
-            _SharedTile(
-              title: 'ملاقات و جلسه',
-              subtitle: 'وقت دیدار با نماینده',
-              assetPath: 'assets/images/sharaf/calendar.webp',
-              accent: const Color(0xFFD97706),
-              onTap: () {
-                SharafNav.push(context, const MyMeetingsPage());
-              },
-            ),
-            _SharedTile(
-              title: 'شناخت مجلس',
-              subtitle: 'بازی و بانک قوانین',
-              assetPath: 'assets/images/sharaf/file.webp',
-              accent: const Color(0xFF4F46E5),
-              onTap: () {
-                LawGameEntryRoute.open(context);
-              },
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const columns = 3;
+            const spacing = 10.0;
+            final cardWidth =
+                (constraints.maxWidth - spacing * (columns - 1)) / columns;
+            final tiles = [
+              _SharedTile(
+                title: 'دستیار هوشمند',
+                subtitle: 'استودیوی AI قوانین',
+                assetPath: 'assets/images/sharaf/ai.webp',
+                accent: AppColors.moduleSky,
+                onTap: () {
+                  SharafNav.push(context, const SharafAiStudioScreen());
+                },
+              ),
+              _SharedTile(
+                title: 'صفحهٔ نمایندگان',
+                subtitle: 'مجلس شورای اسلامی',
+                assetPath: 'assets/images/sharaf/parliament.webp',
+                accent: AppColors.textPrimary,
+                onTap: () {
+                  SharafNav.push(context, const RepresentativesPage());
+                },
+              ),
+              _SharedTile(
+                title: 'گفتگو با دفتر',
+                subtitle: 'پیگیری و نامه‌نگاری',
+                assetPath: 'assets/images/sharaf/chat.webp',
+                accent: AppColors.moduleTeal,
+                onTap: () {
+                  SharafNav.push(context, const TrackingHubPage());
+                },
+              ),
+              _SharedTile(
+                title: 'خبرها و رسانه',
+                subtitle: 'نشست‌ها و برنامه‌ها',
+                assetPath: 'assets/images/sharaf/media.webp',
+                accent: AppColors.error,
+                onTap: () {
+                  SharafNav.push(context, const MediaHubPage());
+                },
+              ),
+              _SharedTile(
+                title: 'ملاقات و جلسه',
+                subtitle: 'وقت دیدار با نماینده',
+                assetPath: 'assets/images/sharaf/calendar.webp',
+                accent: AppColors.moduleAmber,
+                onTap: () {
+                  SharafNav.push(context, const MyMeetingsPage());
+                },
+              ),
+              _SharedTile(
+                title: 'شناخت مجلس',
+                subtitle: 'بازی و بانک قوانین',
+                assetPath: 'assets/images/sharaf/file.webp',
+                accent: AppColors.moduleIndigo,
+                onTap: () {
+                  LawGameEntryRoute.open(context);
+                },
+              ),
+            ];
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: tiles
+                  .map((tile) => SizedBox(width: cardWidth, child: tile))
+                  .toList(),
+            );
+          },
         ),
       ],
     );
@@ -146,64 +154,49 @@ class _SharedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.surface,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border, width: 1),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE1EBE8), width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                assetPath,
-                width: 44,
-                height: 44,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.auto_awesome,
-                  size: 32,
-                  color: accent,
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  assetPath,
+                  width: 54,
+                  height: 54,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.auto_awesome,
+                    size: 36,
+                    color: accent,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Vazirmatn',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A1A1A),
+                const SizedBox(height: 6),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Vazirmatn',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                    height: 1.3,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Vazirmatn',
-                  fontSize: 9.5,
-                  color: Color(0xFF5A6570),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

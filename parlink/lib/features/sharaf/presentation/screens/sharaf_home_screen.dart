@@ -709,88 +709,73 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
       ),
     ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 6,
-        mainAxisSpacing: 6,
-        childAspectRatio: 0.80,
-      ),
-      itemBuilder: (context, index) {
-        final it = items[index];
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: it.onTap,
-            borderRadius: BorderRadius.circular(17),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFFFFFFFF),
-                    Color(0xFFF9FDFA),
-                    Color(0xFFFFF5DD),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomLeft,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const columns = 3;
+        const spacing = 10.0;
+        final cardWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: items.map((it) {
+            return SizedBox(
+              width: cardWidth,
+              child: Material(
+                color: AppColors.surface,
+                elevation: 0,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppColors.border, width: 1),
                 ),
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: const Color(0xFFDFECE4), width: 1),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF245843).withValues(alpha: 0.05),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                child: InkWell(
+                  onTap: it.onTap,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            it.image,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(
+                              Icons.widgets_outlined,
+                              size: 36,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            it.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: 'Vazirmatn',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primaryDark,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    it.image,
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
-                      Icons.widgets_outlined,
-                      size: 32,
-                      color: Color(0xFF00A898),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    it.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Vazirmatn',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A1A1A),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    it.sub,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Vazirmatn',
-                      fontSize: 9,
-                      color: Color(0xFF5A6570),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+            );
+          }).toList(),
         );
       },
     );
@@ -801,16 +786,9 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFFBFDF8),
-            Color(0xFFFFF4D4),
-          ],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE5DFC5), width: 1),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,11 +842,11 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildBridgePill('شما'),
-              const Text('←', style: TextStyle(color: Color(0xFFAF9651), fontSize: 11, fontWeight: FontWeight.bold)),
+              const Text('←', style: TextStyle(color: AppColors.primaryDark, fontSize: 11, fontWeight: FontWeight.bold)),
               _buildBridgePill('گروه شرف'),
-              const Text('←', style: TextStyle(color: Color(0xFFAF9651), fontSize: 11, fontWeight: FontWeight.bold)),
+              const Text('←', style: TextStyle(color: AppColors.primaryDark, fontSize: 11, fontWeight: FontWeight.bold)),
               _buildBridgePill('دبیر شبکه'),
-              const Text('←', style: TextStyle(color: Color(0xFFAF9651), fontSize: 11, fontWeight: FontWeight.bold)),
+              const Text('←', style: TextStyle(color: AppColors.primaryDark, fontSize: 11, fontWeight: FontWeight.bold)),
               _buildBridgePill('دفتر نماینده'),
             ],
           ),
@@ -910,9 +888,9 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.backgroundAccent,
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: const Color(0xFFEFE5C4)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Text(
         title,
@@ -920,7 +898,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
           fontFamily: 'Vazirmatn',
           fontSize: 8.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1A1A1A),
+          color: AppColors.primaryDark,
         ),
       ),
     );
@@ -1089,27 +1067,20 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
         ),
         const SizedBox(height: 8),
         Material(
-          color: Colors.transparent,
+          color: AppColors.surface,
+          elevation: 0,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: data.isAlert ? AppColors.accent.withValues(alpha: 0.5) : AppColors.border,
+              width: 1,
+            ),
+          ),
           child: InkWell(
             onTap: data.onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
+            child: Padding(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: data.isAlert ? const Color(0xFFFDE68A) : const Color(0xFFE1EBE8),
-                  width: 1.1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1119,7 +1090,9 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: data.isAlert ? const Color(0xFFFEF3C7) : const Color(0xFFEDF6F1),
+                          color: data.isAlert
+                              ? AppColors.accent.withValues(alpha: 0.14)
+                              : AppColors.backgroundAccent,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
@@ -1243,11 +1216,11 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             : 'تمام گام‌های این دوره تکمیل شد!');
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDFEBDF), width: 1),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1316,8 +1289,8 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 5,
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00A898)),
-              backgroundColor: const Color(0xFFE7EFEA),
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              backgroundColor: AppColors.backgroundAccent,
             ),
           ),
         ],
