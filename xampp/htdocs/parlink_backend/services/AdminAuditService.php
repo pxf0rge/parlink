@@ -10,6 +10,7 @@ use Parlink\Utils\Request;
 final class AdminAuditService
 {
     private const MUTATION_LIMIT_PER_MINUTE = 90;
+    private ?bool $tableExistsCache = null;
 
     public function __construct(private readonly PDO $db)
     {
@@ -37,6 +38,7 @@ final class AdminAuditService
                 KEY idx_admin_audit_target (target_type, target_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+        $this->tableExistsCache = true;
     }
 
     /**
@@ -111,6 +113,12 @@ final class AdminAuditService
         $scope = trim((string) ($q['scope'] ?? ''));
         if ($scope === 'sharaf') {
             $where[] = "a.action LIKE 'sharaf.%'";
+        } elseif ($scope === 'users') {
+            $where[] = "(a.action LIKE 'users.%' OR a.action LIKE 'representative%')";
+        } elseif ($scope === 'content') {
+            $where[] = "(a.action LIKE 'laws.%' OR a.action LIKE 'law_game.%' OR a.action LIKE 'home_cms.%' OR a.action LIKE 'civic_%' OR a.action LIKE 'suggestions.%')";
+        } elseif ($scope === 'ops') {
+            $where[] = "(a.action LIKE 'media.%' OR a.action LIKE 'support.%' OR a.action LIKE 'network.%' OR a.action LIKE 'interviews.%' OR a.action LIKE 'virtual_sessions.%' OR a.action LIKE 'meetings.%')";
         }
         $targetType = trim((string) ($q['targetType'] ?? ''));
         if ($targetType !== '') {
@@ -281,11 +289,11 @@ final class AdminAuditService
 
     private function tableExists(): bool
     {
-        $stmt = $this->db->prepare(
-            'SELECT COUNT(*) FROM information_schema.TABLES
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t'
-        );
-        $stmt->execute(['t' => 'admin_audit_logs']);
-        return (int) $stmt->fetchColumn() > 0;
+        if ($this->tableExistsCache !== null) {
+            return $this->tableExistsCache;
+        }
+        $rows = $this->db->query("SHOW TABLES LIKE 'admin_audit_logs'")->fetchAll();
+        $this->tableExistsCache = !empty($rows);
+        return $this->tableExistsCache;
     }
 }

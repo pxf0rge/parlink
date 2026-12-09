@@ -12,6 +12,7 @@ import 'package:parlink_representatives/domain/store/mock_store.dart';
 import 'package:parlink_representatives/presentation/profile/edit_profile_page.dart';
 import 'package:parlink_representatives/presentation/profile/settings_page.dart';
 import 'package:parlink_representatives/presentation/promises/promises_page.dart';
+import 'package:parlink_representatives/presentation/scoreboard/representative_scoreboard_page.dart';
 
 /// پروفایل نماینده — چیدمان مشابه اپ شهروندان.
 class ProfilePage extends StatelessWidget {
@@ -92,6 +93,12 @@ class ProfilePage extends StatelessWidget {
                   rep: rep,
                   roleLabel: store.sessionRole.label,
                   onEdit: () => _push(context, const EditProfilePage()),
+                ),
+                const SizedBox(height: 10),
+                _ProfileMedalStrip(
+                  store: store,
+                  onTap: () =>
+                      _push(context, const RepresentativeScoreboardPage()),
                 ),
                 const SizedBox(height: 12),
                 _StatsStrip(
@@ -656,6 +663,184 @@ class _AppAboutFooter extends StatelessWidget {
               ),
         ),
       ],
+    );
+  }
+}
+
+class _EarnedBadge {
+  const _EarnedBadge({
+    required this.title,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+}
+
+class _ProfileMedalStrip extends StatelessWidget {
+  const _ProfileMedalStrip({required this.store, required this.onTap});
+
+  final MockStore store;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final activities = store.activityCount;
+    final donePromises = store.promises.where((p) => p.status.isDone).length;
+    final closedRequests =
+        store.requests.where((r) => r.status.isHandled).length;
+    final contacts = store.contactRequests.length;
+    final convs = store.conversations.length;
+    final researchItems =
+        store.researchFeedback.length + store.experiences.length;
+
+    final int score = (activities * 5) +
+        (donePromises * 10) +
+        (closedRequests * 4) +
+        (contacts * 6) +
+        (convs * 2) +
+        (researchItems * 6);
+
+    final (tierTitle, tierColor, tierEmoji) = switch (score) {
+      >= 100 => ('نشان طلایی عملکرد پارلمانی', const Color(0xFFD97706), '🥇'),
+      >= 50 => ('نشان نقره‌ای عملکرد پارلمانی', const Color(0xFF64748B), '🥈'),
+      >= 15 => ('نشان برنزی عملکرد پارلمانی', const Color(0xFFB45309), '🥉'),
+      _ => ('نشان آغازگر شفافیت', AppColors.primaryDark, '🏅'),
+    };
+
+    final badges = <_EarnedBadge>[
+      if (closedRequests >= 1)
+        const _EarnedBadge(
+          title: 'نماینده پاسخگو',
+          icon: Icons.check_circle_outline_rounded,
+          color: Color(0xFF00A898),
+        ),
+      if (activities >= 3 || donePromises >= 1)
+        const _EarnedBadge(
+          title: 'صدای شفاف',
+          icon: Icons.campaign_outlined,
+          color: Color(0xFF0080D8),
+        ),
+      if (contacts >= 1 || convs >= 2)
+        const _EarnedBadge(
+          title: 'مردمی‌ترین',
+          icon: Icons.groups_outlined,
+          color: Color(0xFF8B5CF6),
+        ),
+      if (researchItems >= 1)
+        const _EarnedBadge(
+          title: 'پژوهش‌محور',
+          icon: Icons.psychology_outlined,
+          color: Color(0xFF059669),
+        ),
+    ];
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                tierColor.withValues(alpha: 0.12),
+                AppColors.surface,
+              ],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: tierColor.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: tierColor.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(tierEmoji, style: const TextStyle(fontSize: 20)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tierTitle,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: tierColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'امتیاز فعالیت درون‌برنامه‌ای: ${toPersianNumber(score)} امتیاز',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_left_rounded,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+              if (badges.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: badges.map((b) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: b.color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: b.color.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(b.icon, size: 13, color: b.color),
+                          const SizedBox(width: 4),
+                          Text(
+                            b.title,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: b.color,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -427,53 +427,71 @@ class _AiAssistantHubPageState extends State<AiAssistantHubPage>
   }
 
   Widget _buildPeriodSelector() {
-    return Row(
-      children: [
-        ChoiceChip(
-          label: const Text('۳۰ روز اخیر', style: TextStyle(fontSize: 11)),
-          selected: _selectedPeriod == 'last_30_days',
-          selectedColor: AppColors.primary.withAlpha(35),
-          onSelected: (_) {
-            setState(() => _selectedPeriod = 'last_30_days');
-          },
-        ),
-        const SizedBox(width: 6),
-        ChoiceChip(
-          label: const Text('ماه جاری', style: TextStyle(fontSize: 11)),
-          selected: _selectedPeriod == 'current_month',
-          selectedColor: AppColors.primary.withAlpha(35),
-          onSelected: (_) {
-            setState(() => _selectedPeriod = 'current_month');
-          },
-        ),
-        const SizedBox(width: 6),
-        ChoiceChip(
-          label: const Text('فصل اخیر (۹۰ روز)', style: TextStyle(fontSize: 11)),
-          selected: _selectedPeriod == 'last_90_days',
-          selectedColor: AppColors.primary.withAlpha(35),
-          onSelected: (_) {
-            setState(() => _selectedPeriod = 'last_90_days');
-          },
-        ),
-        const Spacer(),
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              ChoiceChip(
+                label: const Text('۳۰ روز اخیر', style: TextStyle(fontSize: 11.5)),
+                selected: _selectedPeriod == 'last_30_days',
+                selectedColor: AppColors.primary.withAlpha(35),
+                onSelected: (_) {
+                  setState(() => _selectedPeriod = 'last_30_days');
+                },
+              ),
+              ChoiceChip(
+                label: const Text('ماه جاری', style: TextStyle(fontSize: 11.5)),
+                selected: _selectedPeriod == 'current_month',
+                selectedColor: AppColors.primary.withAlpha(35),
+                onSelected: (_) {
+                  setState(() => _selectedPeriod = 'current_month');
+                },
+              ),
+              ChoiceChip(
+                label: const Text('فصل اخیر (۹۰ روز)', style: TextStyle(fontSize: 11.5)),
+                selected: _selectedPeriod == 'last_90_days',
+                selectedColor: AppColors.primary.withAlpha(35),
+                onSelected: (_) {
+                  setState(() => _selectedPeriod = 'last_90_days');
+                },
+              ),
+            ],
           ),
-          icon: _generatingReport
-              ? const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                )
-              : const Icon(Icons.auto_awesome, size: 14),
-          label: const Text('تولید مجدد', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-          onPressed: _generatingReport ? null : () => _handleGenerateReport(),
-        ),
-      ],
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 40,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: _generatingReport
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.auto_awesome, size: 16),
+              label: const Text(
+                'تولید گزارش تحلیلی جدید',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              onPressed: _generatingReport ? null : () => _handleGenerateReport(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -649,16 +667,23 @@ class _AiAssistantHubPageState extends State<AiAssistantHubPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.tune_rounded, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  Text(
-                    'حوزه تخصصی: $commission',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.tune_rounded, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'حوزه تخصصی: $commission',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: _openEditPreferencesDialog,
                 child: const Text(

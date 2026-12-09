@@ -989,6 +989,52 @@
 - **Deployment:** **Deployed** (`parlinkapp.ir` backend); Flutter UI requires APK rebuild.
 - **Result:** People's Network now filters strictly by area/district (`حوزه`) and searches strictly by post title (`تیتر`).
 
+---
+
+### Change #35
+
+- **Date:** 2026-12-09 20:30 (+03:30)
+- **Request:** Multi-part updates across Shared Office Chat, Citizen (`parlink`), Representative (`representatives`), Backend DB & APIs, and Admin Panel (`admin`).
+- **Objective:** Add real-time office chat polling, clickable chat attachments, and `"عکس"` image-only draft previews; render/strip markdown in citizen post previews and open a full accommodation detail page; fix representative support-rejection `_dependents.isEmpty` crash, upgrade Media & Contact detail/action panels, remove `پیشنهادها` from `PeoplePage` and `ثبت فعالیت` from `HomePage`, fix Research Reports & AI Assistant & Scoreboard backend schemas/APIs and UIs (removing mock data and fixing the 12px `Row` overflow), display earned medals under the representative profile, and rename/surface the `"حمایتی"` tab in Admin Panel.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\OfficeChatService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\representatives\AiAssistantController.php`
+  - `c:\Parlink\xampp\htdocs\admin\js\app.js`
+  - `c:\Parlink\parlink\pubspec.yaml`, `c:\Parlink\parlink\pubspec.lock`
+  - `c:\Parlink\parlink\lib\features\representatives\domain\models\rich_body.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\widgets\rich_body_view.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\representative_profile_page.dart`
+  - `c:\Parlink\parlink\lib\features\representatives\presentation\pages\representative_office_chat_page.dart`
+  - `c:\Parlink\parlink\lib\features\support\presentation\pages\support_resources_page.dart`
+  - `c:\Parlink\representatives\pubspec.yaml`, `c:\Parlink\representatives\pubspec.lock`
+  - `c:\Parlink\representatives\lib\domain\models\rich_body.dart`
+  - `c:\Parlink\representatives\lib\domain\store\mock_store.dart`
+  - `c:\Parlink\representatives\lib\core\api\research_reports_api.dart`
+  - `c:\Parlink\representatives\lib\core\api\rep_scoreboard_api.dart`
+  - `c:\Parlink\representatives\lib\presentation\messages\conversation_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\messages\messages_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\people\people_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\home\home_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\support_desk\support_desk_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\media_requests\media_requests_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\contact_requests\rep_contact_request_detail_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\ai_assistant\ai_assistant_hub_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\research_reports\research_reports_analytics_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\rep_field\rep_field_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\office_training\office_training_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\rep_space\rep_space_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\scoreboard\representative_scoreboard_page.dart`
+  - `c:\Parlink\representatives\lib\presentation\profile\profile_page.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Affected Modules:** Shared Office Chat, Citizen `parlink`, Representative `representatives`, Backend DB & APIs, Admin Panel.
+- **Tests & Post-Deployment Verification:**
+  - Applied `ai_assistant_schema.sql` tables (without fake seeds), `research_reports_schema.sql`, and `gamification_schema.sql` on `parlinkapp.ir` MySQL; ran `sync_reports.php 1` (`pagesScanned: 1, reportsFound: 10, reportsSaved: 10`).
+  - `php -l` on `OfficeChatService.php` & `AiAssistantController.php` — passed; deployed both + `admin/js/app.js` via `deploy_backend.py` (Health HTTP `200`).
+  - Verified live HTTPS `GET /api/reports/analytics/frequency`, `/api/reports`, `/api/representatives/1/news`, `/api/representatives/1/ai-reports?limit=1`, `/api/representatives/scoreboard` — all return `200 OK` JSON.
+  - `flutter analyze --no-pub` in both `c:\Parlink\representatives` and `c:\Parlink\parlink` — zero errors/warnings on modified files.
+- **Deployment:** **Deployed** (`parlinkapp.ir` backend & admin + DB migrations applied); Flutter UI changes require `parlink` and `representatives` APK rebuilds.
+- **Result:** All requested fixes, UI upgrades, schema/API fixes, and Admin `"حمایتی"` tab updates are implemented, verified, and committed locally.
+
 
 
 

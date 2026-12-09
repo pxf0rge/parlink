@@ -47,8 +47,49 @@
     'sharaf.workspace_message.delete': 'حذف پیام میز کار مسئله',
   };
 
+  const CORE_ACTION_LABELS = {
+    'users.patch': 'ویرایش اطلاعات/نقش کاربر',
+    'representative_accounts.create': 'ایجاد حساب کاربری نماینده/رئیس دفتر',
+    'suggestions.patch': 'تغییر وضعیت پیشنهاد مردمی',
+    'suggestions.bulk_patch': 'تغییر وضعیت گروهی پیشنهادها',
+    'support.patch': 'به‌روزرسانی درخواست پشتیبانی',
+    'media.verify': 'تأیید/رد سازمان رسانه‌ای',
+    'media.post.moderate': 'نظارت بر محتوای رسانه‌ای',
+    'laws.update': 'ویرایش متن یا خلاصه قانون',
+    'laws.sync': 'همگام‌سازی قوانین مجلس',
+    'home_cms.create': 'ایجاد آیتم CMS خانه',
+    'home_cms.update': 'ویرایش آیتم CMS خانه',
+    'home_cms.delete': 'حذف آیتم CMS خانه',
+    'civic_topics.create': 'ایجاد تگ موضوعی',
+    'civic_topics.update': 'ویرایش تگ موضوعی',
+    'civic_topics.delete': 'حذف تگ موضوعی',
+    'civic_news.create': 'انتشار خبر/موضوع مدنی',
+    'civic_news.delete': 'حذف خبر/موضوع مدنی',
+    'law_game.create': 'ایجاد آیتم بازی قوانین',
+    'law_game.update': 'ویرایش آیتم بازی قوانین',
+    'law_game.delete': 'حذف آیتم بازی قوانین',
+    'notifications.broadcast': 'ارسال اعلان همگانی',
+    'rewards.create': 'ایجاد جایزه/آفر امتیاز',
+    'rewards.adjust': 'تنظیم امتیاز کاربر',
+    'meetings.patch': 'تغییر وضعیت ملاقات مردمی',
+    'virtual_sessions.recording': 'تغییر وضعیت ضبط جلسه مجازی',
+    'interviews.patch': 'به‌روزرسانی درخواست مصاحبه',
+    'research_feedback.patch': 'پاسخ/تغییر وضعیت بازخورد مرکز پژوهش',
+    'city_council.create': 'ایجاد مورد در شورای شهر',
+    'city_council.update': 'ویرایش مورد در شورای شهر',
+    'city_council.delete': 'حذف مورد در شورای شهر',
+  };
+
   function actionLabel(action) {
-    return SHARAF_ACTION_LABELS[action] || '';
+    return SHARAF_ACTION_LABELS[action] || CORE_ACTION_LABELS[action] || '';
+  }
+
+  function actionBadge(action) {
+    const a = String(action || '').toLowerCase();
+    if (a.includes('delete') || a.includes('revoke')) return '<span class="chip chip-red">حذف/لغو</span>';
+    if (a.includes('create') || a.includes('award') || a.includes('compile')) return '<span class="chip chip-green">ایجاد/اعطا</span>';
+    if (a.includes('review') || a.includes('verify') || a.includes('decide')) return '<span class="chip chip-amber">بررسی/تأیید</span>';
+    return '<span class="chip chip-teal">تغییر</span>';
   }
 
   const audit = {
@@ -58,7 +99,8 @@
       if (page) this.page = page;
       this.loading = true; this.error = null; global.rerender();
       try {
-        const qs = new URLSearchParams({ page: String(this.page), perPage: '30' });
+        const perPage = (global.AdminSettings && AdminSettings.getPerPage) ? AdminSettings.getPerPage() : 30;
+        const qs = new URLSearchParams({ page: String(this.page), perPage: String(perPage) });
         if (this.action) qs.set('action', this.action);
         if (this.targetType) qs.set('targetType', this.targetType);
         if (this.scope) qs.set('scope', this.scope);
@@ -72,6 +114,24 @@
     },
     reload(p) { return this.load(p || this.page); },
     setScope(s) { this.scope = s || ''; this.load(1); },
+    exportCsv() {
+      const items = this.data?.items || [];
+      if (!items.length) { toast('رکوردی برای خروجی وجود ندارد'); return; }
+      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const header = ['ID', 'زمان', 'مدیر', 'تلفن', 'اکشن', 'عنوان فارسی', 'هدف', 'شناسه هدف', 'IP'];
+      const rows = items.map((r) => [
+        r.id, r.createdAt || '', r.actorName || '', r.actorPhone || '',
+        r.action || '', actionLabel(r.action), r.targetType || '', r.targetId ?? '', r.ip || ''
+      ]);
+      const csv = '\uFEFF' + [header, ...rows].map((row) => row.map(escCsv).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `parlink-audit-page-${this.page}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
     onShown() { if (!this.data && !this.loading) this.load(1); },
     render() {
       if (this.loading && !this.data) return AdminUI.loadingBlock();
@@ -80,15 +140,39 @@
       const actionOpts = this.data?.filters?.actions || [];
       const typeOpts = this.data?.filters?.targetTypes || [];
       const totalPages = this.totalPages || 1;
+      const sec = security.data?.security || {};
       return `
+      <div class="stats">
+        <div class="stat-card">
+          <span class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark)">🛡️</span>
+          <div><b>${AdminUI.toFa(sec.auditTotal ?? this.total ?? 0)}</b><span>کل رویدادهای ممیزی</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-ico" style="background:var(--info-bg);color:var(--info)">⏱️</span>
+          <div><b>${AdminUI.toFa(sec.auditLast24h ?? 0)}</b><span>رویدادهای ۲۴ ساعت اخیر</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-ico" style="background:var(--success-bg);color:var(--success)">👤</span>
+          <div><b>${AdminUI.toFa(sec.activeAdmins ?? 0)}</b><span>مدیران فعال سامانه</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-ico" style="background:var(--amber-bg);color:var(--amber)">⚡</span>
+          <div><b>${AdminUI.toFa(sec.mutationRateLimitPerMinute ?? 90)}</b><span>سقف تغییر در دقیقه</span></div>
+        </div>
+      </div>
+
       <div class="panel">
-        <div class="panel-head"><b>ردپای اقدامات حساس</b><span class="spacer"></span>
-          <div style="display:flex;gap:6px;align-items:center">
+        <div class="panel-head"><b>ردپای اقدامات حساس (Audit Log)</b><span class="spacer"></span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <button type="button" class="sharaf-tab ${this.scope === '' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('')">همه ماژول‌ها</button>
-            <button type="button" class="sharaf-tab ${this.scope === 'sharaf' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('sharaf')">فقط اقدامات پارلینک شرف</button>
+            <button type="button" class="sharaf-tab ${this.scope === 'users' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('users')">کاربران و نمایندگان</button>
+            <button type="button" class="sharaf-tab ${this.scope === 'sharaf' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('sharaf')">پارلینک شرف</button>
+            <button type="button" class="sharaf-tab ${this.scope === 'content' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('content')">محتوا و قوانین</button>
+            <button type="button" class="sharaf-tab ${this.scope === 'ops' ? 'active' : ''}" style="padding:5px 10px;font-size:12px" onclick="AdminAudit.setScope('ops')">رسانه و پشتیبانی</button>
           </div>
           <span class="chip chip-neutral">${AdminUI.toFa(this.total)} رویداد</span>
-          <button class="btn btn-sm" onclick="AdminAudit.reload()">بازنشانی</button>
+          <button class="btn btn-sm" onclick="AdminAudit.exportCsv()">📥 خروجی CSV</button>
+          <button class="btn btn-sm btn-primary" onclick="AdminAudit.reload()">🔄 بازخوانی</button>
         </div>
         <div class="panel-body">
           <div class="toolbar" style="flex-wrap:wrap">
@@ -99,7 +183,7 @@
             <button class="btn btn-sm" style="align-self:flex-end" onclick="AdminAudit.reload(1)">جستجو</button>
             ${AdminUI.filterField('اکشن', `<select class="select" onchange="AdminAudit.action=this.value;AdminAudit.reload(1)">
               <option value="">همه اکشن‌ها</option>
-              ${actionOpts.map((a) => `<option value="${AdminUI.esc(a)}" ${this.action===a?'selected':''}>${AdminUI.esc(a)}</option>`).join('')}
+              ${actionOpts.map((a) => `<option value="${AdminUI.esc(a)}" ${this.action===a?'selected':''}>${AdminUI.esc(actionLabel(a) ? actionLabel(a) + ' (' + a + ')' : a)}</option>`).join('')}
             </select>`)}
             ${AdminUI.filterField('هدف', `<select class="select" onchange="AdminAudit.targetType=this.value;AdminAudit.reload(1)">
               <option value="">همه اهداف</option>
@@ -111,8 +195,9 @@
               onchange="AdminAudit.to=this.value;AdminAudit.reload(1)">`)}
           </div>
           ${items.length === 0 ? AdminUI.emptyBlock('رویدادی ثبت نشده') : `
+          <div class="table-wrap">
           <table class="tbl">
-            <thead><tr><th>زمان</th><th>مدیر</th><th>اکشن</th><th>هدف</th><th>IP</th><th></th></tr></thead>
+            <thead><tr><th>زمان</th><th>مدیر</th><th>نوع</th><th>اکشن</th><th>هدف</th><th>IP</th><th></th></tr></thead>
             <tbody>
               ${items.map((row) => {
                 const lbl = actionLabel(row.action);
@@ -123,6 +208,7 @@
                     <b>${AdminUI.esc(row.actorName || '—')}</b>
                     <div style="font-size:11px;color:var(--text-3)" dir="ltr">${AdminUI.esc(row.actorPhone || '')}</div>
                   </td>
+                  <td>${actionBadge(row.action)}</td>
                   <td>
                     ${lbl ? `<div><b>${AdminUI.esc(lbl)}</b></div>` : ''}
                     <code style="font-size:11px;color:${String(row.action || '').startsWith('sharaf.') ? 'var(--primary-dark)' : 'var(--text-2)'}">${AdminUI.esc(row.action)}</code>
@@ -134,6 +220,7 @@
               }).join('')}
             </tbody>
           </table>
+          </div>
           <div class="toolbar" style="margin-top:12px">
             <button class="btn btn-sm" ${this.page <= 1 ? 'disabled' : ''} onclick="AdminAudit.reload(${this.page - 1})">قبلی</button>
             <span class="chip chip-neutral">صفحه ${AdminUI.toFa(this.page)} از ${AdminUI.toFa(totalPages)}</span>

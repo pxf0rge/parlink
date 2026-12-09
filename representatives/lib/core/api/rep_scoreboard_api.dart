@@ -22,8 +22,11 @@ class RepScoreboardApi {
       final res = await http.get(uri, headers: {'Accept': 'application/json'});
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
-        if (data['success'] == true) {
-          return data['data'] as Map<String, dynamic>?;
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          if (data['data'] is Map<String, dynamic>) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
         }
       }
     } catch (_) {}
@@ -36,8 +39,11 @@ class RepScoreboardApi {
       final res = await http.get(uri, headers: {'Accept': 'application/json'});
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
-        if (data['success'] == true) {
-          return data['data'] as Map<String, dynamic>?;
+        if (data is Map<String, dynamic> && data['success'] == true) {
+          if (data['data'] is Map<String, dynamic>) {
+            return data['data'] as Map<String, dynamic>;
+          }
+          return data;
         }
       }
     } catch (_) {}

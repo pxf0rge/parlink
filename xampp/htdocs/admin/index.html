@@ -60,6 +60,48 @@
     --shadow-pop: 0 18px 48px rgba(0,0,0,.16);
   }
 
+  :root[data-theme="dark"],
+  :root.dark-theme {
+    --bg: #0F172A;
+    --bg-2: #162033;
+    --bg-accent: rgba(0, 168, 152, .16);
+    --surface: #1E293B;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --text-3: #94A3B8;
+    --divider: #2A374C;
+    --border: #334155;
+    --success-bg: rgba(46, 158, 91, .16);
+    --error-bg: rgba(229, 57, 53, .16);
+    --info-bg: rgba(27, 111, 194, .2);
+    --amber-bg: rgba(217, 119, 6, .18);
+    --warning-bg: rgba(217, 119, 6, .18);
+    --purple-bg: rgba(122, 79, 184, .2);
+    --shadow-card: 0 4px 18px rgba(0,0,0,.28);
+    --shadow-pop: 0 18px 48px rgba(0,0,0,.5);
+  }
+
+  :root[data-theme="dark"] .tbl tr:hover td,
+  :root.dark-theme .tbl tr:hover td { background: rgba(255,255,255,.03); }
+  :root[data-theme="dark"] .chip-neutral,
+  :root.dark-theme .chip-neutral { background: #293548; color: var(--text-2); }
+  :root[data-theme="dark"] .btn:hover,
+  :root.dark-theme .btn:hover { background: #263449; color: var(--primary-light); }
+  :root[data-theme="dark"] .field input:focus,
+  :root[data-theme="dark"] .field select:focus,
+  :root[data-theme="dark"] .field textarea:focus,
+  :root.dark-theme .field input:focus,
+  :root.dark-theme .field select:focus,
+  :root.dark-theme .field textarea:focus { background: #0F172A; }
+  :root[data-theme="dark"] .login-gate,
+  :root.dark-theme .login-gate { background: linear-gradient(145deg, #0F172A 0%, #132238 50%, #0F172A 100%); }
+
+  body.density-compact .tbl th { padding: 8px 10px; font-size: 11px; }
+  body.density-compact .tbl td { padding: 7px 10px; font-size: 12.5px; }
+  body.density-compact .panel-head { padding: 12px 16px; }
+  body.density-compact .panel-body { padding: 14px 16px; }
+  body.density-compact .stat-card { padding: 13px; }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body { height: 100%; }
@@ -102,7 +144,18 @@
   .brand-text b { font-size: 17px; color: var(--primary-dark); font-weight: 800; display: block; }
   .brand-text span { font-size: 11.5px; color: var(--text-3); }
 
-  nav.side-nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
+  nav.side-nav { flex: 1; overflow-y: auto; padding: 10px 12px 18px; }
+  .nav-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-3);
+    padding: 12px 12px 6px;
+    letter-spacing: .2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-section-label:first-child { padding-top: 4px; }
   .nav-item {
     display: flex; align-items: center; gap: 12px;
     width: 100%;
@@ -435,9 +488,21 @@
   .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
   .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text-2); }
   .btn-ghost:hover { border-color: var(--primary); color: var(--primary-dark); background: #FBFFFE; }
+  .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--bg-accent); }
   .btn-danger { background: var(--error-bg); border-color: rgba(229, 57, 53, .28); color: #C24E44; }
   .btn-danger:hover { background: var(--error); border-color: var(--error); color: #fff; }
+  .btn-ghost-danger { background: transparent; border-color: rgba(229, 57, 53, .28); color: var(--error); }
   .btn-ghost-danger:hover { border-color: var(--error); color: var(--error); background: var(--error-bg); }
+  .topbar-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    color: var(--text-2); cursor: pointer; transition: all .15s;
+  }
+  .topbar-pill:hover { border-color: var(--primary); color: var(--primary-dark); background: var(--bg-accent); }
+  .topbar-pill.active { border-color: var(--primary); color: var(--primary-dark); background: var(--bg-accent); }
 
   /* ---------- Cards (representatives) ---------- */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
@@ -659,6 +724,26 @@
 </div>
 
 <div class="app locked" id="appRoot">
+<script>
+  (function () {
+    try {
+      var raw = localStorage.getItem('parlink_admin_session');
+      var sess = raw ? JSON.parse(raw) : null;
+      if (sess && sess.accessToken && sess.user && sess.user.role === 'admin') {
+        document.getElementById('loginGate').classList.remove('open');
+        document.getElementById('appRoot').classList.remove('locked');
+      }
+      var theme = localStorage.getItem('parlink_admin_theme') || 'auto';
+      if (theme === 'dark' || (theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark-theme');
+        if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      if (localStorage.getItem('parlink_admin_table_density') === 'compact') {
+        document.body.classList.add('density-compact');
+      }
+    } catch (_) {}
+  })();
+</script>
   <aside class="sidebar">
     <div class="brand">
       <img id="logoImg" src="assets/icon.png" alt="پارلینک" onerror="logoFallback()">
@@ -681,6 +766,14 @@
         <p id="pageSub">آمار واقعی از پایگاه داده پارلینک</p>
       </div>
       <div class="spacer"></div>
+      <button type="button" class="topbar-pill" id="topbarAuditBtn" onclick="go('audit')" title="گزارش ممیزی و امنیت">
+        <span>🛡️</span>
+        <span>ممیزی</span>
+        <span id="topbarAuditCount" class="chip chip-teal" style="padding:2px 7px;font-size:11px;display:none">۰</span>
+      </button>
+      <button type="button" class="topbar-pill" id="topbarThemeBtn" onclick="AdminSettings && AdminSettings.toggleQuickTheme()" title="تغییر تم روشن/تیره">
+        <span id="topbarThemeIco">🌙</span>
+      </button>
       <div class="admin-chip" id="adminChip">
         <span class="av">مد</span>
         <div>
@@ -698,14 +791,14 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="js/admin-api.js?v=20261126a"></script>
-<script src="js/admin-ui.js?v=20261023a"></script>
-<script src="js/modules/dashboard.js?v=20261126a"></script>
-<script src="js/modules/settings.js?v=20261023a"></script>
-<script src="js/modules/core.js?v=20261023c"></script>
+<script src="js/admin-api.js?v=20261209a"></script>
+<script src="js/admin-ui.js?v=20261209a"></script>
+<script src="js/modules/dashboard.js?v=20261209a"></script>
+<script src="js/modules/settings.js?v=20261209a"></script>
+<script src="js/modules/core.js?v=20261209a"></script>
 <script src="js/law-game-admin.js?v=20260930a"></script>
 <script src="js/modules/content.js?v=20261208a"></script>
-<script src="js/modules/ops.js?v=20261126a"></script>
+<script src="js/modules/ops.js?v=20261209a"></script>
 <script src="js/modules/virtual-sessions.js?v=20261013"></script>
 <script src="js/modules/city-council.js?v=20261023a"></script>
 <script src="js/modules/meetings.js?v=20261015"></script>
@@ -720,6 +813,6 @@
 <script src="js/modules/sharaf-parliament.js?v=20261126a"></script>
 <script src="js/modules/sharaf-school-missions.js?v=20261126a"></script>
 <script src="js/modules/sharaf-content.js?v=20261126a"></script>
-<script src="js/app.js?v=20261126d"></script>
+<script src="js/app.js?v=20261209a"></script>
 </body>
 </html>

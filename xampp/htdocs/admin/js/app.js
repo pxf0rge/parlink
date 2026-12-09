@@ -5,7 +5,9 @@
   const SHARAF_PLACEHOLDERS = {};
 
   const NAV = [
+    { section: 'نمای کلی' },
     { id: 'dashboard', label: 'داشبورد', ico: '📊' },
+    { id: 'audit', label: 'ممیزی و امنیت', ico: '🛡️' },
     {
       id: 'sharaf',
       label: 'پارلینک شرف',
@@ -21,27 +23,30 @@
         { id: 'sharaf-content', label: 'رویدادها، رسانه و میز کار', ico: '📅' },
       ],
     },
+    { section: 'کاربران و نهادها' },
     { id: 'citizens', label: 'کاربران', ico: '👥' },
     { id: 'representatives', label: 'نمایندگان', ico: '👔' },
     { id: 'parliament', label: 'مجلس و آرا', ico: '🗳️' },
     { id: 'virtual-sessions', label: 'جلسات مجازی', ico: '🎥' },
     { id: 'meetings', label: 'ملاقات‌ها', ico: '📅' },
     { id: 'city-council', label: 'شورای شهر', ico: '🏢' },
+    { section: 'محتوا و مشارکت' },
     { id: 'suggestions', label: 'پیشنهادها', ico: '💡' },
-    { id: 'notifications', label: 'اعلان‌ها', ico: '🔔' },
-    { id: 'rewards', label: 'پاداش و امتیاز', ico: '🎁' },
+    { id: 'laws', label: 'قوانین', ico: '⚖️' },
+    { id: 'law-game', label: 'بازی قوانین', ico: '🎮' },
+    { id: 'civic-topics', label: 'مدیریت تگ‌ها', ico: '🏷️' },
+    { id: 'civic-news', label: 'انتشار اخبار و موضوعات', ico: '🗞️' },
+    { id: 'home-cms', label: 'CMS خانه', ico: '🏠' },
     { id: 'network', label: 'شبکه', ico: '🌐' },
-    { id: 'support', label: 'پشتیبانی', ico: '🎧' },
+    { section: 'عملیات و ارتباطات' },
     { id: 'rep-activity', label: 'فعالیت نمایندگان', ico: '📌' },
     { id: 'media', label: 'رسانه', ico: '📰' },
     { id: 'interviews', label: 'مصاحبه‌ها', ico: '🎙️' },
     { id: 'research-feedback', label: 'مرکز پژوهش', ico: '🔬' },
-    { id: 'laws', label: 'قوانین', ico: '⚖️' },
-    { id: 'civic-topics', label: 'مدیریت تگ‌ها', ico: '🏷️' },
-    { id: 'civic-news', label: 'انتشار اخبار و موضوعات', ico: '🗞️' },
-    { id: 'home-cms', label: 'CMS خانه', ico: '🏠' },
-    { id: 'law-game', label: 'بازی قوانین', ico: '🎮' },
-    { id: 'audit', label: 'ممیزی', ico: '🛡️' },
+    { id: 'support', label: 'حمایتی', ico: '🤝' },
+    { id: 'notifications', label: 'اعلان‌ها', ico: '🔔' },
+    { id: 'rewards', label: 'پاداش و امتیاز', ico: '🎁' },
+    { section: 'سیستم' },
     { id: 'settings', label: 'تنظیمات', ico: '⚙️' },
   ];
 
@@ -65,7 +70,7 @@
     notifications: ['اعلان‌ها و اطلاع‌رسانی', 'ارسال پیام همگانی و سوابق اعلان‌های سیستمی'],
     rewards: ['امتیازها و پاداش‌ها', 'تعریف آفرها و جوایز مشارکت مدنی و اعطای امتیاز'],
     network: ['شبکه مردم', 'اتاق‌ها و نظارت پیام‌ها'],
-    support: ['پشتیبانی', 'درخواست‌های اسکان و مالی'],
+    support: ['حمایتی', 'درخواست‌های اسکان، وام و حمایت‌های مردمی'],
     'rep-activity': ['فعالیت نمایندگان', 'پست‌ها و موضوعات داغ'],
     media: ['رسانه', 'صف تأیید سازمان‌های رسانه‌ای و محتوا'],
     interviews: ['مصاحبه‌ها', 'نظارت درخواست‌های مصاحبه رسانه با نماینده'],
@@ -172,6 +177,9 @@
 
   function renderNav() {
     AdminUI.$('#sideNav').innerHTML = NAV.map((n) => {
+      if (n.section) {
+        return `<div class="nav-section-label">${n.section}</div>`;
+      }
       if (Array.isArray(n.children)) {
         const subHtml = n.children.map((c) => `
           <button class="nav-subitem" data-page="${c.id}" onclick="go('${c.id}')">
@@ -179,7 +187,7 @@
           </button>
         `).join('');
         return `
-          <div class="nav-group open" data-group="${n.id}">
+          <div class="nav-group" data-group="${n.id}">
             <button type="button" class="nav-group-btn" data-group-btn="${n.id}" onclick="toggleNavGroup('${n.id}')">
               <span class="ico">${n.ico}</span><span class="lbl">${n.label}</span><span class="arrow">▾</span>
             </button>
@@ -209,10 +217,36 @@
     AdminUI.$('#loginGate').classList.remove('open');
     AdminUI.$('#appRoot').classList.remove('locked');
     refreshAuthChrome();
+    refreshAuditBadge();
   }
 
-  function go(page) {
+  function lockApp() {
+    AdminUI.$('#loginGate').classList.add('open');
+    AdminUI.$('#appRoot').classList.add('locked');
+  }
+
+  async function refreshAuditBadge() {
+    try {
+      const res = await AdminApi.get('/api/admin/security/overview', undefined, { cacheTtlMs: 30000 });
+      const count = res?.security?.auditLast24h;
+      const badge = document.getElementById('topbarAuditCount');
+      if (badge && typeof count === 'number') {
+        badge.textContent = AdminUI.toFa(count);
+        badge.style.display = 'inline-flex';
+      }
+    } catch { /* ignore */ }
+  }
+
+  function getInitialPage() {
+    const hash = (window.location.hash || '').replace(/^#/, '').trim();
+    return PAGES[hash] ? hash : 'dashboard';
+  }
+
+  function go(page, opts) {
     if (!PAGES[page]) page = 'dashboard';
+    if (!opts?.skipHash && window.location.hash !== '#' + page) {
+      history.replaceState(null, '', '#' + page);
+    }
     document.querySelectorAll('.nav-item, .nav-subitem').forEach((b) =>
       b.classList.toggle('active', b.dataset.page === page)
     );
@@ -222,6 +256,9 @@
       if (btn) btn.classList.toggle('has-active', hasChild);
       if (hasChild) grp.classList.add('open');
     });
+    const auditBtn = document.getElementById('topbarAuditBtn');
+    if (auditBtn) auditBtn.classList.toggle('active', page === 'audit');
+
     document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
     const el = document.getElementById('page-' + page);
     if (el) {
@@ -253,8 +290,7 @@
       await AdminApi.loginWithPassword(username, password);
       unlockApp();
       toast('ورود موفق');
-      go('dashboard');
-      AdminDashboard.reload();
+      go(getInitialPage());
     } catch (e) {
       toast(e.message || 'ورود ناموفق');
     } finally {
@@ -276,17 +312,36 @@
       AdminUI.$('#content').appendChild(section);
     });
 
+    window.addEventListener('parlink:auth-expired', (ev) => {
+      lockApp();
+      toast(ev?.detail?.reason || 'نشست منقضی شده — دوباره وارد شوید');
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (AdminApi.getToken() && AdminApi.getUser()?.role === 'admin') {
+        go(getInitialPage(), { skipHash: true });
+      }
+    });
+
     if (AdminApi.getToken() && AdminApi.getUser()?.role === 'admin') {
+      unlockApp();
+      go(getInitialPage(), { skipHash: true });
+      // Verify session in background; AdminApi automatically refreshes expired accessToken via refreshToken.
       try {
         const me = await AdminApi.get('/api/admin/me');
-        if (me.user) AdminApi.setUser(me.user);
-        unlockApp();
-        go('dashboard');
-        AdminDashboard.reload();
+        if (me.user) {
+          AdminApi.setUser(me.user);
+          refreshAuthChrome();
+        }
       } catch (e) {
-        AdminApi.logout();
-        toast(e.message || 'نشست منقضی شده — دوباره وارد شوید');
+        if (e.status === 401 || e.status === 403) {
+          AdminApi.logout();
+          lockApp();
+          toast(e.message || 'نشست منقضی شده — دوباره وارد شوید');
+        }
       }
+    } else {
+      lockApp();
     }
   }
 

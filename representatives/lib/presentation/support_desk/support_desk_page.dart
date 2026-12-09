@@ -174,39 +174,11 @@ class SupportRequestCard extends StatelessWidget {
     }
   }
 
-  Future<String?> _askRejectReason(BuildContext context) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
+  Future<String?> _askRejectReason(BuildContext context) {
+    return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('دلیل رد درخواست'),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'دلیل رد را بنویسید…',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('انصراف'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (text.isEmpty) return;
-              Navigator.pop(context, text);
-            },
-            child: const Text('رد درخواست'),
-          ),
-        ],
-      ),
+      builder: (context) => const _RejectReasonDialog(),
     );
-    controller.dispose();
-    return result;
   }
 
   @override
@@ -362,6 +334,53 @@ class SupportRequestCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RejectReasonDialog extends StatefulWidget {
+  const _RejectReasonDialog();
+
+  @override
+  State<_RejectReasonDialog> createState() => _RejectReasonDialogState();
+}
+
+class _RejectReasonDialogState extends State<_RejectReasonDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('دلیل رد درخواست'),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: 'دلیل رد را بنویسید…',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isEmpty) return;
+            Navigator.pop(context, text);
+          },
+          child: const Text('رد درخواست'),
+        ),
+      ],
     );
   }
 }

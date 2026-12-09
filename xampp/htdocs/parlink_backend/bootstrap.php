@@ -620,8 +620,6 @@ $adminContentService = new AdminContentService($db, $config, $lawService, $notif
 
 $adminAuditService = new AdminAuditService($db);
 
-$adminAuditService->ensureTable();
-
 $adminSharafService = new AdminSharafService($db);
 
 $adminSharafIssuesService = new AdminSharafIssuesService($db);

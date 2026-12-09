@@ -29,7 +29,7 @@ final class AiAssistantController
             $customEnd = isset($body['end_date']) ? (string) $body['end_date'] : null;
 
             $report = $this->reportService->generateReport($repUserId, $periodType, $customStart, $customEnd);
-            Response::success($report);
+            Response::success(['data' => $report]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -41,7 +41,7 @@ final class AiAssistantController
             $repUserId = (int) $repId;
             $limit = (int) Request::query('limit', 20);
             $reports = $this->reportService->listReports($repUserId, $limit);
-            Response::success($reports);
+            Response::success(['data' => $reports]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -52,10 +52,10 @@ final class AiAssistantController
         try {
             $report = $this->reportService->getReport((int) $reportId);
             if (!$report) {
-                Response::error('REPORT_NOT_FOUND', 404);
+                Response::error('REPORT_NOT_FOUND', 'گزارش یافت نشد.', 404);
                 return;
             }
-            Response::success($report);
+            Response::success(['data' => $report]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -71,7 +71,7 @@ final class AiAssistantController
             $limit = (int) Request::query('limit', 40);
 
             $news = $this->newsService->listNews($repUserId, $domain, $search, $onlyPinned, $limit);
-            Response::success($news);
+            Response::success(['data' => $news]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -83,7 +83,7 @@ final class AiAssistantController
             $repUserId = (int) $repId;
             $nId = (int) $newsId;
             $isPinned = $this->newsService->togglePin($repUserId, $nId);
-            Response::success(['news_id' => $nId, 'is_pinned' => $isPinned]);
+            Response::success(['data' => ['news_id' => $nId, 'is_pinned' => $isPinned]]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -94,7 +94,7 @@ final class AiAssistantController
         try {
             $repUserId = (int) $repId;
             $prefs = $this->newsService->getPreferences($repUserId);
-            Response::success($prefs);
+            Response::success(['data' => $prefs]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -120,7 +120,7 @@ final class AiAssistantController
         try {
             $repUserId = (int) $repId;
             $digest = $this->newsService->generateExecutiveDigest($repUserId);
-            Response::success($digest);
+            Response::success(['data' => $digest]);
         } catch (Throwable $e) {
             $this->handle($e);
         }
@@ -128,7 +128,7 @@ final class AiAssistantController
 
     private function handle(Throwable $e): void
     {
-        $status = $e instanceof RuntimeException ? 400 : 500;
-        Response::error($e->getMessage(), $status);
+        $status = $e instanceof \RuntimeException ? 400 : 500;
+        Response::error($status === 400 ? 'BAD_REQUEST' : 'SERVER_ERROR', $e->getMessage(), $status);
     }
 }

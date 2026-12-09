@@ -233,6 +233,20 @@ final class OfficeChatService
             $district = trim((string) ($row['citizen_district'] ?? ''));
             $provinceName = trim((string) ($row['citizen_province_name'] ?? ''));
             $cityLabel = $cityName !== '' ? $cityName : ($district !== '' ? $district : ($provinceName !== '' ? $provinceName : 'حوزه انتخابیه'));
+            $lastBody = trim((string) ($row['body'] ?? ''));
+            if ($lastBody === '' && !empty($row['attachment_url'])) {
+                $mime = strtolower((string) ($row['attachment_mime'] ?? ''));
+                $attUrl = strtolower((string) ($row['attachment_url'] ?? ''));
+                $isImg = str_starts_with($mime, 'image/')
+                    || str_ends_with($attUrl, '.jpg')
+                    || str_ends_with($attUrl, '.jpeg')
+                    || str_ends_with($attUrl, '.png')
+                    || str_ends_with($attUrl, '.webp')
+                    || str_ends_with($attUrl, '.gif');
+                $lastBody = $isImg
+                    ? 'عکس'
+                    : ('فایل: ' . ((string) ($row['attachment_name'] ?? '') ?: 'پیوست'));
+            }
             $out[] = [
                 'id' => 'oc-' . $citizenId,
                 'citizenUserId' => $citizenId,
@@ -242,7 +256,7 @@ final class OfficeChatService
                 'city' => $cityLabel,
                 'citizenDistrict' => $district !== '' ? $district : null,
                 'citizenProvince' => $provinceName !== '' ? $provinceName : null,
-                'lastMessage' => (string) ($row['body'] ?? ''),
+                'lastMessage' => $lastBody,
                 'lastMessageFromRep' => $lastFromRep,
                 'lastMessageSeen' => $seenAt !== null,
                 'createdAt' => (string) ($row['created_at'] ?? ''),

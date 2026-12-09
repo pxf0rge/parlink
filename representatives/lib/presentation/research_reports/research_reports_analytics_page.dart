@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:parlink_representatives/core/api/research_reports_api.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
 import 'package:parlink_representatives/core/utils/persian_digits.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ResearchReportsAnalyticsPage extends StatefulWidget {
   const ResearchReportsAnalyticsPage({super.key});
@@ -484,11 +485,13 @@ class _ResearchReportsAnalyticsPageState extends State<ResearchReportsAnalyticsP
     final type = (item['reportType'] ?? 'گزارش کارشناسی').toString();
     final pdfUrl = item['pdfUrl'] as String?;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      elevation: 0.5,
-      color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -496,23 +499,31 @@ class _ResearchReportsAnalyticsPageState extends State<ResearchReportsAnalyticsP
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundAccent,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    office,
-                    style: const TextStyle(fontSize: 11, color: AppColors.primaryDark, fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      office,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.primaryDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
-                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.backgroundAccent,
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     type,
@@ -529,33 +540,46 @@ class _ResearchReportsAnalyticsPageState extends State<ResearchReportsAnalyticsP
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.4),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.45),
             ),
             if (item['summary'] != null && (item['summary'] as String).isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 item['summary'].toString(),
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.55),
               ),
             ],
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (pdfUrl != null && pdfUrl.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('لینک دانلود گزارش: $pdfUrl')),
-                      );
+            if (pdfUrl != null && pdfUrl.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: () async {
+                      final uri = Uri.tryParse(pdfUrl);
+                      if (uri != null &&
+                          await canLaunchUrl(uri)) {
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      } else if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('امکان باز کردن لینک نیست: $pdfUrl')),
+                        );
+                      }
                     },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                      foregroundColor: AppColors.primaryDark,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
-                    label: const Text('دریافت فایل PDF', style: TextStyle(fontSize: 12)),
+                    label: const Text('دریافت فایل PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

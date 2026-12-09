@@ -480,14 +480,21 @@ final class AdminDashboardService
         return (int) $this->db->query($sql)->fetchColumn();
     }
 
+    /** @var array<string, bool>|null */
+    private ?array $existingTables = null;
+
     private function tableExists(string $table): bool
     {
-        $stmt = $this->db->prepare(
-            'SELECT COUNT(*) FROM information_schema.TABLES
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t'
-        );
-        $stmt->execute(['t' => $table]);
-        return (int) $stmt->fetchColumn() > 0;
+        if ($this->existingTables === null) {
+            $this->existingTables = [];
+            $rows = $this->db->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM) ?: [];
+            foreach ($rows as $row) {
+                if (isset($row[0])) {
+                    $this->existingTables[(string) $row[0]] = true;
+                }
+            }
+        }
+        return isset($this->existingTables[$table]);
     }
     /** @return array<string, mixed> */
     private function serverStatus(): array

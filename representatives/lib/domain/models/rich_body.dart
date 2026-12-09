@@ -62,8 +62,15 @@ abstract final class RichBodyCodec {
   }
 
   static String plainPreview(String body, {int max = 120}) {
-    final text =
-        body.replaceAll(_imageRe, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    var text = body.replaceAll(_imageRe, ' ');
+    text = text
+        .replaceAll(RegExp(r'^#{1,3}\s+', multiLine: true), '')
+        .replaceAll(RegExp(r'^>\s+', multiLine: true), '')
+        .replaceAll(RegExp(r'^[-•]\s+', multiLine: true), '')
+        .replaceAll(RegExp(r'^---+$', multiLine: true), ' ')
+        .replaceAll('**', '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     if (text.length <= max) return text;
     return '${text.substring(0, max - 1)}…';
   }

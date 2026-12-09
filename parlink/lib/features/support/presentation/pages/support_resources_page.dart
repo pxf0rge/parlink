@@ -697,14 +697,11 @@ class _ResourceCard extends StatelessWidget {
 
   final SupportResource resource;
 
-  Future<void> _showDetail(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  Future<void> _openDetail(BuildContext context) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SupportResourceDetailPage(resource: resource),
       ),
-      builder: (context) => _ResourceDetailSheet(resource: resource),
     );
   }
 
@@ -715,7 +712,7 @@ class _ResourceCard extends StatelessWidget {
     return SurfaceCard(
       padding: const EdgeInsets.all(14),
       radius: 18,
-      onTap: () => _showDetail(context),
+      onTap: () => _openDetail(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -831,16 +828,17 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _ResourceDetailSheet extends StatefulWidget {
-  const _ResourceDetailSheet({required this.resource});
+class SupportResourceDetailPage extends StatefulWidget {
+  const SupportResourceDetailPage({super.key, required this.resource});
 
   final SupportResource resource;
 
   @override
-  State<_ResourceDetailSheet> createState() => _ResourceDetailSheetState();
+  State<SupportResourceDetailPage> createState() =>
+      _SupportResourceDetailPageState();
 }
 
-class _ResourceDetailSheetState extends State<_ResourceDetailSheet> {
+class _SupportResourceDetailPageState extends State<SupportResourceDetailPage> {
   int _peopleCount = 1;
   bool _submitting = false;
 
@@ -863,10 +861,9 @@ class _ResourceDetailSheetState extends State<_ResourceDetailSheet> {
         },
       );
       if (!context.mounted) return;
-      Navigator.of(context).pop();
-      showDialog<void>(
+      await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (ctx) => AlertDialog(
           title: const Text('درخواست ثبت شد'),
           content: Text(
             'درخواست اسکان برای ${toPersianNumber(_peopleCount)} نفر با کد رهگیری '
@@ -876,12 +873,13 @@ class _ResourceDetailSheetState extends State<_ResourceDetailSheet> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('باشه'),
             ),
           ],
         ),
       );
+      if (context.mounted) Navigator.of(context).pop();
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -902,106 +900,204 @@ class _ResourceDetailSheetState extends State<_ResourceDetailSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final resource = widget.resource;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                resource.title,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                resource.locationLabel,
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _InfoRow(icon: Icons.info_outline_rounded, text: resource.description),
-              if (resource.address.isNotEmpty)
-                _InfoRow(
-                  icon: Icons.location_on_outlined,
-                  text: 'آدرس: ${resource.address}',
-                ),
-              if (resource.phone.isNotEmpty)
-                _InfoRow(icon: Icons.call_outlined, text: 'تلفن: ${resource.phone}'),
-              if (resource.costLabel.isNotEmpty)
-                _InfoRow(
-                  icon: Icons.payments_outlined,
-                  text: 'هزینه: ${resource.costLabel}',
-                ),
-              _InfoRow(
-                icon: Icons.groups_outlined,
-                text: resource.capacity != null
-                    ? 'ظرفیت خالی: ${toPersianNumber(resource.capacity!)} نفر'
-                    : 'ظرفیت: ${resource.capacityLabel}',
-              ),
-              if (resource.eligibility.isNotEmpty)
-                _InfoRow(
-                  icon: Icons.check_circle_outline_rounded,
-                  text: 'شرایط استفاده: ${resource.eligibility}',
-                  showDivider: false,
-                ),
-              if (resource.isAccommodation) ...[
-                const SizedBox(height: 16),
-                _PeopleCountSelector(
-                  count: _peopleCount,
-                  max: resource.capacity,
-                  onChanged: (v) => setState(() => _peopleCount = v),
-                ),
-                const SizedBox(height: 12),
-              ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: FilledButton.icon(
-                  onPressed: _canRequest ? () => _request(context) : null,
-                  icon: _submitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.bolt_rounded, size: 20),
-                  label: Text(
-                    _submitting
-                        ? 'در حال ثبت…'
-                        : resource.isAccommodation
-                            ? 'درخواست اسکان'
-                            : 'درخواست خودکار',
-                  ),
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+    final isAccommodation = resource.isAccommodation;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: parlinkAppBar(
+        context,
+        title: isAccommodation ? 'جزئیات اسکان و اقامت' : 'جزئیات تسهیلات',
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Color(0xFFE3F7F4),
+                        Color(0xFFD9F0ED),
+                        Color(0xFFDCEEFB),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.2),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  _canRequest
-                      ? 'درخواست با کد رهگیری ثبت می‌شود؛ ابتدا ادمین و سپس نماینده بررسی می‌کنند.'
-                      : 'ظرفیت خالی این مسکن برای ${toPersianNumber(_peopleCount)} نفر کافی نیست.',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: _canRequest ? AppColors.textMuted : AppColors.moduleRose,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          isAccommodation
+                              ? Icons.night_shelter_rounded
+                              : Icons.account_balance_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              resource.title,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${resource.subcategory} · ${resource.locationLabel}',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                SurfaceCard(
+                  padding: const EdgeInsets.all(16),
+                  radius: 20,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'اطلاعات کامل',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _InfoRow(
+                        icon: Icons.info_outline_rounded,
+                        text: resource.description,
+                      ),
+                      if (resource.address.isNotEmpty)
+                        _InfoRow(
+                          icon: Icons.location_on_outlined,
+                          text: 'آدرس: ${resource.address}',
+                        ),
+                      if (resource.phone.isNotEmpty)
+                        _InfoRow(
+                          icon: Icons.call_outlined,
+                          text: 'تلفن: ${resource.phone}',
+                        ),
+                      if (resource.costLabel.isNotEmpty)
+                        _InfoRow(
+                          icon: Icons.payments_outlined,
+                          text: 'هزینه: ${resource.costLabel}',
+                        ),
+                      _InfoRow(
+                        icon: Icons.groups_outlined,
+                        text: resource.capacity != null
+                            ? 'ظرفیت خالی: ${toPersianNumber(resource.capacity!)} نفر'
+                            : 'ظرفیت: ${resource.capacityLabel}',
+                        showDivider: resource.eligibility.isNotEmpty,
+                      ),
+                      if (resource.eligibility.isNotEmpty)
+                        _InfoRow(
+                          icon: Icons.check_circle_outline_rounded,
+                          text: 'شرایط استفاده: ${resource.eligibility}',
+                          showDivider: false,
+                        ),
+                    ],
+                  ),
+                ),
+                if (isAccommodation) ...[
+                  const SizedBox(height: 14),
+                  SurfaceCard(
+                    padding: const EdgeInsets.all(14),
+                    radius: 20,
+                    child: _PeopleCountSelector(
+                      count: _peopleCount,
+                      max: resource.capacity,
+                      onChanged: (v) => setState(() => _peopleCount = v),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.divider)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      onPressed: _canRequest ? () => _request(context) : null,
+                      icon: _submitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.bolt_rounded, size: 20),
+                      label: Text(
+                        _submitting
+                            ? 'در حال ثبت…'
+                            : isAccommodation
+                                ? 'ثبت درخواست اسکان'
+                                : 'درخواست خودکار',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _canRequest
+                        ? 'درخواست با کد رهگیری ثبت می‌شود؛ ابتدا ادمین و سپس نماینده بررسی می‌کنند.'
+                        : 'ظرفیت خالی این مسکن برای ${toPersianNumber(_peopleCount)} نفر کافی نیست.',
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelSmall?.copyWith(
+                      color:
+                          _canRequest ? AppColors.textMuted : AppColors.moduleRose,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

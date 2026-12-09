@@ -23,6 +23,59 @@
 
   let session = loadSession();
   let apiBase = (session && session.apiBase) || localStorage.getItem('parlink_admin_api') || DEFAULT_API;
+  let refreshPromise = null;
+  const getCache = new Map();
+
+  function clearCache(prefix) {
+    if (!prefix) {
+      getCache.clear();
+      return;
+    }
+    for (const key of getCache.keys()) {
+      if (key.startsWith(prefix)) getCache.delete(key);
+    }
+  }
+
+  function emitAuthExpired(reason) {
+    try {
+      window.dispatchEvent(new CustomEvent('parlink:auth-expired', { detail: { reason } }));
+    } catch { /* ignore */ }
+  }
+
+  async function tryRefreshToken() {
+    if (!session?.refreshToken) return false;
+    if (refreshPromise) return refreshPromise;
+
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(apiBase.replace(/\/$/, '') + '/api/auth/refresh', {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: session.refreshToken }),
+        });
+        let data = null;
+        try { data = await res.json(); } catch { data = null; }
+        if (!res.ok || data?.success === false || !data?.accessToken) {
+          return false;
+        }
+        session = {
+          ...session,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken || session.refreshToken,
+          user: data.user || session.user,
+          apiBase,
+        };
+        saveSession(session);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+
+    return refreshPromise;
+  }
 
   async function request(method, path, body, opts) {
     const headers = { Accept: 'application/json' };
@@ -47,13 +100,23 @@
     if (!res.ok || data?.success === false) {
       // Don't wipe session on failed login/credential checks.
       const isAuthLogin = path.indexOf('/api/auth/') === 0 && method === 'POST';
-      if (res.status === 401 && !isAuthLogin) {
+      if (res.status === 401 && !isAuthLogin && !skipAuth) {
+        if (!opts?._retried && session?.refreshToken) {
+          const refreshed = await tryRefreshToken();
+          if (refreshed) {
+            return request(method, path, body, { ...(opts || {}), _retried: true });
+          }
+        }
         logout();
+        emitAuthExpired(data?.message || 'نشست منقضی شده است.');
       }
       const err = new Error(data?.message || `HTTP ${res.status}`);
       err.code = data?.code;
       err.status = res.status;
       throw err;
+    }
+    if (method !== 'GET') {
+      clearCache();
     }
     const { success, ...rest } = data || {};
     return rest;
@@ -166,26 +229,47 @@
     saveSession(session);
   }
 
+  function buildUrl(path, params) {
+    if (params && typeof params === 'object') {
+      const qs = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && String(v) !== '') qs.set(k, String(v));
+      });
+      const q = qs.toString();
+      if (q) path += (path.includes('?') ? '&' : '?') + q;
+    }
+    return path;
+  }
+
+  async function get(path, params, opts) {
+    const fullPath = buildUrl(path, params);
+    const ttlMs = opts && typeof opts.cacheTtlMs === 'number' ? opts.cacheTtlMs : 0;
+    if (ttlMs > 0 && !opts?.force) {
+      const hit = getCache.get(fullPath);
+      if (hit && (Date.now() - hit.ts) < ttlMs) {
+        return hit.data;
+      }
+    }
+    const data = await request('GET', fullPath, undefined, opts);
+    if (ttlMs > 0) {
+      getCache.set(fullPath, { ts: Date.now(), data });
+    }
+    return data;
+  }
+
   global.AdminApi = {
     get apiBase() { return apiBase; },
     getToken: () => session?.accessToken || null,
+    getRefreshToken: () => session?.refreshToken || null,
     getUser: () => session?.user || null,
     getApiBase: () => apiBase,
     setApiBase,
     setUser,
     logout,
+    tryRefreshToken,
+    clearCache,
     loginWithPassword,
-    get: (path, params) => {
-      if (params && typeof params === 'object') {
-        const qs = new URLSearchParams();
-        Object.entries(params).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && String(v) !== '') qs.set(k, String(v));
-        });
-        const q = qs.toString();
-        if (q) path += (path.includes('?') ? '&' : '?') + q;
-      }
-      return request('GET', path);
-    },
+    get,
     post: (path, body) => request('POST', path, body || {}),
     postForm: (path, formData, onProgress) => postForm(path, formData, onProgress),
     putForm: (path, formData, onProgress) => putForm(path, formData, onProgress),

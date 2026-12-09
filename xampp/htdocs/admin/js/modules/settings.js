@@ -21,20 +21,27 @@
 
   function applyTheme(theme) {
     const root = document.documentElement;
+    let isDark = false;
     if (theme === 'dark') {
       root.setAttribute('data-theme', 'dark');
       root.classList.add('dark-theme');
+      isDark = true;
     } else if (theme === 'light') {
       root.setAttribute('data-theme', 'light');
       root.classList.remove('dark-theme');
+      isDark = false;
     } else {
       root.removeAttribute('data-theme');
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        root.classList.add('dark-theme');
-      } else {
-        root.classList.remove('dark-theme');
-      }
+      isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.classList.toggle('dark-theme', isDark);
     }
+    const ico = document.getElementById('topbarThemeIco');
+    if (ico) ico.textContent = isDark ? '☀️' : '🌙';
+  }
+
+  function toggleQuickTheme() {
+    const isDark = document.documentElement.classList.contains('dark-theme');
+    setTheme(isDark ? 'light' : 'dark');
   }
 
   function getFontSize() {
@@ -58,8 +65,15 @@
     return localStorage.getItem('parlink_admin_table_density') || 'normal';
   }
 
+  function applyTableDensity(density) {
+    if (document.body) {
+      document.body.classList.toggle('density-compact', density === 'compact');
+    }
+  }
+
   function setTableDensity(density) {
     localStorage.setItem('parlink_admin_table_density', density);
+    applyTableDensity(density);
     global.rerender();
   }
 
@@ -67,8 +81,28 @@
     return localStorage.getItem('parlink_admin_sound') !== 'false';
   }
 
+  function playChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.23);
+    } catch { /* ignore */ }
+  }
+
   function setSoundEnabled(enabled) {
     localStorage.setItem('parlink_admin_sound', enabled ? 'true' : 'false');
+    if (enabled) playChime();
     global.rerender();
   }
 
@@ -78,12 +112,16 @@
 
   function setDefaultPerPage(num) {
     localStorage.setItem('parlink_admin_per_page', num);
+    toast('تعداد ردیف پیش‌فرض روی ' + AdminUI.toFa(num) + ' تنظیم شد.');
     global.rerender();
   }
 
   function setTab(tab) {
     state.activeTab = tab;
     global.rerender();
+    if (tab === 'server' && state.healthStatus === null && !state.healthLoading) {
+      checkServerHealth();
+    }
   }
 
   function renderPage() {
@@ -153,7 +191,7 @@
         </div>
         <div class="panel-body">
           <div style="display:flex; align-items:center; gap:16px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:12px; margin-bottom:16px;">
-            <div style="width:68px; height:68px; border-radius:50%; background:rgba(99,102,241,0.15); border:2.5px solid var(--primary); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary); flex-shrink:0;">
+            <div style="width:68px; height:68px; border-radius:50%; background:var(--bg-accent); border:2.5px solid var(--primary); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary); flex-shrink:0;">
               🛡️
             </div>
             <div>
@@ -254,19 +292,19 @@
         </div>
         <div class="panel-body">
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:16px;">
-            <div onclick="AdminSettings.setTheme('light')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'light' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'light' ? 'rgba(99,102,241,0.08)' : 'var(--bg)'}; transition:all 0.2s;">
+            <div onclick="AdminSettings.setTheme('light')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'light' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'light' ? 'var(--bg-accent)' : 'var(--bg)'}; transition:all 0.2s;">
               <div style="font-size:24px; margin-bottom:6px;">☀️</div>
               <div style="font-weight:700; font-size:13px;">تم روشن</div>
               <div style="font-size:11px; color:var(--text-3); margin-top:2px;">کنتراست مناسب روز</div>
             </div>
 
-            <div onclick="AdminSettings.setTheme('dark')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'dark' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'dark' ? 'rgba(99,102,241,0.08)' : 'var(--bg)'}; transition:all 0.2s;">
+            <div onclick="AdminSettings.setTheme('dark')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'dark' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'dark' ? 'var(--bg-accent)' : 'var(--bg)'}; transition:all 0.2s;">
               <div style="font-size:24px; margin-bottom:6px;">🌙</div>
               <div style="font-weight:700; font-size:13px;">تم تیره</div>
               <div style="font-size:11px; color:var(--text-3); margin-top:2px;">مناسب محیط تاریک</div>
             </div>
 
-            <div onclick="AdminSettings.setTheme('auto')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'auto' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'auto' ? 'rgba(99,102,241,0.08)' : 'var(--bg)'}; transition:all 0.2s;">
+            <div onclick="AdminSettings.setTheme('auto')" style="cursor:pointer; padding:14px 10px; border-radius:12px; text-align:center; border:2px solid ${currentTheme === 'auto' ? 'var(--primary)' : 'var(--border)'}; background:${currentTheme === 'auto' ? 'var(--bg-accent)' : 'var(--bg)'}; transition:all 0.2s;">
               <div style="font-size:24px; margin-bottom:6px;">💻</div>
               <div style="font-weight:700; font-size:13px;">خودکار</div>
               <div style="font-size:11px; color:var(--text-3); margin-top:2px;">هماهنگ با ویندوز/سیستم</div>
@@ -330,6 +368,9 @@
   }
 
   function renderServerTab() {
+    const srv = state.serverInfo || (global.AdminDashboard && AdminDashboard.getServerInfo ? AdminDashboard.getServerInfo() : null);
+    const ram = srv?.ram || {};
+    const cpu = srv?.cpu || {};
     return `
     <div class="grid-2" style="align-items:start; gap:18px;">
       <!-- سلامت زنده ارتباط سرور -->
@@ -337,68 +378,61 @@
         <div class="panel-head">
           <b>وضعیت زنده سلامت و اتصال به سرور</b>
           <span class="spacer"></span>
-          <button class="btn btn-sm btn-primary" onclick="AdminSettings.checkServerHealth()">
-            🩺 تست زنده اتصال
+          <button class="btn btn-sm btn-primary" ${state.healthLoading ? 'disabled' : ''} onclick="AdminSettings.checkServerHealth()">
+            ${state.healthLoading ? 'در حال بررسی…' : '🩺 تست زنده اتصال'}
           </button>
         </div>
         <div class="panel-body">
           <div id="serverHealthBox" style="padding:16px; border-radius:12px; background:var(--bg); border:1px solid var(--border); text-align:center;">
-            ${state.healthStatus ? `
+            ${state.healthStatus === true ? `
               <div style="display:flex; align-items:center; justify-content:center; gap:8px; color:var(--success); font-weight:800; font-size:16px; margin-bottom:6px;">
                 <span style="font-size:22px;">🟢</span> سرور فعال و در دسترس است
               </div>
               <div style="font-size:13px; color:var(--text-2); margin-bottom:8px;">
                 زمان پاسخ‌دهی (Latency): <b>${AdminUI.toFa(state.pingTime || 0)} میلی‌ثانیه</b>
               </div>
-              <div style="font-size:11px; font-family:monospace; color:var(--text-3); background:var(--surface); padding:6px 12px; border-radius:6px; display:inline-block;" dir="ltr">
-                API Base: ${AdminUI.esc(AdminApi.getApiBase())}
+            ` : state.healthStatus === false ? `
+              <div style="display:flex; align-items:center; justify-content:center; gap:8px; color:var(--error); font-weight:800; font-size:16px; margin-bottom:6px;">
+                <span style="font-size:22px;">🔴</span> خطا در اتصال به سرور
               </div>
+              <div style="font-size:12.5px; color:var(--text-2); margin-bottom:8px;">${AdminUI.esc(state.healthError || 'پاسخی دریافت نشد')}</div>
             ` : `
-              <div style="font-size:14px; font-weight:700; color:var(--text-1); margin-bottom:6px;">
-                روی دکمه «تست زنده اتصال» کلیک کنید تا سلامت وب‌سرور و زمان پاسخ بررسی شود.
-              </div>
-              <div style="font-size:12px; color:var(--text-3);">
-                آدرس جاری API: <code dir="ltr">${AdminUI.esc(AdminApi.getApiBase())}</code>
+              <div style="font-size:14px; font-weight:700; margin-bottom:6px;">
+                در حال بررسی یا آماده تست اتصال به سرور API
               </div>
             `}
+            <div style="font-size:11px; font-family:monospace; color:var(--text-3); background:var(--surface); padding:6px 12px; border-radius:6px; display:inline-block; border:1px solid var(--border);" dir="ltr">
+              API Base: ${AdminUI.esc(AdminApi.getApiBase())}
+            </div>
           </div>
 
           <div style="margin-top:16px;">
-            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">درگاه‌های ارتباطی سامانه:</div>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
-                <span style="font-size:12px; font-weight:600;">📩 سرویس پیامک و ارسال کد (SMS.ir)</span>
-                <span class="chip chip-green">متصل و فعال</span>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
-                <span style="font-size:12px; font-weight:600;">🤖 سرویس تحلیل هوش مصنوعی (GapGPT AI)</span>
-                <span class="chip chip-blue">آماده پاسخ‌گویی</span>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
-                <span style="font-size:12px; font-weight:600;">🔒 احراز هویت توکن‌های امنیتی (JWT Bearer)</span>
-                <span class="chip chip-purple">فعال و ایمن</span>
-              </div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px;">تنظیم آدرس API سرور (اختیاری):</label>
+            <div style="display:flex; gap:8px;">
+              <input class="input" id="set_api_base" dir="ltr" style="flex:1" value="${AdminUI.esc(AdminApi.getApiBase())}">
+              <button type="button" class="btn btn-sm btn-primary" onclick="AdminSettings.saveApiBase()">ذخیره آدرس</button>
+              <button type="button" class="btn btn-sm" onclick="AdminSettings.resetApiBase()">پیش‌فرض</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- مشخصات محیط اجرا و پلتفرم -->
+      <!-- مشخصات زنده محیط اجرا و سرور -->
       <div class="panel">
         <div class="panel-head">
-          <b>مشخصات محیط اجرا و سرور</b>
+          <b>مشخصات زنده محیط اجرا و سرور</b>
           <span class="spacer"></span>
           <span>🖥️</span>
         </div>
         <div class="panel-body">
           <dl class="kv" style="grid-template-columns:140px 1fr;">
-            <dt>نسخه نرم‌افزار</dt><dd><b>پارلینک v2.4 (عملیاتی پایدار)</b></dd>
-            <dt>موتور سرور</dt><dd>Ubuntu Linux / Nginx + Apache</dd>
-            <dt>پایگاه داده</dt><dd>MySQL / MariaDB (utf8mb4_unicode_ci)</dd>
-            <dt>مفسر PHP</dt><dd>PHP 8.2+ (OPcache فعال)</dd>
-            <dt>منطقه زمانی سرور</dt><dd dir="ltr">Asia/Tehran (+03:30)</dd>
-            <dt>دامنه عملیاتی</dt><dd dir="ltr"><b>parlinkapp.ir</b> (SSL معتبر)</dd>
-            <dt>ساعت هماهنگ</dt><dd>${AdminUI.esc(new Date().toLocaleTimeString('fa-IR'))}</dd>
+            <dt>نسخه PHP</dt><dd dir="ltr"><b>${AdminUI.esc(srv?.phpVersion || '—')}</b></dd>
+            <dt>سیستم‌عامل سرور</dt><dd dir="ltr">${AdminUI.esc(srv?.os || '—')}</dd>
+            <dt>مصرف حافظه (RAM)</dt><dd>${ram.totalMb ? `${AdminUI.toFa(ram.usedMb)} / ${AdminUI.toFa(ram.totalMb)} MB (${AdminUI.toFa(ram.percent)}٪)` : '—'}</dd>
+            <dt>پردازنده (CPU)</dt><dd>${cpu.cores ? `${AdminUI.toFa(cpu.cores)} هسته · بار ${AdminUI.toFa(cpu.percent ?? 0)}٪` : '—'}</dd>
+            <dt>آپتایم سرور</dt><dd>${srv?.uptimeSec ? `${AdminUI.toFa(Math.floor(srv.uptimeSec / 3600))} ساعت` : '—'}</dd>
+            <dt>زمان سرور</dt><dd dir="ltr">${AdminUI.esc(srv?.serverTime || '—')}</dd>
+            <dt>ساعت محلی پنل</dt><dd>${AdminUI.esc(new Date().toLocaleTimeString('fa-IR'))}</dd>
           </dl>
         </div>
       </div>
@@ -454,18 +488,18 @@
 
           <div style="display:flex; flex-direction:column; gap:10px;">
             <button class="btn" style="justify-content:flex-start; text-align:right;" onclick="go('audit')">
-              📋 <b>لاگ حسابرسی و ممیزی رویدادها (Audit Logs)</b>
-              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">مشاهده تمام تغییرات ثبت‌شده توسط مدیران در سامانه</span>
+              🛡️ <b>گزارش ممیزی و امنیت (Audit Logs)</b>
+              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">مشاهده تمام تغییرات ثبت‌شده توسط مدیران و چک‌لیست امنیت</span>
             </button>
 
-            <button class="btn" style="justify-content:flex-start; text-align:right;" onclick="go('ops')">
-              ⚙️ <b>صف‌ها و وظایف عملیاتی سرور (Ops Tasks)</b>
-              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">وضعیت اسکرپرهای مجلس، صف اعلان‌ها و پردازش‌ها</span>
+            <button class="btn" style="justify-content:flex-start; text-align:right;" onclick="go('citizens')">
+              👥 <b>مدیریت کاربران و نقش‌ها</b>
+              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">جستجو، فعال/غیرفعال‌سازی و مدیریت دسترسی کاربران</span>
             </button>
 
             <button class="btn" style="justify-content:flex-start; text-align:right;" onclick="go('dashboard')">
               📊 <b>داشبورد آماری و شاخص‌های کلیدی سامانه</b>
-              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">خلاصه آمار کاربران، مراجعات و هشدارهای سیستم</span>
+              <span style="font-size:11px; color:var(--text-3); display:block; margin-top:2px;">خلاصه آمار کاربران، صف‌های بررسی و وضعیت سرور</span>
             </button>
           </div>
         </div>
@@ -537,28 +571,54 @@
   }
 
   async function checkServerHealth() {
+    state.healthLoading = true;
+    state.healthError = null;
+    global.rerender();
     const t0 = performance.now();
     try {
-      await AdminApi.get('/api/health');
+      const [, summary] = await Promise.all([
+        AdminApi.get('/api/health'),
+        AdminApi.get('/api/admin/dashboard/summary', undefined, { cacheTtlMs: 15000 }).catch(() => null),
+      ]);
       const t1 = performance.now();
       state.pingTime = Math.round(t1 - t0);
       state.healthStatus = true;
+      if (summary?.server) state.serverInfo = summary.server;
       toast('سرور فعال و زمان پاسخ ' + state.pingTime + ' میلی‌ثانیه است.');
     } catch (e) {
       state.healthStatus = false;
-      toast('خطا در ارتباط با سرور: ' + e.message);
+      state.healthError = e.message || 'خطا در اتصال';
+      toast('خطا در ارتباط با سرور: ' + state.healthError);
+    } finally {
+      state.healthLoading = false;
     }
     global.rerender();
   }
 
+  function saveApiBase() {
+    const val = (document.getElementById('set_api_base')?.value || '').trim();
+    if (!val) {
+      toast('آدرس API معتبر وارد کنید.');
+      return;
+    }
+    AdminApi.setApiBase(val);
+    AdminApi.clearCache();
+    toast('آدرس API ذخیره شد.');
+    checkServerHealth();
+  }
+
+  function resetApiBase() {
+    localStorage.removeItem('parlink_admin_api');
+    const { protocol, hostname } = window.location;
+    AdminApi.setApiBase(`${protocol}//${hostname}/parlink_backend`);
+    AdminApi.clearCache();
+    toast('آدرس API به مقدار پیش‌فرض بازگشت.');
+    checkServerHealth();
+  }
+
   function clearClientCache() {
-    const theme = localStorage.getItem('parlink_admin_theme');
-    const token = localStorage.getItem('parlink_admin_token');
-    const user = localStorage.getItem('parlink_admin_user');
-    
-    // Clear temp caches
+    if (AdminApi.clearCache) AdminApi.clearCache();
     sessionStorage.clear();
-    
     toast('حافظه موقت و کش با موفقیت پاکسازی شد.');
     global.rerender();
   }
@@ -589,8 +649,9 @@
     }
   }
 
-  // Initialize theme on script load
+  // Initialize theme & density on script load
   applyTheme(getTheme());
+  applyTableDensity(getTableDensity());
   if (getFontSize() === 'compact') document.documentElement.style.fontSize = '13px';
   if (getFontSize() === 'large') document.documentElement.style.fontSize = '15.5px';
 
@@ -599,13 +660,18 @@
     refreshMe,
     setTab,
     setTheme,
+    toggleQuickTheme,
     setFontSize,
     setTableDensity,
     setSoundEnabled,
+    playChime,
     setDefaultPerPage,
+    getPerPage: () => parseInt(getDefaultPerPage(), 10) || 20,
     saveProfile,
     changePassword,
     checkServerHealth,
+    saveApiBase,
+    resetApiBase,
     clearClientCache,
     hardReset,
   };

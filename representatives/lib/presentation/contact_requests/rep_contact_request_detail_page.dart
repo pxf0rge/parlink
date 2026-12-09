@@ -23,85 +23,66 @@ class RepContactRequestDetailPage extends StatelessWidget {
   }
 
   Future<void> _reject(BuildContext context, RepContactRequest request) async {
-    final confirmed = await confirmDialog(
-      context,
-      title: 'رد درخواست',
-      message: 'آیا از رد این درخواست ارتباط مطمئن هستید؟ نتیجه به شهروند اعلام می‌شود.',
-      confirmLabel: 'رد درخواست',
-      destructive: true,
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => const _ContactRejectDialog(),
     );
-    if (!confirmed || !context.mounted) return;
-    MockStore.instance.updateContactRequest(
+    if (reason == null || reason.trim().isEmpty || !context.mounted) return;
+    await MockStore.instance.updateContactRequest(
       request.id,
       status: ContactActionStatus.rejected,
-      note: 'درخواست رد شد و نتیجه به شهروند اطلاع‌رسانی گردید.',
+      note: 'رد درخواست: ${reason.trim()}',
     );
-    showToast(context, 'درخواست رد شد.');
+    if (!context.mounted) return;
+    showToast(context, 'درخواست با ذکر دلیل رد شد.');
   }
 
   Future<void> _askMoreInfo(
     BuildContext context,
     RepContactRequest request,
   ) async {
-    final reason = await showOptionSheet<String>(
-      context,
-      title: 'درخواست اطلاعات بیشتر',
-      options: const [
-        SheetOption(
-          label: 'شماره پرونده / کد ملی شهروند',
-          icon: Icons.badge_outlined,
-        ),
-        SheetOption(
-          label: 'مدارک و مستندات تکمیلی',
-          icon: Icons.attach_file_rounded,
-        ),
-        SheetOption(
-          label: 'توضیحات بیشتر درباره موضوع',
-          icon: Icons.notes_rounded,
-        ),
-      ],
+    final question = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => const _ContactAskInfoSheet(),
     );
-    if (reason == null || !context.mounted) return;
-    MockStore.instance.updateContactRequest(
+    if (question == null || question.trim().isEmpty || !context.mounted) return;
+    await MockStore.instance.updateContactRequest(
       request.id,
       status: ContactActionStatus.needsInfo,
-      note: 'درخواست اطلاعات بیشتر: $reason',
+      note: 'درخواست اطلاعات بیشتر: ${question.trim()}',
     );
-    showToast(context, 'پیام درخواست اطلاعات برای شهروند ارسال شد.');
+    if (!context.mounted) return;
+    showToast(context, 'پرسش شما برای شهروند ارسال شد.');
   }
 
   Future<void> _scheduleTime(
     BuildContext context,
     RepContactRequest request,
   ) async {
-    final selected = await showOptionSheet<String>(
-      context,
-      title: 'تعیین زمان ارتباط',
-      options: const [
-        SheetOption(
-          label: 'فردا ساعت ۱۰ صبح',
-          icon: Icons.schedule_rounded,
-          subtitle: 'ملاقات در دفتر ملاقات‌های مردمی',
-        ),
-        SheetOption(
-          label: 'سه‌شنبه ۱۴۰۵/۰۶/۱۸ ساعت ۹ صبح',
-          icon: Icons.event_rounded,
-          subtitle: 'ملاقات در دفتر ملاقات‌های مردمی',
-        ),
-        SheetOption(
-          label: 'شنبه ۱۴۰۵/۰۶/۲۲ ساعت ۱۱ صبح',
-          icon: Icons.event_rounded,
-          subtitle: 'ملاقات در دفتر ملاقات‌های مردمی',
-        ),
-      ],
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => _ContactScheduleSheet(
+        initialValue: request.scheduledTimeLabel ?? '',
+      ),
     );
-    if (selected == null || !context.mounted) return;
-    MockStore.instance.updateContactRequest(
+    if (selected == null || selected.trim().isEmpty || !context.mounted) return;
+    await MockStore.instance.updateContactRequest(
       request.id,
       status: ContactActionStatus.scheduled,
-      scheduledTimeLabel: selected,
-      note: 'زمان ارتباط تعیین و به شهروند اعلام شد: $selected',
+      scheduledTimeLabel: selected.trim(),
+      note: 'زمان ارتباط تعیین و به شهروند اعلام شد: ${selected.trim()}',
     );
+    if (!context.mounted) return;
     showToast(context, 'زمان ارتباط برای شهروند ارسال شد.');
   }
 
@@ -138,10 +119,19 @@ class RepContactRequestDetailPage extends StatelessWidget {
           bottomNavigationBar: open
               ? SafeArea(
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                    decoration: const BoxDecoration(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    decoration: BoxDecoration(
                       color: AppColors.surface,
-                      border: Border(top: BorderSide(color: AppColors.border)),
+                      border: const Border(
+                        top: BorderSide(color: AppColors.border),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -149,6 +139,7 @@ class RepContactRequestDetailPage extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
+                              flex: 3,
                               child: SizedBox(
                                 height: 46,
                                 child: FilledButton.icon(
@@ -160,35 +151,41 @@ class RepContactRequestDetailPage extends StatelessWidget {
                                     ),
                                   ),
                                   icon: const Icon(
-                                    Icons.check_rounded,
+                                    Icons.check_circle_outline_rounded,
                                     size: 18,
                                   ),
                                   label: const Text(
-                                    'پذیرش',
-                                    style: TextStyle(fontWeight: FontWeight.w800),
+                                    'پذیرش درخواست',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.w800),
                                   ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
+                              flex: 2,
                               child: SizedBox(
                                 height: 46,
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _reject(context, request),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.error,
-                                    side: const BorderSide(
-                                      color: AppColors.error,
-                                    ),
+                                child: FilledButton.tonalIcon(
+                                  onPressed: () =>
+                                      _scheduleTime(context, request),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: const Color(0xFF0F766E)
+                                        .withValues(alpha: 0.12),
+                                    foregroundColor: const Color(0xFF0F766E),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  icon: const Icon(
+                                    Icons.event_available_rounded,
+                                    size: 18,
+                                  ),
                                   label: const Text(
-                                    'رد درخواست',
-                                    style: TextStyle(fontWeight: FontWeight.w800),
+                                    'تعیین زمان',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.w800),
                                   ),
                                 ),
                               ),
@@ -214,11 +211,11 @@ class RepContactRequestDetailPage extends StatelessWidget {
                                     ),
                                   ),
                                   icon: const Icon(
-                                    Icons.info_outline_rounded,
+                                    Icons.question_answer_outlined,
                                     size: 16,
                                   ),
                                   label: const Text(
-                                    'درخواست اطلاعات بیشتر',
+                                    'پرسش / اطلاعات بیشتر',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 12,
@@ -232,23 +229,22 @@ class RepContactRequestDetailPage extends StatelessWidget {
                               child: SizedBox(
                                 height: 42,
                                 child: OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _scheduleTime(context, request),
+                                  onPressed: () => _reject(context, request),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF0F766E),
+                                    foregroundColor: AppColors.error,
                                     side: const BorderSide(
-                                      color: Color(0xFF0F766E),
+                                      color: AppColors.error,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
                                   icon: const Icon(
-                                    Icons.event_rounded,
+                                    Icons.cancel_outlined,
                                     size: 16,
                                   ),
                                   label: const Text(
-                                    'تعیین زمان ارتباط',
+                                    'رد با دلیل',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 12,
@@ -476,6 +472,333 @@ class _NoteRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ContactRejectDialog extends StatefulWidget {
+  const _ContactRejectDialog();
+
+  @override
+  State<_ContactRejectDialog> createState() => _ContactRejectDialogState();
+}
+
+class _ContactRejectDialogState extends State<_ContactRejectDialog> {
+  final _controller = TextEditingController();
+  bool _showError = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('رد درخواست ارتباط'),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        autofocus: true,
+        onChanged: (_) {
+          if (_showError) setState(() => _showError = false);
+        },
+        decoration: InputDecoration(
+          hintText: 'دلیل رد درخواست را برای شهروند بنویسید…',
+          errorText: _showError ? 'نوشتن دلیل رد الزامی است' : null,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isEmpty) {
+              setState(() => _showError = true);
+              return;
+            }
+            Navigator.pop(context, text);
+          },
+          child: const Text('ثبت رد درخواست'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ContactAskInfoSheet extends StatefulWidget {
+  const _ContactAskInfoSheet();
+
+  @override
+  State<_ContactAskInfoSheet> createState() => _ContactAskInfoSheetState();
+}
+
+class _ContactAskInfoSheetState extends State<_ContactAskInfoSheet> {
+  final _controller = TextEditingController();
+  bool _showError = false;
+
+  static const _quickPrompts = <String>[
+    'لطفاً شماره پرونده یا کد ملی را ارسال کنید.',
+    'لطفاً مدارک و مستندات تکمیلی را پیوست نمایید.',
+    'لطفاً درباره جزئیات موضوع و زمان وقوع توضیح بیشتری بدهید.',
+  ];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'درخواست اطلاعات بیشتر از شهروند',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'پرسش یا موردی که نیاز دارید شهروند تکمیل کند را بنویسید:',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _quickPrompts.map((p) {
+              return ActionChip(
+                label: Text(p, style: const TextStyle(fontSize: 12)),
+                backgroundColor: AppColors.backgroundAccent,
+                side: const BorderSide(color: AppColors.border),
+                onPressed: () {
+                  _controller.text = p;
+                  _controller.selection = TextSelection.fromPosition(
+                    TextPosition(offset: p.length),
+                  );
+                  if (_showError) setState(() => _showError = false);
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            maxLines: 3,
+            autofocus: true,
+            onChanged: (_) {
+              if (_showError) setState(() => _showError = false);
+            },
+            decoration: InputDecoration(
+              labelText: 'متن پرسش یا اطلاعات مورد نیاز',
+              hintText: 'مثلاً: لطفاً نام اداره مربوطه و شماره پیگیری نامه را بفرستید…',
+              errorText: _showError ? 'لطفاً متن پرسش را وارد کنید' : null,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text('انصراف'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: () {
+                    final text = _controller.text.trim();
+                    if (text.isEmpty) {
+                      setState(() => _showError = true);
+                      return;
+                    }
+                    Navigator.pop(context, text);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    backgroundColor: const Color(0xFF1B6FC2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'ارسال پرسش به شهروند',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContactScheduleSheet extends StatefulWidget {
+  const _ContactScheduleSheet({required this.initialValue});
+
+  final String initialValue;
+
+  @override
+  State<_ContactScheduleSheet> createState() => _ContactScheduleSheetState();
+}
+
+class _ContactScheduleSheetState extends State<_ContactScheduleSheet> {
+  late final TextEditingController _controller;
+
+  static const _presets = <String>[
+    'فردا ساعت ۱۰:۰۰ — دفتر ملاقات‌های مردمی',
+    'چهارشنبه ساعت ۱۶:۰۰ — دفتر حوزه انتخابیه',
+    'شنبه آینده ساعت ۱۱:۰۰ — تماس تلفنی',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'تعیین زمان ارتباط یا ملاقات',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _presets.map((p) {
+              return ActionChip(
+                label: Text(p, style: const TextStyle(fontSize: 12)),
+                backgroundColor: AppColors.backgroundAccent,
+                side: const BorderSide(color: AppColors.border),
+                onPressed: () {
+                  _controller.text = p;
+                  _controller.selection = TextSelection.fromPosition(
+                    TextPosition(offset: p.length),
+                  );
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: 'زمان و محل ارتباط',
+              hintText: 'مثلاً: سه‌شنبه ساعت ۱۰:۳۰ — دفتر تهران',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text('انصراف'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: () {
+                    final text = _controller.text.trim();
+                    if (text.isEmpty) return;
+                    Navigator.pop(context, text);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    backgroundColor: const Color(0xFF0F766E),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'ثبت زمان ارتباط',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

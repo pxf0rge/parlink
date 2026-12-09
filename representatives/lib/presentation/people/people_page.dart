@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
-import 'package:parlink_representatives/core/utils/persian_digits.dart';
 import 'package:parlink_representatives/core/widgets/common.dart';
 import 'package:parlink_representatives/core/widgets/parl_avatar.dart';
 import 'package:parlink_representatives/core/widgets/status_chip.dart';
@@ -8,7 +7,6 @@ import 'package:parlink_representatives/domain/enums.dart';
 import 'package:parlink_representatives/domain/models/citizen_request.dart';
 import 'package:parlink_representatives/domain/models/rep_contact_request.dart';
 import 'package:parlink_representatives/domain/models/message.dart';
-import 'package:parlink_representatives/domain/models/suggestion.dart';
 import 'package:parlink_representatives/domain/store/mock_store.dart';
 import 'package:parlink_representatives/presentation/contact_requests/contact_requests_page.dart';
 import 'package:parlink_representatives/presentation/contact_requests/rep_contact_request_detail_page.dart';
@@ -17,7 +15,6 @@ import 'package:parlink_representatives/presentation/media_requests/media_reques
 import 'package:parlink_representatives/presentation/messages/conversation_page.dart';
 import 'package:parlink_representatives/presentation/messages/conversation_tile.dart';
 import 'package:parlink_representatives/presentation/people/request_detail_page.dart';
-import 'package:parlink_representatives/presentation/people/suggestion_detail_page.dart';
 import 'package:parlink_representatives/presentation/support_desk/support_desk_page.dart';
 import 'package:parlink_representatives/domain/models/support_desk.dart';
 
@@ -34,7 +31,6 @@ const _filters = <_Filter>[
   _Filter(PeopleKind.media, 'رسانه‌ها'),
   _Filter(PeopleKind.contact, 'ارتباط'),
   _Filter(PeopleKind.support, 'حمایتی'),
-  _Filter(PeopleKind.suggestion, 'پیشنهادها'),
 ];
 
 /// ترتیب دسته‌بندی درخواست‌های ارتباط (هم‌تراز با اپ شهروندان).
@@ -211,9 +207,6 @@ class _PeoplePageState extends State<PeoplePage> {
     final showRequests = _selected == null ||
         _selected == PeopleKind.request ||
         _selected == PeopleKind.followUp;
-    final showSuggestions = _selected == null ||
-        _selected == PeopleKind.suggestion ||
-        _selected == PeopleKind.followUp;
     final showConversations =
         _selected == null || _selected == PeopleKind.conversation;
     final showMedia = _selected == null || _selected == PeopleKind.media;
@@ -232,18 +225,6 @@ class _PeoplePageState extends State<PeoplePage> {
             _matches(r.title) ||
             _matches(r.description)).toList()
         : <CitizenRequest>[];
-
-    final suggestions = showSuggestions
-        ? store.suggestions.where((s) {
-            if (_selected == PeopleKind.followUp) {
-              return s.status == SuggestionStatus.reviewing;
-            }
-            return true;
-          }).where((s) =>
-            _matches(s.citizen.fullName) ||
-            _matches(s.title) ||
-            _matches(s.description)).toList()
-        : <Suggestion>[];
 
     final conversations = showConversations
         ? store.conversations
@@ -283,7 +264,6 @@ class _PeoplePageState extends State<PeoplePage> {
         : const [];
 
     final total = requests.length +
-        suggestions.length +
         conversations.length +
         media.length +
         contacts.length +
@@ -332,8 +312,7 @@ class _PeoplePageState extends State<PeoplePage> {
                 readConversations.isNotEmpty ||
                 media.isNotEmpty ||
                 contacts.isNotEmpty ||
-                support.isNotEmpty ||
-                suggestions.isNotEmpty,
+                support.isNotEmpty,
             onTap: () => _push(
               ConversationPage(conversationId: unreadConversations[i].id),
             ),
@@ -383,8 +362,7 @@ class _PeoplePageState extends State<PeoplePage> {
             showDivider: i < convsToDisplay.length - 1 ||
                 media.isNotEmpty ||
                 contacts.isNotEmpty ||
-                support.isNotEmpty ||
-                suggestions.isNotEmpty,
+                support.isNotEmpty,
             onTap: () => _push(
               ConversationPage(conversationId: convsToDisplay[i].id),
             ),
@@ -428,22 +406,6 @@ class _PeoplePageState extends State<PeoplePage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: SupportRequestCard(request: item),
-          ),
-        );
-      }
-    }
-
-    if (suggestions.isNotEmpty) {
-      if (_selected == null) {
-        children.add(const _SectionSpacer(title: 'پیشنهادهای مردمی'));
-      }
-      for (var i = 0; i < suggestions.length; i++) {
-        children.add(
-          _SuggestionCard(
-            suggestion: suggestions[i],
-            showDivider: i < suggestions.length - 1,
-            onTap: () =>
-                _push(SuggestionDetailPage(suggestionId: suggestions[i].id)),
           ),
         );
       }
@@ -669,126 +631,6 @@ class _RequestCard extends StatelessWidget {
                             color: AppColors.textMuted,
                             fontSize: 11,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.chevron_left_rounded,
-                      color: AppColors.textMuted,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (showDivider)
-          const Divider(height: 1, color: AppColors.divider),
-      ],
-    );
-  }
-}
-
-/// کارت پیشنهاد مردمی.
-class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({
-    required this.suggestion,
-    required this.showDivider,
-    required this.onTap,
-  });
-
-  final Suggestion suggestion;
-  final bool showDivider;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colors = suggestionStatusColors(suggestion.status);
-
-    return Column(
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ParlAvatar(
-                    initials: suggestion.citizen.initials,
-                    size: 46,
-                    tintIndex: 3,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                suggestion.citizen.fullName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            StatusChip(
-                              label: suggestion.status.label,
-                              colors: colors,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          suggestion.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.thumb_up_alt_outlined,
-                              size: 12,
-                              color: AppColors.primary,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              toPersianNumber(suggestion.votes),
-                              style: textTheme.labelSmall?.copyWith(
-                                color: AppColors.primary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '${suggestion.citizen.city} · ${suggestion.category} · ${suggestion.timeAgo}',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: AppColors.textMuted,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ],
                     ),

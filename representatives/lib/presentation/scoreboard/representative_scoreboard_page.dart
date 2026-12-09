@@ -145,13 +145,40 @@ class _RepresentativeScoreboardPageState extends State<RepresentativeScoreboardP
                     const SizedBox(height: 8),
 
                     if (_filteredItems.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
-                        child: Center(
-                          child: Text(
-                            'نماینده‌ای با این مشخصات یافت نشد.',
-                            style: TextStyle(color: AppColors.textSecondary),
-                          ),
+                      Container(
+                        margin: const EdgeInsets.symmetric(vertical: 20),
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.emoji_events_outlined,
+                              size: 44,
+                              color: AppColors.primary.withValues(alpha: 0.6),
+                            ),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'نماینده‌ای با این مشخصات یافت نشد.',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'با ثبت فعالیت‌ها و پاسخ‌گویی به شهروندان، امتیاز و مدال‌ها در اینجا رده‌بندی می‌شوند.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     else

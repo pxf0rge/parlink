@@ -110,24 +110,29 @@
     }
   }
 
-  async function load(rerender) {
+  let inFlightLoad = null;
+
+  async function load(rerender, force) {
+    if (inFlightLoad && !force) return inFlightLoad;
     state.loading = true;
     state.error = null;
-    if (rerender) global.rerender();
-    try {
-      state.data = await AdminApi.get('/api/admin/dashboard/summary');
-    } catch (e) {
-      state.error = e.message || 'بارگذاری داشبورد ناموفق بود';
-      state.data = null;
-      if (e.status === 401 || e.status === 403) {
-        AdminApi.logout();
-        location.reload();
-        return;
+    if (rerender && !state.data) global.rerender();
+    inFlightLoad = (async () => {
+      try {
+        state.data = await AdminApi.get('/api/admin/dashboard/summary', undefined, {
+          cacheTtlMs: 30000,
+          force: !!force,
+        });
+      } catch (e) {
+        state.error = e.message || 'بارگذاری داشبورد ناموفق بود';
+        if (!state.data) state.data = null;
+      } finally {
+        state.loading = false;
+        inFlightLoad = null;
       }
-    } finally {
-      state.loading = false;
-    }
-    if (rerender !== false) global.rerender();
+      if (rerender !== false) global.rerender();
+    })();
+    return inFlightLoad;
   }
 
   function metricCard(ico, bg, color, value, label) {
@@ -1177,7 +1182,9 @@
 
   global.AdminDashboard = {
     renderPage,
-    reload: () => load(true),
+    reload: () => load(true, true),
+    getServerInfo: () => state.data?.server || null,
+    getSummary: () => state.data || null,
     handleActivityClick,
     openActivityDetail,
     approveMedia,

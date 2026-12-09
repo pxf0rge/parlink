@@ -1088,10 +1088,19 @@ class MockStore extends ChangeNotifier {
     final msgs = await OfficeCitizenApi.fetchMessages(citizenId);
     final index = _conversations.indexWhere((c) => c.id == conversationId);
     if (index == -1) return;
+    final lastPreview = msgs.isEmpty
+        ? conversation.lastMessage
+        : (msgs.last.text.trim().isNotEmpty
+            ? msgs.last.text
+            : (msgs.last.hasAttachment
+                ? (msgs.last.isImageAttachment
+                    ? 'عکس'
+                    : 'فایل: ${msgs.last.attachmentName ?? 'پیوست'}')
+                : conversation.lastMessage));
     _conversations[index] = conversation.copyWith(
       messages: msgs,
       unread: 0,
-      lastMessage: msgs.isNotEmpty ? msgs.last.text : conversation.lastMessage,
+      lastMessage: lastPreview,
       lastMessageFromRep: msgs.isNotEmpty ? msgs.last.fromRep : conversation.lastMessageFromRep,
       lastMessageSeen: msgs.isNotEmpty ? msgs.last.isSeen : conversation.lastMessageSeen,
     );

@@ -24,6 +24,7 @@ import 'package:parlink/features/representatives/presentation/pages/rep_post_det
 import 'package:parlink/features/representatives/presentation/pages/rep_video_player_page.dart';
 import 'package:parlink/features/representatives/presentation/pages/representative_activity_reports_page.dart';
 import 'package:parlink/features/representatives/presentation/pages/representative_section_pages.dart';
+import 'package:parlink/features/representatives/presentation/widgets/rich_body_view.dart';
 import 'package:parlink/core/datetime/jalali_dates.dart';
 import 'package:parlink/features/virtual_session/data/virtual_sessions_repository.dart';
 import 'package:parlink/features/virtual_session/domain/virtual_session_model.dart';
@@ -1396,10 +1397,8 @@ class _FeedPostCard extends StatelessWidget {
                   ),
                 ),
               () {
-                final cleanText = RichBodyCodec.plainPreview(
-                  post.body.trim().isEmpty ? post.preview : post.body,
-                  max: 180,
-                );
+                final rawBody = post.body.trim().isEmpty ? post.preview : post.body;
+                final cleanText = RichBodyCodec.plainPreview(rawBody, max: 180);
                 final firstImg =
                     RichBodyCodec.firstImageUrl(post.body) ?? post.attachmentUrl;
                 final imgCount = RichBodyCodec.imageCount(post.body);
@@ -1408,12 +1407,12 @@ class _FeedPostCard extends StatelessWidget {
                   children: [
                     if (cleanText.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          cleanText,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(height: 1.55),
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: RichBodyView(
+                          body: rawBody,
+                          showImages: false,
+                          maxTextBlocks: 1,
+                          textStyle: textTheme.bodyMedium?.copyWith(height: 1.55),
                         ),
                       ),
                     if (firstImg != null && firstImg.trim().isNotEmpty)
@@ -2226,7 +2225,9 @@ class _LiveMediaCard extends StatelessWidget {
     final title = (post.title ?? '').trim().isNotEmpty
         ? post.title!.trim()
         : (post.mediaLabel ?? 'لایو');
-    final subtitle = post.body.trim().isEmpty ? 'بدون توضیح' : post.body.trim();
+    final subtitle = post.body.trim().isEmpty
+        ? 'بدون توضیح'
+        : RichBodyCodec.plainPreview(post.body.trim(), max: 120);
     final duration = post.liveDurationMin;
     final metaParts = <String>[
       if (isLive) 'در حال برگزاری' else 'آرشیو لایو',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
 import 'package:parlink_representatives/core/widgets/common.dart';
@@ -5,8 +7,31 @@ import 'package:parlink_representatives/domain/store/mock_store.dart';
 import 'package:parlink_representatives/presentation/messages/conversation_page.dart';
 import 'package:parlink_representatives/presentation/messages/conversation_tile.dart';
 
-class MessagesPage extends StatelessWidget {
+class MessagesPage extends StatefulWidget {
   const MessagesPage({super.key});
+
+  @override
+  State<MessagesPage> createState() => _MessagesPageState();
+}
+
+class _MessagesPageState extends State<MessagesPage> {
+  Timer? _pollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    MockStore.instance.refreshOfficeCitizenFromServer();
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => MockStore.instance.refreshOfficeCitizenFromServer(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

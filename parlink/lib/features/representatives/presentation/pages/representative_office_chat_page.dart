@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:parlink/core/network/api_exception.dart';
 import 'package:parlink/core/utils/persian_digits.dart';
 import 'package:parlink/core/widgets/verified_seal.dart';
@@ -90,6 +93,8 @@ class _RepresentativeOfficeChatPageState
 
   final _imagePicker = ImagePicker();
   final List<ChatDisplayMessage> _messages = [];
+  Timer? _pollTimer;
+  bool _polling = false;
   bool _loading = true;
   bool _sending = false;
   String? _error;
@@ -99,10 +104,15 @@ class _RepresentativeOfficeChatPageState
     super.initState();
     _controller.addListener(() => setState(() {}));
     _loadMessages();
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _pollMessages(),
+    );
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -172,6 +182,44 @@ class _RepresentativeOfficeChatPageState
         _error = 'بارگذاری گفتگو ناموفق بود.';
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _pollMessages() async {
+    if (!mounted || _loading || _sending || _polling || widget.representativeId <= 0) {
+      return;
+    }
+    _polling = true;
+    try {
+      final list = await _repo.fetchMessages(widget.representativeId);
+      if (!mounted) return;
+      final incoming = list.map(_toDisplayMessage).toList();
+      final hadCount = _messages.length;
+      final hadLastId = _messages.isNotEmpty ? _messages.last.id : '';
+      final newLastId = incoming.isNotEmpty ? incoming.last.id : '';
+      final changed = incoming.length != hadCount ||
+          hadLastId != newLastId ||
+          (incoming.isNotEmpty &&
+              _messages.isNotEmpty &&
+              incoming.last.isSeen != _messages.last.isSeen);
+      if (changed) {
+        final hasNew = incoming.length > hadCount || hadLastId != newLastId;
+        if (hasNew) {
+          _repo.markAsRead(widget.representativeId).catchError((_) {});
+        }
+        setState(() {
+          _messages
+            ..clear()
+            ..addAll(incoming);
+        });
+        if (hasNew) {
+          _scrollToEnd();
+        }
+      }
+    } catch (_) {
+      // ignore transient poll errors
+    } finally {
+      _polling = false;
     }
   }
 
@@ -825,55 +873,84 @@ class _RepresentativeOfficeChatPageState
     }
 
     final sizeLabel = _formatBytes(msg.attachmentSize);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: fromMe
-            ? Colors.white.withValues(alpha: 0.14)
-            : const Color(0xFFF1F5F9),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openFileAttachment(url, name),
         borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.insert_drive_file_rounded,
-            size: 24,
-            color: fromMe ? Colors.white : const Color(0xFF055B53),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: fromMe
+                ? Colors.white.withValues(alpha: 0.14)
+                : const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Vazirmatn',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: fromMe ? Colors.white : const Color(0xFF0F2925),
-                  ),
-                ),
-                if (sizeLabel.isNotEmpty)
-                  Text(
-                    sizeLabel,
-                    style: TextStyle(
-                      fontFamily: 'Vazirmatn',
-                      fontSize: 10.5,
-                      color: fromMe
-                          ? Colors.white.withValues(alpha: 0.8)
-                          : const Color(0xFF64748B),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.insert_drive_file_rounded,
+                size: 24,
+                color: fromMe ? Colors.white : const Color(0xFF055B53),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Vazirmatn',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: fromMe ? Colors.white : const Color(0xFF0F2925),
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                    if (sizeLabel.isNotEmpty)
+                      Text(
+                        sizeLabel,
+                        style: TextStyle(
+                          fontFamily: 'Vazirmatn',
+                          fontSize: 10.5,
+                          color: fromMe
+                              ? Colors.white.withValues(alpha: 0.8)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 16,
+                color: fromMe
+                    ? Colors.white.withValues(alpha: 0.85)
+                    : const Color(0xFF055B53),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  Future<void> _openFileAttachment(String url, String name) async {
+    final uri = Uri.tryParse(url);
+    if (uri != null) {
+      try {
+        final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (ok) return;
+      } catch (_) {}
+    }
+    await Clipboard.setData(ClipboardData(text: url));
+    if (mounted) {
+      _showSnack('لینک فایل «$name» کپی شد.');
+    }
   }
 
   void _openImagePreview(String url, String title) {

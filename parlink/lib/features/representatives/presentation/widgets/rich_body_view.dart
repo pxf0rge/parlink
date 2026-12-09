@@ -8,11 +8,15 @@ class RichBodyView extends StatelessWidget {
   const RichBodyView({
     required this.body,
     this.textStyle,
+    this.showImages = true,
+    this.maxTextBlocks,
     super.key,
   });
 
   final String body;
   final TextStyle? textStyle;
+  final bool showImages;
+  final int? maxTextBlocks;
 
   void _openImage(BuildContext context, String imageUrl, String caption) {
     showDialog(
@@ -84,19 +88,31 @@ class RichBodyView extends StatelessWidget {
           color: AppColors.textPrimary,
         );
 
+    final textBlocks = blocks.whereType<RichTextBlock>().toList();
+    final visibleTextCount = maxTextBlocks != null
+        ? textBlocks.length.clamp(0, maxTextBlocks!)
+        : textBlocks.length;
+    var renderedText = 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final block in blocks) ...[
-          if (block is RichTextBlock)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: _RichFormattedText(
-                text: block.text,
-                baseStyle: textStyle ?? defaultTextStyle ?? const TextStyle(),
-              ),
+          if (block is RichTextBlock && renderedText < visibleTextCount)
+            Builder(
+              builder: (_) {
+                renderedText++;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _RichFormattedText(
+                    text: block.text,
+                    baseStyle:
+                        textStyle ?? defaultTextStyle ?? const TextStyle(),
+                  ),
+                );
+              },
             )
-          else if (block is RichImageBlock)
+          else if (showImages && block is RichImageBlock)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(

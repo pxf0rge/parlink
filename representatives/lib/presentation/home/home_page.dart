@@ -14,8 +14,6 @@ import 'package:parlink_representatives/domain/session_role.dart';
 
 import 'package:parlink_representatives/domain/store/mock_store.dart';
 
-import 'package:parlink_representatives/presentation/activities/rep_activity_report_compose_page.dart';
-
 import 'package:parlink_representatives/presentation/executive_agencies/executive_agencies_page.dart';
 
 import 'package:parlink_representatives/presentation/housing/housing_management_page.dart';
@@ -62,8 +60,6 @@ class HomePage extends StatelessWidget {
     _QuickItem('repMeetings', 'ملاقات‌های مردمی'),
 
     _QuickItem('repSuggestions', 'پیشنهادهای مردمی'),
-
-    _QuickItem('newActivity', 'ثبت فعالیت'),
 
     _QuickItem('virtualSession', 'جلسات مجازی'),
 
@@ -137,10 +133,6 @@ class HomePage extends StatelessWidget {
           },
 
         ));
-
-      case 'newActivity':
-
-        _push(context, const RepActivityReportComposePage());
 
       case 'repSpace':
 

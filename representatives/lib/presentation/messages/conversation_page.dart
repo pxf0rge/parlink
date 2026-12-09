@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:parlink_representatives/core/widgets/app_cached_image.dart';
 import 'package:parlink_representatives/core/theme/app_colors.dart';
 import 'package:parlink_representatives/core/widgets/common.dart';
 import 'package:parlink_representatives/core/widgets/parl_avatar.dart';
 import 'package:parlink_representatives/domain/models/message.dart';
 import 'package:parlink_representatives/domain/store/mock_store.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ConversationPage extends StatefulWidget {
   const ConversationPage({super.key, required this.conversationId});
@@ -18,6 +22,8 @@ class ConversationPage extends StatefulWidget {
 class _ConversationPageState extends State<ConversationPage> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
+  Timer? _pollTimer;
+  bool _polling = false;
 
   MockStore get store => MockStore.instance;
 
@@ -29,10 +35,30 @@ class _ConversationPageState extends State<ConversationPage> {
       store.markConversationRead(widget.conversationId);
       store.loadConversationMessages(widget.conversationId);
     });
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _pollMessages(),
+    );
+  }
+
+  Future<void> _pollMessages() async {
+    if (!mounted || _polling) return;
+    _polling = true;
+    try {
+      await store.loadConversationMessages(widget.conversationId);
+      if (mounted) {
+        store.markConversationRead(widget.conversationId);
+      }
+    } catch (_) {
+      // ignore transient poll errors
+    } finally {
+      _polling = false;
+    }
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -191,47 +217,76 @@ class _MessageBubble extends StatelessWidget {
           children: [
             if (message.hasAttachment) ...[
               if (message.isImageAttachment)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 220, minWidth: 160),
-                    child: AppCachedNetworkImage(
-                      imageUrl: message.attachmentUrl!.trim(),
-                      fit: BoxFit.cover,
+                GestureDetector(
+                  onTap: () => _openImageFullscreen(
+                    context,
+                    message.attachmentUrl!.trim(),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints:
+                          const BoxConstraints(maxHeight: 220, minWidth: 160),
+                      child: AppCachedNetworkImage(
+                        imageUrl: message.attachmentUrl!.trim(),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 )
               else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: fromRep
-                        ? Colors.white.withValues(alpha: 0.14)
-                        : AppColors.background,
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _openFileUrl(
+                      context,
+                      message.attachmentUrl!.trim(),
+                      message.attachmentName ?? 'فایل پیوست',
+                    ),
                     borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.insert_drive_file_rounded,
-                        size: 20,
-                        color: fromRep ? Colors.white : AppColors.primary,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: fromRep
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : AppColors.background,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          message.attachmentName ?? 'فایل پیوست',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: fromRep ? Colors.white : AppColors.textPrimary,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.insert_drive_file_rounded,
+                            size: 20,
+                            color: fromRep ? Colors.white : AppColors.primary,
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              message.attachmentName ?? 'فایل پیوست',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: fromRep
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 16,
+                            color: fromRep
+                                ? Colors.white.withValues(alpha: 0.85)
+                                : AppColors.primary,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               if (message.text.trim().isNotEmpty) const SizedBox(height: 6),
@@ -272,6 +327,56 @@ class _MessageBubble extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openFileUrl(
+    BuildContext context,
+    String url,
+    String name,
+  ) async {
+    final uri = Uri.tryParse(url);
+    if (uri != null) {
+      try {
+        final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (ok) return;
+      } catch (_) {}
+    }
+    await Clipboard.setData(ClipboardData(text: url));
+    if (context.mounted) {
+      showToast(context, 'لینک فایل «$name» کپی شد.');
+    }
+  }
+
+  void _openImageFullscreen(BuildContext context, String url) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => Dialog.fullscreen(
+        backgroundColor: Colors.black.withValues(alpha: 0.94),
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: AppCachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 40,
+              right: 16,
+              child: IconButton(
+                icon: const Icon(Icons.close_rounded,
+                    color: Colors.white, size: 28),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
           ],
         ),
