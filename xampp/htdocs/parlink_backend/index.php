@@ -1090,6 +1090,10 @@ $router->post('/api/admin/laws/sync', static fn () => $adminMiddleware->handle(s
 
 $router->get('/api/admin/laws/sync-runs', static fn () => $adminMiddleware->handle(static fn (array $user) => $adminContent->lawSyncRuns($user)));
 
+$router->post('/api/admin/reports/sync', static fn () => $adminMiddleware->handle(static fn (array $user) => $reports->adminSync()));
+
+$router->get('/api/admin/reports/sync-runs', static fn () => $adminMiddleware->handle(static fn (array $user) => $adminContent->reportSyncRuns($user)));
+
 $router->get('/api/admin/laws/{id}', static fn (array $params) => $adminMiddleware->handle(static fn (array $user) => $adminContent->law($user, (string) $params['id'])));
 
 $router->patch('/api/admin/laws/{id}', static fn (array $params) => $adminMiddleware->handle(static fn (array $user) => $adminContent->patchLaw($user, (string) $params['id'])));

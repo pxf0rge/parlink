@@ -613,7 +613,7 @@
 
   // -------------------- Research Center Feedback --------------------
   const researchFeedback = {
-    page: 1, status: '', kind: '', q: '', data: null, loading: false, error: null, total: 0, totalPages: 1,
+    page: 1, status: '', kind: '', q: '', data: null, syncRuns: null, syncing: false, loading: false, error: null, total: 0, totalPages: 1,
     async load(page) {
       if (page) this.page = page;
       this.loading = true; this.error = null; global.rerender();
@@ -622,17 +622,102 @@
         if (this.status) qs.set('status', this.status);
         if (this.kind) qs.set('kind', this.kind);
         if (this.q) qs.set('q', this.q);
-        this.data = await AdminApi.get('/api/admin/research-feedback?' + qs.toString());
+        const [fbData, runsData] = await Promise.all([
+          AdminApi.get('/api/admin/research-feedback?' + qs.toString()),
+          AdminApi.get('/api/admin/reports/sync-runs').catch(() => null),
+        ]);
+        this.data = fbData;
+        this.syncRuns = runsData;
         this.page = this.data.page; this.total = this.data.total; this.totalPages = this.data.totalPages;
       } catch (e) { this.error = e.message; this.data = null; }
       finally { this.loading = false; global.rerender(); }
+    },
+    async syncReports() {
+      if (this.syncing) return;
+      this.syncing = true; global.rerender();
+      try {
+        const res = await AdminApi.post('/api/admin/reports/sync?maxPages=3', {});
+        toast(`همگام‌سازی گزارش‌ها انجام شد (${AdminUI.toFa(res.reportsSaved ?? 0)} گزارش جدید ذخیره شد)`);
+        await this.load();
+      } catch (e) { toast(e.message || 'خطا در همگام‌سازی گزارش‌ها'); }
+      finally { this.syncing = false; global.rerender(); }
     },
     render() {
       if (this.loading && !this.data) return AdminUI.loadingBlock();
       if (this.error && !this.data) return AdminUI.errorBlock(this.error, 'AdminResearchFeedback.reload');
       const items = this.data?.items || [];
+      const runs = this.syncRuns?.items || [];
+      const sum = this.syncRuns?.summary || {};
+      const lastRun = runs[0] || null;
       return `
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--bg-accent);color:var(--primary-dark);">🔬</div>
+          <div>
+            <b>${AdminUI.toFa(sum.totalReports ?? 0)}</b>
+            <span>کل گزارش‌های مرکز پژوهش‌ها</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--info-bg);color:var(--info);">🔢</div>
+          <div>
+            <b dir="ltr" style="text-align:right">${sum.maxSourceId ? AdminUI.toFa(sum.maxSourceId) : '—'}</b>
+            <span>آخرین شناسه گزارش در دیتابیس</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--purple-bg);color:var(--purple);">🕐</div>
+          <div>
+            <b style="font-size:15px">${AdminUI.esc(sum.cronSchedule || 'هر شب ساعت ۰۱:۰۰')}</b>
+            <span>${lastRun ? 'آخرین اجرا: ' + AdminUI.esc(lastRun.startedAt) : 'هنوز اجرایی ثبت نشده'}</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:var(--success-bg);color:var(--success);">📩</div>
+          <div>
+            <b>${AdminUI.toFa(this.total ?? 0)}</b>
+            <span>پیام‌های نمایندگان</span>
+          </div>
+        </div>
+      </div>
       <div class="panel">
+        <div class="panel-head"><b>گزارش کار کرون شبانه و جمع‌آوری گزارش‌های مرکز پژوهش‌ها</b><span class="spacer"></span>
+          <button class="btn btn-sm" onclick="AdminResearchFeedback.reload()">⟳ بروزرسانی</button>
+          <button class="btn btn-sm btn-primary" ${this.syncing ? 'disabled' : ''} onclick="AdminResearchFeedback.syncReports()">${this.syncing ? 'در حال جمع‌آوری…' : '+ اجرای دستی کرون گزارش‌ها'}</button>
+        </div>
+        <div class="panel-body">
+          ${runs.length === 0 ? AdminUI.emptyBlock('هنوز اجرایی ثبت نشده است') : `
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>#</th><th>صفحات بررسی</th><th>گزارش یافت‌شده</th><th>ذخیره‌شده</th><th>وضعیت</th><th>مدت</th><th>زمان شروع</th><th>توضیحات / خطا</th></tr></thead>
+              <tbody>
+                ${runs.map((r) => {
+                  const dur = r.durationSeconds !== null && r.durationSeconds !== undefined
+                    ? `${AdminUI.toFa(r.durationSeconds)} ثانیه`
+                    : '—';
+                  const stChip = r.status === 'success'
+                    ? '<span class="chip chip-green">موفق</span>'
+                    : r.status === 'failed'
+                    ? '<span class="chip chip-red">خطا</span>'
+                    : '<span class="chip chip-amber">در حال اجرا</span>';
+                  return `
+                  <tr>
+                    <td>${AdminUI.toFa(r.id)}</td>
+                    <td>${AdminUI.toFa(r.pagesScanned)} صفحه</td>
+                    <td>${AdminUI.toFa(r.reportsFound)}</td>
+                    <td><b>${AdminUI.toFa(r.reportsSaved)}</b></td>
+                    <td>${stChip}</td>
+                    <td style="font-size:12px;color:var(--text-2)">${dur}</td>
+                    <td style="font-size:12px;color:var(--text-3)" dir="ltr">${AdminUI.esc(r.startedAt)}</td>
+                    <td style="font-size:12px;color:${r.errorMessage ? 'var(--red)' : 'var(--text-3)'}">${AdminUI.esc(r.errorMessage || 'بدون خطا')}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`}
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
         <div class="panel-head"><b>پیام‌های نمایندگان به مرکز پژوهش</b></div>
         <div class="panel-body">
           <div class="toolbar">

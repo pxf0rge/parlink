@@ -89,6 +89,16 @@ final class ReportsController
         }
     }
 
+    public function adminSync(): void
+    {
+        try {
+            $maxPages = Request::query('maxPages') ? (int) Request::query('maxPages') : 3;
+            Response::success($this->reports->sync($maxPages));
+        } catch (RuntimeException $e) {
+            $this->handle($e);
+        }
+    }
+
     private function handle(RuntimeException $e): void
     {
         $map = [

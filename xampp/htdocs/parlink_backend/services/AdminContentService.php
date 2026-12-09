@@ -445,6 +445,65 @@ final class AdminContentService
         ];
     }
 
+    public function reportSyncRuns(): array
+    {
+        $totalReports = $this->tableExists('research_reports')
+            ? (int) ($this->db->query('SELECT COUNT(*) FROM research_reports')->fetchColumn() ?: 0)
+            : 0;
+        $latestSourceId = $this->tableExists('research_reports')
+            ? (int) ($this->db->query('SELECT COALESCE(MAX(CAST(source_id AS UNSIGNED)), 0) FROM research_reports')->fetchColumn() ?: 0)
+            : 0;
+
+        $summary = [
+            'totalReports' => $totalReports,
+            'maxSourceId' => $latestSourceId,
+            'cronSchedule' => 'هر شب ساعت ۰۱:۰۰ (تهران)',
+            'lastSuccessAt' => null,
+        ];
+
+        if (!$this->tableExists('report_sync_runs')) {
+            return ['summary' => $summary, 'items' => []];
+        }
+
+        $lastSuccess = $this->db->query(
+            "SELECT finished_at FROM report_sync_runs WHERE status = 'success' ORDER BY id DESC LIMIT 1"
+        )->fetchColumn();
+        $summary['lastSuccessAt'] = $lastSuccess ? (string) $lastSuccess : null;
+
+        $rows = $this->db->query(
+            'SELECT id, started_at, finished_at, status, pages_scanned,
+                    reports_found, reports_saved, error_message
+             FROM report_sync_runs ORDER BY id DESC LIMIT 20'
+        )->fetchAll() ?: [];
+
+        return [
+            'summary' => $summary,
+            'items' => array_map(static function (array $r): array {
+                $started = (string) ($r['started_at'] ?? '');
+                $finished = $r['finished_at'] ?? null;
+                $durationSec = null;
+                if ($started !== '' && !empty($finished)) {
+                    $t1 = strtotime($started);
+                    $t2 = strtotime((string) $finished);
+                    if ($t1 !== false && $t2 !== false && $t2 >= $t1) {
+                        $durationSec = $t2 - $t1;
+                    }
+                }
+                return [
+                    'id' => (int) $r['id'],
+                    'startedAt' => $started,
+                    'finishedAt' => $finished,
+                    'durationSeconds' => $durationSec,
+                    'status' => (string) $r['status'],
+                    'pagesScanned' => (int) ($r['pages_scanned'] ?? 0),
+                    'reportsFound' => (int) ($r['reports_found'] ?? 0),
+                    'reportsSaved' => (int) ($r['reports_saved'] ?? 0),
+                    'errorMessage' => $r['error_message'] ?? null,
+                ];
+            }, $rows),
+        ];
+    }
+
     // ---------------------------------------------------------- law-game analytics
     public function lawGameAnalytics(): array
     {

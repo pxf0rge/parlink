@@ -110,6 +110,11 @@ final class AdminContentController
         Response::success($this->content->recentSyncRuns());
     }
 
+    public function reportSyncRuns(array $user): void
+    {
+        Response::success($this->content->reportSyncRuns());
+    }
+
     public function lawGameAnalytics(array $user): void
     {
         Response::success($this->content->lawGameAnalytics());

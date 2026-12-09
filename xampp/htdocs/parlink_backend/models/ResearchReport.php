@@ -95,6 +95,24 @@ final class ResearchReport
         return $row ?: null;
     }
 
+    /** @return list<array<string,mixed>> */
+    public function listByDomain(int $domainId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id, domain_id, title,
+                    COALESCE(summary_ai, abstract_raw, '') AS summary,
+                    source_name,
+                    COALESCE(serial_number, report_type, source_name) AS document_label,
+                    COALESCE(published_date_jalali, DATE_FORMAT(scraped_at, '%Y-%m-%d')) AS published_at
+             FROM research_reports
+             WHERE domain_id = :domain_id
+             ORDER BY id DESC
+             LIMIT 30"
+        );
+        $stmt->execute(['domain_id' => $domainId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
     public function paginate(
         int $page = 1,
         int $perPage = 20,

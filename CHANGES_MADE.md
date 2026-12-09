@@ -1035,6 +1035,26 @@
 - **Deployment:** **Deployed** (`parlinkapp.ir` backend & admin + DB migrations applied); Flutter UI changes require `parlink` and `representatives` APK rebuilds.
 - **Result:** All requested fixes, UI upgrades, schema/API fixes, and Admin `"حمایتی"` tab updates are implemented, verified, and committed locally.
 
+---
+
+### Change #36
+
+- **Date:** 2026-12-10 01:53 (+03:30)
+- **Request:** Schedule a 1:00 AM nightly crawler for Majlis Research Center reports (`sync_reports.php`) and display its execution logs in the Admin Panel.
+- **Objective:** Add `0 1 * * *` cron job for `sync_reports.php` on `parlinkapp.ir`, expose `/api/admin/reports/sync-runs` and `/api/admin/reports/sync`, and render the cron status/logs table + manual trigger in the Admin Panel's `مرکز پژوهش` tab.
+- **Modified Files:**
+  - `c:\Parlink\xampp\htdocs\parlink_backend\services\AdminContentService.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\Admin\AdminContentController.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\api\Reports\ReportsController.php`
+  - `c:\Parlink\xampp\htdocs\parlink_backend\index.php`
+  - `c:\Parlink\xampp\htdocs\admin\js\modules\content.js`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Affected Modules:** Backend Reports & Admin Content API (`AdminContentService`, `AdminContentController`, `ReportsController`), Admin Panel (`admin/js/modules/content.js`), and server crontab.
+- **Deployment & Verification:**
+  - `php -l` passed on all 4 modified PHP files; deployed backend & admin JS via `deploy_backend.py` (Health HTTP `200`).
+  - Installed `0 1 * * * /usr/bin/php /var/www/parlinkapp/parlink_backend/tools/sync_reports.php 5 >> /var/www/parlinkapp/parlink_backend/storage/logs/reports_cron.log 2>&1` on `parlinkapp.ir` and verified via `crontab -l`.
+- **Result:** Research Center reports are automatically crawled every night at 1:00 AM and all run logs/errors/counts are visible in the Admin Panel under `مرکز پژوهش`.
+
 
 
 
