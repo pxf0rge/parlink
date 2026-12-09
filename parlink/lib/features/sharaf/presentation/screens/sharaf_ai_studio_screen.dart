@@ -701,7 +701,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -713,7 +713,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                           children: [
                             const Text('• ',
                                 style: TextStyle(
-                                    color: Color(0xFF08775F),
+                                    color: Color(0xFF00A898),
                                     fontWeight: FontWeight.bold)),
                             Expanded(
                               child: Text(
@@ -809,7 +809,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                       Row(
                         children: [
                           const Icon(Iconsax.archive_book_copy,
-                              size: 20, color: Color(0xFF08775F)),
+                              size: 20, color: Color(0xFF00A898)),
                           const SizedBox(width: 8),
                           Text(
                             'پیش‌نویس‌های هوشمند ذخیره‌شده (${_savedDrafts.length})',
@@ -832,7 +832,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                               style: TextStyle(
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 12.5,
-                                color: Color(0xFF6B8A7E),
+                                color: Color(0xFF5A6570),
                               ),
                             ),
                           ),
@@ -893,7 +893,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                                                   fontFamily: 'Vazirmatn',
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF08775F),
+                                                  color: Color(0xFF00A898),
                                                 ),
                                               ),
                                             ],
@@ -980,7 +980,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
@@ -1022,7 +1022,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF173B42),
+                                color: Color(0xFF1A1A1A),
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -1079,7 +1079,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => _restoreDraft(_savedDrafts.first),
                           icon: const Icon(Iconsax.document_text_copy,
-                              size: 17, color: Color(0xFF08775F)),
+                              size: 17, color: Color(0xFF00A898)),
                           label: Text(
                             'بازکردن آخرین پیش‌نویس (${_savedDrafts.first['topic']})',
                             maxLines: 1,
@@ -1088,7 +1088,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                               fontFamily: 'Vazirmatn',
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF08775F),
+                              color: Color(0xFF00A898),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -1120,7 +1120,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                             fontFamily: 'Vazirmatn',
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF173B42),
+                            color: Color(0xFF1A1A1A),
                           ),
                         ),
                       ),
@@ -1152,7 +1152,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1167,7 +1167,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1177,7 +1177,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   style: const TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 13,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                   decoration: InputDecoration(
                     fillColor: Colors.white,
@@ -1186,16 +1186,16 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                      borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                      borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide:
-                          const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                          const BorderSide(color: Color(0xFF00A898), width: 1.5),
                     ),
                   ),
                 ),
@@ -1209,7 +1209,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1220,7 +1220,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   style: const TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 12.5,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                   decoration: InputDecoration(
                     hintText: 'خلاصه‌ای از موضوع و اطلاعات موجود…',
@@ -1234,16 +1234,16 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                     contentPadding: const EdgeInsets.all(12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                      borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                      borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide:
-                          const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                          const BorderSide(color: Color(0xFF00A898), width: 1.5),
                     ),
                   ),
                 ),
@@ -1254,7 +1254,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   style: TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 10.5,
-                    color: Color(0xFF627B7E),
+                    color: Color(0xFF5A6570),
                   ),
                 ),
 
@@ -1267,7 +1267,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   child: ElevatedButton(
                     onPressed: _isBusy ? null : _handleGenerate,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF08775F),
+                      backgroundColor: const Color(0xFF00A898),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -1331,7 +1331,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFCCD9CE)),
+          border: Border.all(color: const Color(0xFFDDE3E6)),
         ),
         child: const Row(
           children: [
@@ -1340,7 +1340,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
               height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Color(0xFF08775F),
+                color: Color(0xFF00A898),
               ),
             ),
             SizedBox(width: 10),
@@ -1349,7 +1349,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
               style: TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 12,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
               ),
             ),
           ],
@@ -1402,13 +1402,13 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFCCD9CE)),
+        border: Border.all(color: const Color(0xFFDDE3E6)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           isExpanded: true,
           value: currentValue,
-          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF173B42)),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF1A1A1A)),
           items: _issues.map((issue) {
             return DropdownMenuItem<String>(
               value: issue.id,
@@ -1418,7 +1418,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   fontFamily: 'Vazirmatn',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF173B42),
+                  color: Color(0xFF1A1A1A),
                 ),
               ),
             );
@@ -1574,7 +1574,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
               fontFamily: 'Vazirmatn',
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           const SizedBox(height: 10),
@@ -1609,7 +1609,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
               fontFamily: 'Vazirmatn',
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           const SizedBox(height: 6),
@@ -1643,7 +1643,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             const SizedBox(height: 6),
@@ -1656,7 +1656,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                     const Text(
                       '• ',
                       style: TextStyle(
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -1687,7 +1687,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             const SizedBox(height: 4),
@@ -1718,7 +1718,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                   const Row(
                     children: [
                       Icon(Iconsax.judge_copy,
-                          size: 15, color: Color(0xFF173B42)),
+                          size: 15, color: Color(0xFF1A1A1A)),
                       SizedBox(width: 6),
                       Text(
                         'پیامدهای سیاستی و گام بعدی',
@@ -1726,7 +1726,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                           fontFamily: 'Vazirmatn',
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF173B42),
+                          color: Color(0xFF1A1A1A),
                         ),
                       ),
                     ],
@@ -1849,7 +1849,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 ),

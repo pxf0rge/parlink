@@ -27,7 +27,7 @@ class SharafSharedParlinkSection extends StatelessWidget {
                 fontFamily: 'Vazirmatn',
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             Container(
@@ -43,7 +43,7 @@ class SharafSharedParlinkSection extends StatelessWidget {
                   fontFamily: 'Vazirmatn',
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF08775F),
+                  color: Color(0xFF00A898),
                 ),
               ),
             ),
@@ -55,7 +55,7 @@ class SharafSharedParlinkSection extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Vazirmatn',
             fontSize: 11,
-            color: Color(0xFF627B7E),
+            color: Color(0xFF5A6570),
           ),
         ),
         const SizedBox(height: 12),
@@ -80,7 +80,7 @@ class SharafSharedParlinkSection extends StatelessWidget {
               title: 'صفحهٔ نمایندگان',
               subtitle: 'مجلس شورای اسلامی',
               assetPath: 'assets/images/sharaf/parliament.webp',
-              accent: const Color(0xFF173B42),
+              accent: const Color(0xFF1A1A1A),
               onTap: () {
                 SharafNav.push(context, const RepresentativesPage());
               },
@@ -188,7 +188,7 @@ class _SharedTile extends StatelessWidget {
                   fontFamily: 'Vazirmatn',
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF173B42),
+                  color: Color(0xFF1A1A1A),
                 ),
               ),
               const SizedBox(height: 2),
@@ -200,7 +200,7 @@ class _SharedTile extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Vazirmatn',
                   fontSize: 9.5,
-                  color: Color(0xFF627B7E),
+                  color: Color(0xFF5A6570),
                 ),
               ),
             ],

@@ -126,13 +126,13 @@ class SharafUserAvatar extends StatelessWidget {
                   fontFamily: 'Vazirmatn',
                   fontSize: size * 0.42,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                 ),
               )
             : Icon(
                 Icons.person_rounded,
                 size: size * 0.52,
-                color: const Color(0xFF08775F),
+                color: const Color(0xFF00A898),
               ),
       ),
     );

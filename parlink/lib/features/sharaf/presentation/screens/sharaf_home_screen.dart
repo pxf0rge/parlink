@@ -218,13 +218,13 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
         backgroundColor: AppColors.background,
         body: Center(
           child: isResolving
-              ? const CircularProgressIndicator(color: Color(0xFF08775F))
+              ? const CircularProgressIndicator(color: Color(0xFF00A898))
               : Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.person_off_outlined, size: 42, color: Color(0xFF88A097)),
+                      const Icon(Icons.person_off_outlined, size: 42, color: Color(0xFF8A939C)),
                       const SizedBox(height: 12),
                       const Text(
                         'ورود شما به شرف کامل نشده است. لطفاً دوباره تلاش کنید.',
@@ -430,7 +430,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                           fontFamily: 'Vazirmatn',
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF627B7E),
+                          color: Color(0xFF5A6570),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -442,7 +442,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                           fontFamily: 'Vazirmatn',
                           fontSize: 18.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF173B42),
+                          color: Color(0xFF1A1A1A),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -453,7 +453,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                         style: const TextStyle(
                           fontFamily: 'Vazirmatn',
                           fontSize: 10.5,
-                          color: Color(0xFF627B7E),
+                          color: Color(0xFF5A6570),
                         ),
                       ),
                     ],
@@ -500,12 +500,12 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFD6E8E0), width: 1),
+                border: Border.all(color: const Color(0xFFDDE3E6), width: 1),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.adjust_rounded, size: 13, color: Color(0xFF08775F)),
+                  const Icon(Icons.adjust_rounded, size: 13, color: Color(0xFF00A898)),
                   const SizedBox(width: 5),
                   Text(
                     focus,
@@ -513,7 +513,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                 ],
@@ -529,13 +529,13 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF4D8),
+                color: const Color(0xFFD9F0ED),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.military_tech_outlined, size: 14, color: Color(0xFF7E5A18)),
+                  const Icon(Icons.military_tech_outlined, size: 14, color: Color(0xFF008F82)),
                   const SizedBox(width: 4),
                   Text(
                     '$score امتیاز مسیر',
@@ -543,7 +543,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF7E5A18),
+                      color: Color(0xFF008F82),
                     ),
                   ),
                 ],
@@ -565,7 +565,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             fontFamily: 'Vazirmatn',
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF173B42),
+            color: Color(0xFF1A1A1A),
           ),
         ),
         Text(
@@ -759,7 +759,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.widgets_outlined,
                       size: 32,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -772,7 +772,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -784,7 +784,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                     style: const TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 9,
-                      color: Color(0xFF627B7E),
+                      color: Color(0xFF5A6570),
                     ),
                   ),
                 ],
@@ -839,7 +839,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF173B42),
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -894,7 +894,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 ],
@@ -920,7 +920,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
           fontFamily: 'Vazirmatn',
           fontSize: 8.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF173B42),
+          color: Color(0xFF1A1A1A),
         ),
       ),
     );
@@ -1084,7 +1084,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             fontFamily: 'Vazirmatn',
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF173B42),
+            color: Color(0xFF1A1A1A),
           ),
         ),
         const SizedBox(height: 8),
@@ -1129,7 +1129,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                             height: 28,
                             errorBuilder: (context, error, stackTrace) => Icon(
                               Icons.mail_outline_rounded,
-                              color: data.isAlert ? const Color(0xFFD97706) : const Color(0xFF08775F),
+                              color: data.isAlert ? const Color(0xFFD97706) : const Color(0xFF00A898),
                             ),
                           ),
                         ),
@@ -1156,7 +1156,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                                     fontWeight: FontWeight.w800,
                                     color: data.isAlert
                                         ? const Color(0xFFB45309)
-                                        : const Color(0xFF08775F),
+                                        : const Color(0xFF00A898),
                                   ),
                                 ),
                               ),
@@ -1170,7 +1170,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF173B42),
+                                color: Color(0xFF1A1A1A),
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -1181,7 +1181,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                               style: const TextStyle(
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 10,
-                                color: Color(0xFF627B7E),
+                                color: Color(0xFF5A6570),
                               ),
                             ),
                           ],
@@ -1191,7 +1191,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       const Icon(
                         Icons.arrow_back_ios_rounded,
                         size: 14,
-                        color: Color(0xFF627B7E),
+                        color: Color(0xFF5A6570),
                       ),
                     ],
                   ),
@@ -1276,7 +1276,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF173B42),
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1303,7 +1303,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 ),
@@ -1316,7 +1316,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 5,
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF08775F)),
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00A898)),
               backgroundColor: const Color(0xFFE7EFEA),
             ),
           ),
@@ -1376,7 +1376,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF4D8),
+                    color: const Color(0xFFD9F0ED),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -1396,7 +1396,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 if (summary.isNotEmpty) ...[
@@ -1419,7 +1419,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 if (location.isNotEmpty) ...[
@@ -1463,7 +1463,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF08775F),
+                      backgroundColor: const Color(0xFF00A898),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1547,7 +1547,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1574,7 +1574,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                       ),
                     ),
                   ),
@@ -1636,7 +1636,7 @@ class _ContinueCountChip extends StatelessWidget {
           fontFamily: 'Vazirmatn',
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF08775F),
+          color: Color(0xFF00A898),
         ),
       ),
     );
@@ -1674,7 +1674,7 @@ class _SharafStandaloneProfileTabState
   Widget build(BuildContext context) {
     if (_hasMainSession == null) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF08775F)),
+        child: CircularProgressIndicator(color: Color(0xFF00A898)),
       );
     }
     if (_hasMainSession == true) {

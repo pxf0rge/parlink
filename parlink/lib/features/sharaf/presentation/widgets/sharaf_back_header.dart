@@ -26,8 +26,8 @@ class SharafBackHeader extends StatelessWidget {
     this.iconSize = 20,
     this.buttonSize = 34,
     this.titleFontSize = 17,
-    this.titleColor = const Color(0xFF173B42),
-    this.borderColor = const Color(0xFFCCD9CE),
+    this.titleColor = const Color(0xFF1A1A1A),
+    this.borderColor = const Color(0xFFDDE3E6),
     this.borderRadius = 9,
     this.semanticsIdentifier,
   });
@@ -71,7 +71,7 @@ class SharafBackHeader extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: iconSize,
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                 ),
               ),
             ),

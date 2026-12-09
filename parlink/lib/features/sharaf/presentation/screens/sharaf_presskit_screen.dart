@@ -143,7 +143,7 @@ class _SharafPresskitScreenState extends State<SharafPresskitScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: Column(

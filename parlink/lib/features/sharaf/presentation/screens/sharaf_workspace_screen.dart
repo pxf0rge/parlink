@@ -291,7 +291,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('پیام شما با موفقیت در فضای همکاری ثبت شد.'),
-            backgroundColor: Color(0xFF08775F),
+            backgroundColor: Color(0xFF00A898),
             duration: Duration(seconds: 2),
           ),
         );
@@ -362,13 +362,13 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : RefreshIndicator(
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                   onRefresh: _loadData,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -444,7 +444,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.group_outlined, size: 48, color: Color(0xFF88A097)),
+          const Icon(Icons.group_outlined, size: 48, color: Color(0xFF8A939C)),
           const SizedBox(height: 12),
           const Text(
             'ابتدا به همکاری بپیوندید',
@@ -473,7 +473,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF08775F),
+              backgroundColor: const Color(0xFF00A898),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -566,7 +566,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF08775F),
+                color: Color(0xFF00A898),
               ),
             ),
           ],
@@ -576,7 +576,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 12,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
           if (_workgroups.length > 1) ...[
@@ -602,10 +602,10 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                         decoration: BoxDecoration(
-                          color: isSel ? const Color(0xFF08775F) : const Color(0xFFF6FAF8),
+                          color: isSel ? const Color(0xFF00A898) : const Color(0xFFF6FAF8),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: isSel ? const Color(0xFF08775F) : const Color(0xFFD6EBE4),
+                            color: isSel ? const Color(0xFF00A898) : const Color(0xFFD6EBE4),
                           ),
                         ),
                         child: Text(
@@ -614,7 +614,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                             fontFamily: 'Vazirmatn',
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: isSel ? Colors.white : const Color(0xFF173B42),
+                            color: isSel ? Colors.white : const Color(0xFF1A1A1A),
                           ),
                         ),
                       ),
@@ -664,7 +664,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                 ).then((_) => _loadData());
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF08775F),
+                backgroundColor: const Color(0xFF00A898),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -686,7 +686,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
               style: TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 11.5,
-                color: Color(0xFF88A097),
+                color: Color(0xFF8A939C),
               ),
             ),
           ),
@@ -720,7 +720,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
         children: [
           Row(
             children: [
-              const Icon(Iconsax.teacher_copy, size: 18, color: Color(0xFF08775F)),
+              const Icon(Iconsax.teacher_copy, size: 18, color: Color(0xFF00A898)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -743,7 +743,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 11.5,
                 height: 1.55,
-                color: Color(0xFF88A097),
+                color: Color(0xFF8A939C),
               ),
             ),
           ] else ...[
@@ -813,7 +813,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                               style: const TextStyle(
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 11,
-                                color: Color(0xFF6B8A7E),
+                                color: Color(0xFF5A6570),
                               ),
                             ),
                         ],
@@ -890,7 +890,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -901,7 +901,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                       ),
                     ),
                   ],
@@ -974,7 +974,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                                 fontWeight:
                                     isMine ? FontWeight.w800 : FontWeight.w600,
                                 color: isMine
-                                    ? const Color(0xFF08775F)
+                                    ? const Color(0xFF00A898)
                                     : const Color(0xFF6B7280),
                               ),
                             ),
@@ -1000,7 +1000,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                                       : Icons.access_time_rounded,
                                   size: 14,
                                   color: isDelivered
-                                      ? const Color(0xFF08775F)
+                                      ? const Color(0xFF00A898)
                                       : const Color(0xFF9CA3AF),
                                 ),
                             ],
@@ -1060,7 +1060,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide:
-                    const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                    const BorderSide(color: Color(0xFF00A898), width: 1.5),
               ),
             ),
           ),
@@ -1068,7 +1068,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
           ElevatedButton(
             onPressed: _isSending ? null : _sendMessage,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF08775F),
+              backgroundColor: const Color(0xFF00A898),
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -1114,7 +1114,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
             style: TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 12.5,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
         ),
@@ -1191,7 +1191,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                             const Icon(
                               Icons.attach_file_rounded,
                               size: 14,
-                              color: Color(0xFF08775F),
+                              color: Color(0xFF00A898),
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -1201,7 +1201,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                                 style: const TextStyle(
                                   fontFamily: 'Vazirmatn',
                                   fontSize: 11,
-                                  color: Color(0xFF08775F),
+                                  color: Color(0xFF00A898),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1215,7 +1215,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                 const Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 14,
-                  color: Color(0xFF88A097),
+                  color: Color(0xFF8A939C),
                 ),
               ],
             ),
@@ -1271,7 +1271,7 @@ class _SharafWorkspaceScreenState extends State<SharafWorkspaceScreen> {
                       style: const TextStyle(
                         fontFamily: 'Vazirmatn',
                         fontSize: 11,
-                        color: Color(0xFF6B8A7E),
+                        color: Color(0xFF5A6570),
                       ),
                     ),
                   ],

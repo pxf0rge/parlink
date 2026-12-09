@@ -93,7 +93,7 @@ class SharafIssueCard extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       color: issue.userJoinStatus == 'accepted'
-                          ? const Color(0xFF08775F)
+                          ? const Color(0xFF00A898)
                           : const Color(0xFF92400E),
                     ),
                   ),
@@ -121,7 +121,7 @@ class SharafIssueCard extends StatelessWidget {
               fontFamily: 'Vazirmatn',
               fontSize: 15.5,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           const SizedBox(height: 6),
@@ -133,7 +133,7 @@ class SharafIssueCard extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 12,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
                 height: 1.5,
               ),
             ),
@@ -175,7 +175,7 @@ class SharafIssueCard extends StatelessWidget {
               onPressed: onTap,
               style: OutlinedButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF08775F),
+                foregroundColor: const Color(0xFF00A898),
                 side: const BorderSide(color: Color(0xFFCCDCD0)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -188,7 +188,7 @@ class SharafIssueCard extends StatelessWidget {
                   fontFamily: 'Vazirmatn',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF08775F),
+                  color: Color(0xFF00A898),
                 ),
               ),
             ),

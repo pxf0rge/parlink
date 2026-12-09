@@ -149,7 +149,7 @@ class SharafAttachmentTile extends StatelessWidget {
               'فایل پیوست با موفقیت ذخیره شد.',
               style: TextStyle(fontFamily: 'Vazirmatn'),
             ),
-            backgroundColor: Color(0xFF08775F),
+            backgroundColor: Color(0xFF00A898),
           ),
         );
       }
@@ -350,13 +350,13 @@ class SharafAttachmentTile extends StatelessWidget {
                         padding: EdgeInsets.all(8),
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF08775F),
+                          color: Color(0xFF00A898),
                         ),
                       )
                     : Icon(
                         _iconForAttachment(),
                         size: compact ? 18 : 20,
-                        color: const Color(0xFF08775F),
+                        color: const Color(0xFF00A898),
                       ),
               ),
               const SizedBox(width: 10),
@@ -372,7 +372,7 @@ class SharafAttachmentTile extends StatelessWidget {
                         fontFamily: 'Vazirmatn',
                         fontSize: compact ? 11.5 : 12,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF173B42),
+                        color: const Color(0xFF1A1A1A),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -385,7 +385,7 @@ class SharafAttachmentTile extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Vazirmatn',
                         fontSize: 10.5,
-                        color: Color(0xFF627B7E),
+                        color: Color(0xFF5A6570),
                       ),
                     ),
                   ],
@@ -397,7 +397,7 @@ class SharafAttachmentTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFCCD9CE)),
+                    border: Border.all(color: const Color(0xFFDDE3E6)),
                   ),
                   child: const Text(
                     'مشاهده',
@@ -405,7 +405,7 @@ class SharafAttachmentTile extends StatelessWidget {
                       fontFamily: 'Vazirmatn',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 ),
@@ -477,7 +477,7 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
               'فایل پیوست با موفقیت در دستگاه ذخیره شد.',
               style: TextStyle(fontFamily: 'Vazirmatn'),
             ),
-            backgroundColor: Color(0xFF08775F),
+            backgroundColor: Color(0xFF00A898),
           ),
         );
       } else {
@@ -500,7 +500,7 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
-            Icon(Icons.attach_file_rounded, color: Color(0xFF08775F), size: 22),
+            Icon(Icons.attach_file_rounded, color: Color(0xFF00A898), size: 22),
             SizedBox(width: 8),
             Text(
               'فایل پیوست فعالیت',
@@ -508,7 +508,7 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
           ],
@@ -523,7 +523,7 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             if (widget.sizeText.isNotEmpty) ...[
@@ -533,7 +533,7 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
                 style: const TextStyle(
                   fontFamily: 'Vazirmatn',
                   fontSize: 11.5,
-                  color: Color(0xFF627B7E),
+                  color: Color(0xFF5A6570),
                 ),
               ),
             ],
@@ -564,13 +564,13 @@ class _DocumentAttachmentDialogState extends State<_DocumentAttachmentDialog> {
             onPressed: _downloading ? null : () => Navigator.of(context).pop(),
             child: const Text(
               'بستن',
-              style: TextStyle(fontFamily: 'Vazirmatn', color: Color(0xFF627B7E)),
+              style: TextStyle(fontFamily: 'Vazirmatn', color: Color(0xFF5A6570)),
             ),
           ),
           ElevatedButton.icon(
             onPressed: _downloading ? null : _downloadAndSave,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF08775F),
+              backgroundColor: const Color(0xFF00A898),
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),

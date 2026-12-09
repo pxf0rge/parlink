@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:parlink/core/theme/app_colors.dart';
 
 class SharafBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -22,9 +23,9 @@ class SharafBottomNav extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFF4F8F6),
+        color: AppColors.surface,
         border: Border(
-          top: BorderSide(color: Color(0xFFDCE6E1), width: 1),
+          top: BorderSide(color: AppColors.border, width: 1),
         ),
       ),
       child: SafeArea(
@@ -50,14 +51,14 @@ class SharafBottomNav extends StatelessWidget {
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF08775F).withAlpha(25)
+                              ? AppColors.primary.withValues(alpha: 0.12)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           isSelected ? tab.activeIcon : tab.icon,
                           size: 22,
-                          color: isSelected ? const Color(0xFF08775F) : const Color(0xFF6B8A7E),
+                          color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -67,7 +68,7 @@ class SharafBottomNav extends StatelessWidget {
                           fontFamily: 'Vazirmatn',
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF08775F) : const Color(0xFF6B8A7E),
+                          color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
                         ),
                       ),
                     ],

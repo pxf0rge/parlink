@@ -212,7 +212,7 @@ class SharafRecordCard extends StatelessWidget {
                   onRefreshNeeded?.call();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 10),

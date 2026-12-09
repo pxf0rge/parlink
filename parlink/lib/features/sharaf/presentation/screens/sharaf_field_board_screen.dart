@@ -183,13 +183,13 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : RefreshIndicator(
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                   onRefresh: _loadAll,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -296,7 +296,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
               fontFamily: 'Vazirmatn',
               fontSize: 12.5,
               height: 1.55,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
           const SizedBox(height: 14),
@@ -327,7 +327,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
               onPressed: _openAddFieldObservation,
               icon: const Icon(Iconsax.add_circle_copy, size: 19),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF08775F),
+                backgroundColor: const Color(0xFF00A898),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -364,7 +364,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: const Color(0xFF08775F)),
+              Icon(icon, size: 16, color: const Color(0xFF00A898)),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -389,7 +389,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 10.5,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
         ],
@@ -455,7 +455,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
     required String label,
     required bool selected,
     required VoidCallback onTap,
-    Color accentColor = const Color(0xFF08775F),
+    Color accentColor = const Color(0xFF00A898),
   }) {
     return InkWell(
       onTap: onTap,
@@ -543,7 +543,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                 style: TextStyle(
                   fontFamily: 'Vazirmatn',
                   fontSize: 12.5,
-                  color: Color(0xFF6B8A7E),
+                  color: Color(0xFF5A6570),
                 ),
               ),
             ),
@@ -639,7 +639,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
               if (safeVerified)
                 const Tooltip(
                   message: 'هویت اشخاص محفوظ است',
-                  child: Icon(Iconsax.shield_tick_copy, size: 17, color: Color(0xFF08775F)),
+                  child: Icon(Iconsax.shield_tick_copy, size: 17, color: Color(0xFF00A898)),
                 ),
             ],
           ),
@@ -691,7 +691,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.attach_file_rounded, size: 14, color: Color(0xFF08775F)),
+                const Icon(Icons.attach_file_rounded, size: 14, color: Color(0xFF00A898)),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -700,7 +700,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                     style: const TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 11,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -741,7 +741,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                 style: TextStyle(
                   fontFamily: 'Vazirmatn',
                   fontSize: 12.5,
-                  color: Color(0xFF6B8A7E),
+                  color: Color(0xFF5A6570),
                 ),
               ),
             ),
@@ -814,7 +814,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                             Row(
                               children: [
                                 const Icon(Icons.attach_file_rounded,
-                                    size: 14, color: Color(0xFF08775F)),
+                                    size: 14, color: Color(0xFF00A898)),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
@@ -823,7 +823,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                                     style: const TextStyle(
                                       fontFamily: 'Vazirmatn',
                                       fontSize: 11,
-                                      color: Color(0xFF08775F),
+                                      color: Color(0xFF00A898),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -835,7 +835,7 @@ class _SharafFieldBoardScreenState extends State<SharafFieldBoardScreen> {
                       ),
                     ),
                     const Icon(Icons.arrow_back_ios_new_rounded,
-                        size: 14, color: Color(0xFF88A097)),
+                        size: 14, color: Color(0xFF8A939C)),
                   ],
                 ),
               ),

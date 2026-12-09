@@ -173,7 +173,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(msg, style: const TextStyle(fontFamily: 'Vazirmatn')),
-          backgroundColor: action == 'accept' ? const Color(0xFF08775F) : const Color(0xFF374151),
+          backgroundColor: action == 'accept' ? const Color(0xFF00A898) : const Color(0xFF374151),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -378,7 +378,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                           fontFamily: 'Vazirmatn',
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF08775F),
+                          color: Color(0xFF00A898),
                         ),
                       ),
                     ),
@@ -392,7 +392,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -401,7 +401,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   style: const TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 11,
-                    color: Color(0xFF627B7E),
+                    color: Color(0xFF5A6570),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -413,7 +413,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                       fontFamily: 'Vazirmatn',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -430,7 +430,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                       style: TextStyle(
                         fontFamily: 'Vazirmatn',
                         fontSize: 12,
-                        color: Color(0xFF627B7E),
+                        color: Color(0xFF5A6570),
                       ),
                     ),
                   ),
@@ -446,7 +446,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF173B42),
+                                color: Color(0xFF1A1A1A),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -481,7 +481,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                       fontFamily: 'Vazirmatn',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -523,7 +523,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
                             color: isApproved
-                                ? const Color(0xFF08775F)
+                                ? const Color(0xFF00A898)
                                 : (isRevise ? const Color(0xFFB91C1C) : const Color(0xFF1D4ED8)),
                           ),
                         ),
@@ -566,7 +566,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                         });
                       },
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF08775F),
+                        foregroundColor: const Color(0xFF00A898),
                         side: const BorderSide(color: Color(0xFFCCDCD0)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -606,7 +606,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isRevise
                             ? const Color(0xFFD97706)
-                            : const Color(0xFF08775F),
+                            : const Color(0xFF00A898),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -725,15 +725,15 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           top: widget.useSafeArea,
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : RefreshIndicator(
                   onRefresh: _loadState,
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -776,7 +776,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                             fontFamily: 'Vazirmatn',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF173B42),
+                            color: Color(0xFF1A1A1A),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -787,7 +787,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                             onPressed: _openSupportForm,
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              foregroundColor: const Color(0xFF08775F),
+                              foregroundColor: const Color(0xFF00A898),
                               side: const BorderSide(color: Color(0xFFCCDCD0)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -800,7 +800,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF08775F),
+                                color: Color(0xFF00A898),
                               ),
                             ),
                           ),
@@ -844,7 +844,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                 fontFamily: 'Vazirmatn',
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             const SizedBox(height: 6),
@@ -854,7 +854,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               style: TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 12,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
               ),
             ),
             const SizedBox(height: 16),
@@ -864,7 +864,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               child: ElevatedButton(
                 onPressed: _scrollToInvitationsOrIssues,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -919,7 +919,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFCCD9CE)),
+                  border: Border.all(color: const Color(0xFFDDE3E6)),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x06000000),
@@ -938,7 +938,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                       errorBuilder: (context, error, stackTrace) => const Icon(
                         Icons.groups_rounded,
                         size: 32,
-                        color: Color(0xFF08775F),
+                        color: Color(0xFF00A898),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -953,7 +953,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF08775F),
+                                color: Color(0xFF00A898),
                               ),
                             ),
                           Text(
@@ -962,7 +962,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                               fontFamily: 'Vazirmatn',
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF173B42),
+                              color: Color(0xFF1A1A1A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -975,7 +975,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                             style: const TextStyle(
                               fontFamily: 'Vazirmatn',
                               fontSize: 11,
-                              color: Color(0xFF627B7E),
+                              color: Color(0xFF5A6570),
                             ),
                           ),
                         ],
@@ -1026,7 +1026,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                               fontFamily: 'Vazirmatn',
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF173B42),
+                              color: Color(0xFF1A1A1A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1067,7 +1067,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   fontFamily: 'Vazirmatn',
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF173B42),
+                  color: Color(0xFF1A1A1A),
                 ),
               ),
               if (_invitations.isNotEmpty)
@@ -1139,7 +1139,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFCCD9CE)),
+        border: Border.all(color: const Color(0xFFDDE3E6)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -1196,7 +1196,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),
@@ -1209,7 +1209,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               fontFamily: 'Vazirmatn',
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           if (inv.issueTitle != null && inv.issueTitle!.isNotEmpty) ...[
@@ -1231,7 +1231,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               fontFamily: 'Vazirmatn',
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           const SizedBox(height: 3),
@@ -1276,7 +1276,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 11,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
               ),
             ),
           ],
@@ -1319,7 +1319,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   });
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -1348,7 +1348,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                 style: TextStyle(
                   fontFamily: 'Vazirmatn',
                   fontSize: 11.5,
-                  color: Color(0xFF627B7E),
+                  color: Color(0xFF5A6570),
                 ),
               ),
             ),
@@ -1369,7 +1369,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),
@@ -1399,7 +1399,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               child: ElevatedButton(
                 onPressed: isBusy ? null : () => _respondToInvitation(inv, 'accept'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -1427,7 +1427,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
               child: ElevatedButton(
                 onPressed: isBusy ? null : () => _respondToInvitation(inv, 'accept'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -1465,7 +1465,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),
@@ -1498,7 +1498,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                 fontFamily: 'Vazirmatn',
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             if (_records.isNotEmpty)
@@ -1514,7 +1514,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),
@@ -1536,14 +1536,14 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                         fontFamily: 'Vazirmatn',
                         fontSize: 11,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? Colors.white : const Color(0xFF173B42),
+                        color: selected ? Colors.white : const Color(0xFF1A1A1A),
                       ),
                     ),
                     selected: selected,
-                    selectedColor: const Color(0xFF08775F),
+                    selectedColor: const Color(0xFF00A898),
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: selected ? const Color(0xFF08775F) : const Color(0xFFCCD9CE),
+                      color: selected ? const Color(0xFF00A898) : const Color(0xFFDDE3E6),
                     ),
                     onSelected: (_) => setState(() => _recordFilter = it.$1),
                   ),
@@ -1605,7 +1605,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                     fontFamily: 'Vazirmatn',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1616,7 +1616,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   style: const TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 11.5,
-                    color: Color(0xFF627B7E),
+                    color: Color(0xFF5A6570),
                   ),
                 ),
               ],
@@ -1634,7 +1634,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCCD9CE)),
+                    border: Border.all(color: const Color(0xFFDDE3E6)),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x05000000),
@@ -1645,7 +1645,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.description_outlined, size: 22, color: Color(0xFF08775F)),
+                      const Icon(Icons.description_outlined, size: 22, color: Color(0xFF00A898)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -1659,7 +1659,7 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF173B42),
+                                color: Color(0xFF1A1A1A),
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -1673,12 +1673,12 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
                                   style: const TextStyle(
                                     fontFamily: 'Vazirmatn',
                                     fontSize: 10.5,
-                                    color: Color(0xFF627B7E),
+                                    color: Color(0xFF5A6570),
                                   ),
                                 ),
                                 _buildStatusBadge(r.status),
                                 if (r.hasAttachment)
-                                  const Icon(Icons.attach_file_rounded, size: 13, color: Color(0xFF08775F)),
+                                  const Icon(Icons.attach_file_rounded, size: 13, color: Color(0xFF00A898)),
                               ],
                             ),
                           ],

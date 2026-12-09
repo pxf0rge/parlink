@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/features/sharaf/domain/entities/sharaf_role.dart';
 
 /// کارت بنر نقش (role-banner) کاملاً منطبق با تصویر کاربر و دموی زنده سامانه شرف
@@ -26,17 +27,17 @@ class SharafRoleHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFE6F5ED),
-            Color(0xFFFFF9E5),
+            AppColors.backgroundAccent,
+            AppColors.background,
           ],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFD4E9DF), width: 1.1),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF145B49).withValues(alpha: 0.04),
+            color: AppColors.primaryDark.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -57,7 +58,7 @@ class SharafRoleHeroCard extends StatelessWidget {
                     fontFamily: 'Vazirmatn',
                     fontSize: 12.8,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -66,7 +67,7 @@ class SharafRoleHeroCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Vazirmatn',
                     fontSize: 10,
-                    color: Color(0xFF587576),
+                    color: Color(0xFF5A6570),
                     height: 1.5,
                   ),
                 ),
@@ -81,7 +82,7 @@ class SharafRoleHeroCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFD4E9DF).withValues(alpha: 0.6)),
+                        border: Border.all(color: const Color(0xFFDDE3E6).withValues(alpha: 0.6)),
                       ),
                       child: Text(
                         '← $cta',
@@ -89,7 +90,7 @@ class SharafRoleHeroCard extends StatelessWidget {
                           fontFamily: 'Vazirmatn',
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF08775F),
+                          color: Color(0xFF00A898),
                         ),
                       ),
                     ),

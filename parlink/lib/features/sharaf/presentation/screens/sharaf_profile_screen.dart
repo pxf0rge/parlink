@@ -113,12 +113,12 @@ class _SharafProfileScreenState extends State<SharafProfileScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           top: widget.useSafeArea,
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : _buildContent(),
         ),
       ),
@@ -358,7 +358,7 @@ class _SharafProfileScreenState extends State<SharafProfileScreen> {
                         style: const TextStyle(
                           fontFamily: 'Vazirmatn',
                           fontSize: 11,
-                          color: Color(0xFF88A097),
+                          color: Color(0xFF8A939C),
                         ),
                       ),
                     ],

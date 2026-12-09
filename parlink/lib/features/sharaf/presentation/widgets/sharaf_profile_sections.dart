@@ -99,7 +99,7 @@ class SharafProfileCoverCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF08775F), Color(0xFF0D9488)],
+            colors: [Color(0xFF00A898), Color(0xFF0D9488)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -204,7 +204,7 @@ class _MetricItem extends StatelessWidget {
               fontFamily: 'Vazirmatn',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF08775F),
+              color: Color(0xFF00A898),
             ),
           ),
           Text(
@@ -212,7 +212,7 @@ class _MetricItem extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 10,
-              color: Color(0xFF88A097),
+              color: Color(0xFF8A939C),
             ),
           ),
         ],
@@ -337,7 +337,7 @@ class _SharafPortfolioContentSectionState
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF08775F),
+                      backgroundColor: const Color(0xFF00A898),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -375,8 +375,8 @@ class _SharafPortfolioContentSectionState
                       );
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF08775F),
-                      side: const BorderSide(color: Color(0xFF08775F)),
+                      foregroundColor: const Color(0xFF00A898),
+                      side: const BorderSide(color: Color(0xFF00A898)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -406,9 +406,9 @@ class _SharafPortfolioContentSectionState
           ),
           child: TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF08775F),
-            unselectedLabelColor: const Color(0xFF88A097),
-            indicatorColor: const Color(0xFF08775F),
+            labelColor: const Color(0xFF00A898),
+            unselectedLabelColor: const Color(0xFF8A939C),
+            indicatorColor: const Color(0xFF00A898),
             indicatorWeight: 3,
             labelStyle: const TextStyle(
               fontFamily: 'Vazirmatn',
@@ -522,7 +522,7 @@ class _SharafPortfolioContentSectionState
                                 style: const TextStyle(
                                   fontFamily: 'Vazirmatn',
                                   fontSize: 11,
-                                  color: Color(0xFF627B7E),
+                                  color: Color(0xFF5A6570),
                                 ),
                               ),
                             ],
@@ -579,7 +579,7 @@ class _EmptyTabBox extends StatelessWidget {
           message,
           style: const TextStyle(
             fontFamily: 'Vazirmatn',
-            color: Color(0xFF88A097),
+            color: Color(0xFF8A939C),
             fontSize: 12,
           ),
         ),
@@ -633,7 +633,7 @@ class SharafProfileManagementCard extends StatelessWidget {
               _ManagementTile(
                 semanticsId: SemanticsIds.profileSharafPrivacy,
                 icon: Icons.lock_outline_rounded,
-                iconColor: const Color(0xFF08775F),
+                iconColor: const Color(0xFF00A898),
                 title: 'چه چیزهایی به چه کسی نمایش داده شود؟',
                 onTap: onPrivacyTap,
                 isTop: true,
@@ -747,7 +747,7 @@ class _ManagementTile extends StatelessWidget {
               const Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 14,
-                color: Color(0xFF88A097),
+                color: Color(0xFF8A939C),
               ),
             ],
           ),
@@ -803,7 +803,7 @@ class SharafPrivacySettingsSheet {
                         children: [
                           Icon(
                             Iconsax.security_safe_copy,
-                            color: Color(0xFF08775F),
+                            color: Color(0xFF00A898),
                             size: 22,
                           ),
                           SizedBox(width: 8),
@@ -825,7 +825,7 @@ class SharafPrivacySettingsSheet {
                           style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12),
                         ),
                         value: about,
-                        activeTrackColor: const Color(0xFF08775F),
+                        activeTrackColor: const Color(0xFF00A898),
                         onChanged: (v) => setModalState(() => about = v),
                       ),
                       SwitchListTile(
@@ -834,7 +834,7 @@ class SharafPrivacySettingsSheet {
                           style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12),
                         ),
                         value: skills,
-                        activeTrackColor: const Color(0xFF08775F),
+                        activeTrackColor: const Color(0xFF00A898),
                         onChanged: (v) => setModalState(() => skills = v),
                       ),
                       SwitchListTile(
@@ -843,7 +843,7 @@ class SharafPrivacySettingsSheet {
                           style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12),
                         ),
                         value: works,
-                        activeTrackColor: const Color(0xFF08775F),
+                        activeTrackColor: const Color(0xFF00A898),
                         onChanged: (v) => setModalState(() => works = v),
                       ),
                       SwitchListTile(
@@ -852,7 +852,7 @@ class SharafPrivacySettingsSheet {
                           style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12),
                         ),
                         value: posts,
-                        activeTrackColor: const Color(0xFF08775F),
+                        activeTrackColor: const Color(0xFF00A898),
                         onChanged: (v) => setModalState(() => posts = v),
                       ),
                       SwitchListTile(
@@ -861,7 +861,7 @@ class SharafPrivacySettingsSheet {
                           style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12),
                         ),
                         value: available,
-                        activeTrackColor: const Color(0xFF08775F),
+                        activeTrackColor: const Color(0xFF00A898),
                         onChanged: (v) => setModalState(() => available = v),
                       ),
                       const SizedBox(height: 16),
@@ -895,7 +895,7 @@ class SharafPrivacySettingsSheet {
                                   }
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF08775F),
+                            backgroundColor: const Color(0xFF00A898),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
@@ -1127,7 +1127,7 @@ class _SharafEditProfessionalSheetState
                   child: ElevatedButton(
                     onPressed: _saving ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF08775F),
+                      backgroundColor: const Color(0xFF00A898),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(

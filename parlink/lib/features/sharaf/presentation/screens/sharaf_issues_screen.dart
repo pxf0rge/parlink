@@ -183,13 +183,13 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           top: widget.useSafeArea,
           bottom: false,
           child: RefreshIndicator(
             onRefresh: () => _loadData(serverSearch: _searchQuery.isNotEmpty),
-            color: const Color(0xFF08775F),
+            color: const Color(0xFF00A898),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -218,7 +218,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                     style: const TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 13,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                     decoration: InputDecoration(
                       hintText: 'جستجو در موضوع‌ها...',
@@ -233,7 +233,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                                 _searchController.clear();
                                 _onSearchChanged('');
                               },
-                              icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF627B7E)),
+                              icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF5A6570)),
                             )
                           : null,
                       filled: true,
@@ -241,15 +241,15 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                        borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                        borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                        borderSide: const BorderSide(color: Color(0xFF00A898), width: 1.5),
                       ),
                     ),
                   ),
@@ -260,7 +260,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Center(
-                        child: CircularProgressIndicator(color: Color(0xFF08775F)),
+                        child: CircularProgressIndicator(color: Color(0xFF00A898)),
                       ),
                     )
                   else if (_error != null && _issues.isEmpty)
@@ -282,14 +282,14 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                             style: const TextStyle(
                               fontFamily: 'Vazirmatn',
                               fontSize: 12.5,
-                              color: Color(0xFF173B42),
+                              color: Color(0xFF1A1A1A),
                             ),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: () => _loadData(),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF08775F),
+                              backgroundColor: const Color(0xFF00A898),
                               foregroundColor: Colors.white,
                             ),
                             child: const Text('تلاش مجدد', style: TextStyle(fontFamily: 'Vazirmatn')),
@@ -309,7 +309,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                               fontFamily: 'Vazirmatn',
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF173B42),
+                              color: Color(0xFF1A1A1A),
                             ),
                           ),
                           SizedBox(height: 6),
@@ -318,7 +318,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                             style: TextStyle(
                               fontFamily: 'Vazirmatn',
                               fontSize: 11.5,
-                              color: Color(0xFF627B7E),
+                              color: Color(0xFF5A6570),
                             ),
                           ),
                         ],
@@ -354,7 +354,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 14.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF173B42),
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -369,7 +369,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF173B42),
+                      color: Color(0xFF1A1A1A),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -380,7 +380,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                       onPressed: _openProposeIssueForm,
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF08775F),
+                        foregroundColor: const Color(0xFF00A898),
                         side: const BorderSide(color: Color(0xFFCCDCD0)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -393,7 +393,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                           fontFamily: 'Vazirmatn',
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF08775F),
+                          color: Color(0xFF00A898),
                         ),
                       ),
                     ),
@@ -418,7 +418,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
       'approved' || 'packet_ready' => (
           publishedIssueId != null && publishedIssueId.isNotEmpty ? 'منتشرشده در شبکه' : 'تأییدشده',
           const Color(0xFFE6F4F0),
-          const Color(0xFF08775F),
+          const Color(0xFF00A898),
         ),
       'archived' => ('بایگانی‌شده', const Color(0xFFF3F4F6), const Color(0xFF6B7280)),
       _ => ('در انتظار بررسی', const Color(0xFFFFF8E6), const Color(0xFF92400E)),
@@ -444,7 +444,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF173B42),
+                    color: Color(0xFF1A1A1A),
                   ),
                 ),
               ),
@@ -514,7 +514,7 @@ class _SharafIssuesScreenState extends State<SharafIssuesScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),

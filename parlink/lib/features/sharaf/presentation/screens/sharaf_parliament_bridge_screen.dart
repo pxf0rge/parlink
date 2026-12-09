@@ -181,11 +181,11 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : _buildContent(),
         ),
       ),
@@ -272,7 +272,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                           style: TextStyle(
                             fontFamily: 'Vazirmatn',
                             fontSize: 11,
-                            color: Color(0xFF6B8A7E),
+                            color: Color(0xFF5A6570),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -306,7 +306,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                           style: TextStyle(
                             fontFamily: 'Vazirmatn',
                             fontSize: 11,
-                            color: Color(0xFF6B8A7E),
+                            color: Color(0xFF5A6570),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -342,7 +342,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF08775F), size: 22),
+                      Icon(Icons.picture_as_pdf_outlined, color: Color(0xFF00A898), size: 22),
                       SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -362,13 +362,13 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                               style: TextStyle(
                                 fontFamily: 'Vazirmatn',
                                 fontSize: 11,
-                                color: Color(0xFF6B8A7E),
+                                color: Color(0xFF5A6570),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.download_rounded, color: Color(0xFF08775F), size: 20),
+                      Icon(Icons.download_rounded, color: Color(0xFF00A898), size: 20),
                     ],
                   ),
                 ),
@@ -412,7 +412,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
             if (approvedRecords.isNotEmpty) ...[
               const Row(
                 children: [
-                  Icon(Icons.verified_outlined, size: 18, color: Color(0xFF08775F)),
+                  Icon(Icons.verified_outlined, size: 18, color: Color(0xFF00A898)),
                   SizedBox(width: 8),
                   Text(
                     'پیشنهادها و شواهد تأییدشده کارگروه',
@@ -545,7 +545,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                     fontFamily: 'Vazirmatn',
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
               ),
@@ -584,7 +584,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 11,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
         ],
@@ -711,7 +711,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                           color: Color(0xFFE8F6F1),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(s['icon'] as IconData, size: 18, color: const Color(0xFF08775F)),
+                        child: Icon(s['icon'] as IconData, size: 18, color: const Color(0xFF00A898)),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -733,7 +733,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                         style: const TextStyle(
                           fontFamily: 'Vazirmatn',
                           fontSize: 9,
-                          color: Color(0xFF88A097),
+                          color: Color(0xFF8A939C),
                         ),
                       ),
                     ],
@@ -752,7 +752,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
             ),
             child: const Row(
               children: [
-                Icon(Icons.sync_alt_rounded, size: 20, color: Color(0xFF08775F)),
+                Icon(Icons.sync_alt_rounded, size: 20, color: Color(0xFF00A898)),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -784,7 +784,7 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
           color: isSelected ? const Color(0xFFF3FAF7) : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? const Color(0xFF08775F) : const Color(0xFFD6EBE4),
+            color: isSelected ? const Color(0xFF00A898) : const Color(0xFFD6EBE4),
             width: isSelected ? 1.4 : 1,
           ),
         ),
@@ -819,13 +819,13 @@ class _SharafParliamentBridgeScreenState extends State<SharafParliamentBridgeScr
                     style: const TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 11,
-                      color: Color(0xFF6B8A7E),
+                      color: Color(0xFF5A6570),
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Color(0xFF88A097)),
+            const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Color(0xFF8A939C)),
           ],
         ),
       ),

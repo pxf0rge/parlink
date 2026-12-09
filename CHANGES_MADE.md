@@ -1055,6 +1055,21 @@
   - Installed `0 1 * * * /usr/bin/php /var/www/parlinkapp/parlink_backend/tools/sync_reports.php 5 >> /var/www/parlinkapp/parlink_backend/storage/logs/reports_cron.log 2>&1` on `parlinkapp.ir` and verified via `crontab -l`.
 - **Result:** Research Center reports are automatically crawled every night at 1:00 AM and all run logs/errors/counts are visible in the Admin Panel under `مرکز پژوهش`.
 
+---
+
+### Change #37
+
+- **Date:** 2026-12-10 02:08 (+03:30)
+- **Request:** Make the Parlink Sharaf roles UI match the regular citizen UI and color palette ("ببین لطفا ui بخش نقش های پارلینک شرف رو هم دقیقا مشابه شهروند عادی کن. همه رنگ بندی هاشو و همه چیزش").
+- **Objective:** Replace all custom dark-green/cream off-brand colors across all 22 Sharaf screens and widgets (`sharaf_top_header.dart`, `sharaf_bottom_nav.dart`, `sharaf_role_hero_card.dart`, `sharaf_home_screen.dart`, `sharaf_profile_screen.dart`, `sharaf_back_header.dart`, and 16 additional Sharaf screens/widgets) with the exact regular citizen `AppColors` palette (`#ECF6F5` background, `#D9F0ED` backgroundAccent, `#00A898` primary, `#008F82` primaryDark, `#1A1A1A` textPrimary, `#5A6570` textSecondary, `#8A939C` textMuted, `#DDE3E6` border, `#E8A317` accent, `AppColors.surface`).
+- **Modified Files:**
+  - 22 Dart files under `c:\Parlink\parlink\lib\features\sharaf\presentation\` (`screens/` and `widgets/`)
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Tests:**
+  - `flutter analyze --no-pub lib/features/sharaf` in `c:\Parlink\parlink` — zero errors.
+- **Deployment:** Not Required (client Flutter UI; requires `parlink` APK rebuild).
+- **Result:** All Sharaf role screens, headers, bottom navigation, hero cards, and badges now share the exact same color palette and visual identity as the regular citizen app.
+
 
 
 

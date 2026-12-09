@@ -101,7 +101,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                 ? 'دعوت کارگروه پذیرفته شد و دسترسی به فضای همکاری فعال گردید.'
                 : 'اعلام آمادگی شما با موفقیت ثبت شد.',
           ),
-          backgroundColor: const Color(0xFF08775F),
+          backgroundColor: const Color(0xFF00A898),
         ),
       );
       await _loadFromRepo();
@@ -157,7 +157,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                 _submitApply(invitationId: invitationId);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF08775F),
+                backgroundColor: const Color(0xFF00A898),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -177,14 +177,14 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF08775F)))
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00A898)))
               : RefreshIndicator(
                   onRefresh: _loadFromRepo,
-                  color: const Color(0xFF08775F),
+                  color: const Color(0xFF00A898),
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -237,7 +237,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
           ElevatedButton(
             onPressed: _loadFromRepo,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF08775F),
+              backgroundColor: const Color(0xFF00A898),
               foregroundColor: Colors.white,
             ),
             child: const Text('تلاش مجدد', style: TextStyle(fontFamily: 'Vazirmatn')),
@@ -445,7 +445,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                     fontFamily: 'Vazirmatn',
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF08775F),
+                    color: Color(0xFF00A898),
                   ),
                 ),
                 Text(
@@ -468,7 +468,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 11.5,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
           const SizedBox(height: 4),
@@ -477,7 +477,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 11.5,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
 
@@ -521,7 +521,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.groups_rounded, size: 20, color: Color(0xFF08775F)),
+                    const Icon(Icons.groups_rounded, size: 20, color: Color(0xFF00A898)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -533,7 +533,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                               fontFamily: 'Vazirmatn',
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF173B42),
+                              color: Color(0xFF1A1A1A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -594,7 +594,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF173B42),
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                     if (inv.taskDescriptionFa.isNotEmpty) ...[
@@ -618,8 +618,8 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                               ? null
                               : () => _submitApply(invitationId: inv.id, acceptInvitationDirect: true),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF08775F),
-                            side: const BorderSide(color: Color(0xFF08775F)),
+                            foregroundColor: const Color(0xFF00A898),
+                            side: const BorderSide(color: Color(0xFF00A898)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
                           child: const Text(
@@ -657,7 +657,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF08775F),
+                  backgroundColor: const Color(0xFF00A898),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -689,7 +689,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF08775F),
+                  foregroundColor: const Color(0xFF00A898),
                   side: const BorderSide(color: Color(0xFFBCE1D4)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -763,7 +763,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE6F4F0),
-                foregroundColor: const Color(0xFF08775F),
+                foregroundColor: const Color(0xFF00A898),
                 elevation: 0,
                 side: const BorderSide(color: Color(0xFFBCE3D8)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -784,7 +784,7 @@ class _SharafIssueDetailScreenState extends State<SharafIssueDetailScreen> {
           child: ElevatedButton(
             onPressed: _isSubmitting ? null : () => _showConfirmApplyDialog(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF08775F),
+              backgroundColor: const Color(0xFF00A898),
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

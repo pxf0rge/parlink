@@ -618,7 +618,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(savedMessage),
-          backgroundColor: isDraftSave ? const Color(0xFF374151) : const Color(0xFF08775F),
+          backgroundColor: isDraftSave ? const Color(0xFF374151) : const Color(0xFF00A898),
         ),
       );
 
@@ -688,7 +688,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
@@ -732,7 +732,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                                   color: const Color(0xFFE0F2E9),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
-                                child: const Icon(Icons.description_rounded, size: 36, color: Color(0xFF08775F)),
+                                child: const Icon(Icons.description_rounded, size: 36, color: Color(0xFF00A898)),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -746,7 +746,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                                       fontFamily: 'Vazirmatn',
                                       fontSize: 17,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF173B42),
+                                      color: Color(0xFF1A1A1A),
                                     ),
                                   ),
                                   const SizedBox(height: 5),
@@ -772,7 +772,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                         style: const TextStyle(
                           fontFamily: 'Vazirmatn',
                           fontSize: 11.5,
-                          color: Color(0xFF627B7E),
+                          color: Color(0xFF5A6570),
                           height: 1.5,
                         ),
                       ),
@@ -826,7 +826,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                           children: [
                             Checkbox(
                               value: _privacyConsent,
-                              activeColor: const Color(0xFF08775F),
+                              activeColor: const Color(0xFF00A898),
                               onChanged: _isLockedSubmitted
                                   ? null
                                   : (v) => setState(() => _privacyConsent = v ?? false),
@@ -837,7 +837,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                                 style: TextStyle(
                                   fontFamily: 'Vazirmatn',
                                   fontSize: 11,
-                                  color: Color(0xFF173B42),
+                                  color: Color(0xFF1A1A1A),
                                 ),
                               ),
                             ),
@@ -857,7 +857,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                           fontFamily: 'Vazirmatn',
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF173B42),
+                          color: Color(0xFF1A1A1A),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -869,7 +869,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                         style: const TextStyle(
                           fontFamily: 'Vazirmatn',
                           fontSize: 12.5,
-                          color: Color(0xFF173B42),
+                          color: Color(0xFF1A1A1A),
                         ),
                         decoration: InputDecoration(
                           filled: true,
@@ -877,15 +877,15 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                            borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                            borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                            borderSide: const BorderSide(color: Color(0xFF00A898), width: 1.5),
                           ),
                         ),
                         items: [
@@ -960,7 +960,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _visibility == 'draft'
                                 ? const Color(0xFF374151)
-                                : const Color(0xFF08775F),
+                                : const Color(0xFF00A898),
                             disabledBackgroundColor: const Color(0xFFD1D5DB),
                             foregroundColor: Colors.white,
                             elevation: 0,
@@ -1020,7 +1020,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                 fontFamily: 'Vazirmatn',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
             ),
             const SizedBox(height: 6),
@@ -1031,7 +1031,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 12.5,
-                color: Color(0xFF173B42),
+                color: Color(0xFF1A1A1A),
               ),
               decoration: InputDecoration(
                 filled: true,
@@ -1039,15 +1039,15 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                  borderSide: const BorderSide(color: Color(0xFF00A898), width: 1.5),
                 ),
               ),
               items: field.options!
@@ -1078,7 +1078,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
               fontFamily: 'Vazirmatn',
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
           ),
           if (field.hint != null && field.hint!.isNotEmpty) ...[
@@ -1104,7 +1104,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
             style: const TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 13,
-              color: Color(0xFF173B42),
+              color: Color(0xFF1A1A1A),
             ),
             decoration: InputDecoration(
               filled: true,
@@ -1112,15 +1112,15 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFCCD9CE)),
+                borderSide: const BorderSide(color: Color(0xFFDDE3E6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFF08775F), width: 1.5),
+                borderSide: const BorderSide(color: Color(0xFF00A898), width: 1.5),
               ),
             ),
             validator: (v) {
@@ -1209,7 +1209,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('فایل با موفقیت پیوست شد.'),
-          backgroundColor: Color(0xFF08775F),
+          backgroundColor: Color(0xFF00A898),
         ),
       );
     } catch (e) {
@@ -1304,7 +1304,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('تصویر با موفقیت بارگذاری و پیوست شد.'),
-          backgroundColor: Color(0xFF08775F),
+          backgroundColor: Color(0xFF00A898),
         ),
       );
     } catch (e) {
@@ -1363,7 +1363,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                   color: const Color(0xFFE8F6F1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.attach_file_rounded, size: 18, color: Color(0xFF08775F)),
+                child: const Icon(Icons.attach_file_rounded, size: 18, color: Color(0xFF00A898)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1376,7 +1376,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                         fontFamily: 'Vazirmatn',
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF173B42),
+                        color: Color(0xFF1A1A1A),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1385,7 +1385,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                       style: const TextStyle(
                         fontFamily: 'Vazirmatn',
                         fontSize: 10.5,
-                        color: Color(0xFF627B7E),
+                        color: Color(0xFF5A6570),
                       ),
                     ),
                   ],
@@ -1411,7 +1411,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                   SizedBox(width: 10),
@@ -1420,7 +1420,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                     style: TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 12,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1469,7 +1469,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF08775F),
+                                  color: const Color(0xFF00A898),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
@@ -1500,7 +1500,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                                   fontFamily: 'Vazirmatn',
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF08775F),
+                                  color: Color(0xFF00A898),
                                 ),
                               ),
                             ],
@@ -1525,7 +1525,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
               style: TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 11.5,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
               ),
             )
           // No file attached: Buttons to pick
@@ -1542,7 +1542,7 @@ class _SharafFormScreenState extends State<SharafFormScreen> {
                     style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF08775F),
+                    foregroundColor: const Color(0xFF00A898),
                     side: const BorderSide(color: Color(0xFFBCE1D4)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

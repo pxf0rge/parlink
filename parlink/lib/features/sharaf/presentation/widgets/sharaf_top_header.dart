@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_user_model.dart';
 import 'package:parlink/features/sharaf/domain/entities/sharaf_role.dart';
 
@@ -27,10 +28,10 @@ class SharafTopHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
       decoration: const BoxDecoration(
-        color: Color(0xFFF4F8F6),
+        color: AppColors.surface,
         border: Border(
           bottom: BorderSide(
-            color: Color(0xFFDCE6E1),
+            color: AppColors.border,
             width: 1,
           ),
         ),
@@ -58,7 +59,7 @@ class SharafTopHeader extends StatelessWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF08775F),
+                            color: const Color(0xFF00A898),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(Icons.link_rounded, color: Colors.white, size: 20),
@@ -71,14 +72,14 @@ class SharafTopHeader extends StatelessWidget {
                           fontFamily: 'Vazirmatn',
                           fontSize: 18.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF173B42),
+                          color: Color(0xFF1A1A1A),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF2C9),
+                          color: const Color(0xFFD9F0ED),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -87,7 +88,7 @@ class SharafTopHeader extends StatelessWidget {
                             fontFamily: 'Vazirmatn',
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF805D14),
+                            color: Color(0xFF008F82),
                           ),
                         ),
                       ),
@@ -109,7 +110,7 @@ class SharafTopHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withAlpha(220),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFD6E3DE)),
+                        border: Border.all(color: const Color(0xFFDDE3E6)),
                       ),
                       child: Stack(
                         alignment: Alignment.center,
@@ -117,7 +118,7 @@ class SharafTopHeader extends StatelessWidget {
                           const Icon(
                             Icons.chat_bubble_outline_rounded,
                             size: 17,
-                            color: Color(0xFF08775F),
+                            color: Color(0xFF00A898),
                           ),
                           if (unreadNoticesCount > 0)
                             Positioned(
@@ -127,7 +128,7 @@ class SharafTopHeader extends StatelessWidget {
                                 width: 7,
                                 height: 7,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD59120),
+                                  color: const Color(0xFFE8A317),
                                   shape: BoxShape.circle,
                                   border: Border.all(color: Colors.white, width: 1.2),
                                 ),
@@ -149,7 +150,7 @@ class SharafTopHeader extends StatelessWidget {
                 fontFamily: 'Vazirmatn',
                 fontSize: 9.5,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF627B7E),
+                color: Color(0xFF5A6570),
               ),
             ),
           ],

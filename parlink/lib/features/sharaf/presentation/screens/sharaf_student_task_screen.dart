@@ -247,7 +247,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(awarded > 0 ? '$msg (+$awarded امتیاز)' : msg),
-          backgroundColor: const Color(0xFF08775F),
+          backgroundColor: const Color(0xFF00A898),
         ),
       );
     } catch (e) {
@@ -267,11 +267,11 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F8F6),
+        backgroundColor: const Color(0xFFECF6F5),
         body: SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: const Color(0xFF08775F),
+            color: const Color(0xFF00A898),
             onRefresh: () => _loadTasks(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -299,7 +299,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
                       padding: EdgeInsets.symmetric(vertical: 80),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: Color(0xFF08775F),
+                          color: Color(0xFF00A898),
                         ),
                       ),
                     )
@@ -372,7 +372,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
             child: ElevatedButton.icon(
               onPressed: () => _loadTasks(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF08775F),
+                backgroundColor: const Color(0xFF00A898),
                 foregroundColor: Colors.white,
                 elevation: 0,
               ),
@@ -401,7 +401,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
           Icon(
             Iconsax.book_copy,
             size: 42,
-            color: Color(0xFF08775F),
+            color: Color(0xFF00A898),
           ),
           SizedBox(height: 10),
           Text(
@@ -421,7 +421,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
             style: TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 11.5,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
               height: 1.5,
             ),
           ),
@@ -444,7 +444,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
           const Icon(
             Iconsax.award_copy,
             size: 20,
-            color: Color(0xFF08775F),
+            color: Color(0xFF00A898),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -591,7 +591,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
                     height: 7,
                     decoration: BoxDecoration(
                       color: i == activeMod
-                          ? const Color(0xFF08775F)
+                          ? const Color(0xFF00A898)
                           : const Color(0xFFC2DDD3),
                       borderRadius: BorderRadius.circular(6),
                     ),
@@ -605,7 +605,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
             style: TextStyle(
               fontFamily: 'Vazirmatn',
               fontSize: 11,
-              color: Color(0xFF6B8A7E),
+              color: Color(0xFF5A6570),
             ),
           ),
         ],
@@ -639,7 +639,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isActive
-              ? const Color(0xFF08775F).withAlpha(85)
+              ? const Color(0xFF00A898).withAlpha(85)
               : const Color(0xFF9AC8B8),
           width: 1.5,
         ),
@@ -697,7 +697,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
                       fontFamily: 'Vazirmatn',
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF08775F),
+                      color: Color(0xFF00A898),
                     ),
                   ),
                 ),
@@ -816,7 +816,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 11.5,
-                color: Color(0xFF6B8A7E),
+                color: Color(0xFF5A6570),
               ),
             ),
           ],
@@ -836,7 +836,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
                       ? (isActive ? null : () {})
                       : () => _handleTaskAction(task),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF08775F),
+                    backgroundColor: const Color(0xFF00A898),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -919,7 +919,7 @@ class _SharafStudentTaskScreenState extends State<SharafStudentTaskScreen> {
               style: const TextStyle(
                 fontFamily: 'Vazirmatn',
                 fontSize: 11.5,
-                color: Color(0xFF6B8A7E),
+                color: Color(0xFF5A6570),
               ),
             ),
           ],
