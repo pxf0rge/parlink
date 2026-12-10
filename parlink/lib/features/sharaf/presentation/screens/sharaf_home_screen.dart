@@ -4,6 +4,9 @@ import 'package:parlink/core/router/app_shell_nav.dart';
 import 'package:parlink/core/semantics/app_semantics.dart';
 import 'package:parlink/core/theme/app_colors.dart';
 import 'package:parlink/features/auth/data/auth_session_storage.dart';
+import 'package:parlink/features/notifications/data/notifications_store.dart';
+import 'package:parlink/features/notifications/presentation/pages/notification_settings_page.dart';
+import 'package:parlink/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:parlink/features/profile/presentation/pages/profile_page.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_issue_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_record_model.dart';
@@ -92,6 +95,7 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
     super.initState();
     _lastSeenRevision = AppShellNav.profileRefreshRevision.value;
     AppShellNav.profileRefreshRevision.addListener(_onProfileRevision);
+    NotificationsStore.instance.ensureLoaded();
   }
 
   @override
@@ -245,9 +249,25 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
 
     return BlocBuilder<SharafHomeCubit, SharafHomeState>(
       builder: (context, homeState) {
+        final body = _buildTabs(context);
         return Scaffold(
           backgroundColor: AppColors.background,
-          body: _buildTabs(context),
+          body: widget.isStandalone
+              ? DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Color(0xFFE8F7F5),
+                        AppColors.background,
+                        Color(0xFFE3F0FA),
+                      ],
+                    ),
+                  ),
+                  child: body,
+                )
+              : body,
           bottomNavigationBar: widget.isStandalone
               ? SharafBottomNav(
                   currentIndex: homeState.currentTab,
@@ -268,16 +288,33 @@ class _SharafHomeViewState extends State<_SharafHomeView> {
         }
         final user = authState.user;
         final role = authState.role;
-        final unreadCount = homeState.unreadInvitationsCount ?? homeState.notices.length;
 
         return Column(
           children: [
-            SharafTopHeader(
-              user: user,
-              role: role,
-              unreadNoticesCount: unreadCount,
-              onNotificationsTap: () => _openCollaborations(context),
-              onProfileTap: () => _goToProfile(context),
+            ListenableBuilder(
+              listenable: NotificationsStore.instance,
+              builder: (context, _) => SharafTopHeader(
+                user: user,
+                role: role,
+                unreadNoticesCount: NotificationsStore.instance.unreadCount,
+                onNotificationsTap: () {
+                  Navigator.of(context)
+                      .push(
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationsPage(),
+                        ),
+                      )
+                      .then((_) => NotificationsStore.instance.refresh(quiet: true));
+                },
+                onSettingsTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationSettingsPage(),
+                    ),
+                  );
+                },
+                onProfileTap: () => _goToProfile(context),
+              ),
             ),
             Expanded(
               child: widget.isStandalone

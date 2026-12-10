@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:parlink/core/theme/app_colors.dart';
+import 'package:parlink/core/utils/persian_digits.dart';
+import 'package:parlink/core/widgets/brand_logo.dart';
+import 'package:parlink/core/widgets/feature_image.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_user_model.dart';
 import 'package:parlink/features/sharaf/domain/entities/sharaf_role.dart';
 
-/// هدر بالای پارلینک شرف، کاملاً منطبق با دموی زنده و اسکرین‌شات
-/// https://parlinkapp.ir/sharaf/app/
+/// هدر بالای پارلینک شرف — هماهنگ با هدر شهروند عادی (اعلان‌ها، تنظیمات و برند پارلینک).
 class SharafTopHeader extends StatelessWidget {
   final SharafUserModel user;
   final SharafRole role;
   final int unreadNoticesCount;
   final VoidCallback? onNotificationsTap;
+  final VoidCallback? onSettingsTap;
   final VoidCallback? onProfileTap;
 
   const SharafTopHeader({
@@ -18,144 +21,150 @@ class SharafTopHeader extends StatelessWidget {
     required this.role,
     this.unreadNoticesCount = 0,
     this.onNotificationsTap,
+    this.onSettingsTap,
     this.onProfileTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final roleJob = role.jobFa.isNotEmpty ? role.jobFa : role.titleFa;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.border,
-            width: 1,
-          ),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // راست: لوگوی پارلینک + کلمه پارلینک + بج طلایی شرف
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+            const BrandLogo.light(height: 36),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      Image.asset(
-                        'assets/images/sharaf/parlink-logo.png',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF00A898),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(Icons.link_rounded, color: Colors.white, size: 20),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'پارلینک',
-                        style: TextStyle(
-                          fontFamily: 'Vazirmatn',
-                          fontSize: 18.5,
+                        style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A1A1A),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD9F0ED),
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.backgroundAccent,
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
                           'شرف',
                           style: TextStyle(
                             fontFamily: 'Vazirmatn',
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF008F82),
+                            color: AppColors.primaryDark,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // چپ: آیکون پیام/اعلان یکدست با بدنه برنامه
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: onNotificationsTap,
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(220),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFDDE3E6)),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            size: 17,
-                            color: Color(0xFF00A898),
-                          ),
-                          if (unreadNoticesCount > 0)
-                            Positioned(
-                              top: 5,
-                              right: 5,
-                              child: Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE8A317),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 1.2),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                  Text(
+                    'لینکی بین شبکه فرهیختگان و پارلمان · $roleJob',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.textMuted,
+                      fontSize: 10.5,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 5),
-            Text(
-              'لینکی بین شبکه راهبردی فرهیختگان و پارلمان · $roleJob',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'Vazirmatn',
-                fontSize: 9.5,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF5A6570),
+            if (onSettingsTap != null) ...[
+              _HeaderRoundButton(
+                onTap: onSettingsTap!,
+                child: const Icon(
+                  Icons.settings_outlined,
+                  size: 20,
+                  color: AppColors.primaryDark,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            _HeaderRoundButton(
+              onTap: onNotificationsTap,
+              badgeCount: unreadNoticesCount,
+              child: const FeatureImage(
+                asset: ParlinkGlyphs.notification,
+                size: 20,
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _HeaderRoundButton extends StatelessWidget {
+  const _HeaderRoundButton({
+    required this.child,
+    this.onTap,
+    this.badgeCount = 0,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final int badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Material(
+          color: AppColors.surface,
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColors.border),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(child: child),
+            ),
+          ),
+        ),
+        if (badgeCount > 0)
+          Positioned(
+            top: -3,
+            left: -3,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: AppColors.error,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Colors.white, width: 1.4),
+              ),
+              child: Text(
+                toPersianDigits(badgeCount > 99 ? '99+' : '$badgeCount'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

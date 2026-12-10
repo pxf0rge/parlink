@@ -1086,6 +1086,23 @@
 - **Deployment:** Not Required (client Flutter UI; requires `parlink` APK rebuild).
 - **Result:** Sharaf role cards and shared Parlink cards now have the exact same square `1:1` size, spacing, border, and `AppColors.surface` color as the regular citizen home page.
 
+---
+
+### Change #39
+
+- **Date:** 2026-12-10 02:30 (+03:30)
+- **Request:** Keep Parlink Sharaf aligned with the regular citizen app rather than feeling like a separate app; notifications and settings must be identical ("ببین بخش پارلینک شرف نباید از شهروند عادی فاصله بگیره و شبیه یک اپ جدا بشه. چیز هایی مثل نوتیف و تنظیمات باید یکسان باشن").
+- **Objective:** Replace Sharaf's separate header icon/collaborations shortcut with the citizen `BrandLogo`, `NotificationsPage`, `NotificationsStore` unread badge, and `NotificationSettingsPage` in `SharafTopHeader`, `SharafHomeScreen`, and `SharafProfileManagementCard`.
+- **Modified Files:**
+  - `c:\Parlink\parlink\lib\features\sharaf\presentation\widgets\sharaf_top_header.dart`
+  - `c:\Parlink\parlink\lib\features\sharaf\presentation\screens\sharaf_home_screen.dart`
+  - `c:\Parlink\parlink\lib\features\sharaf\presentation\widgets\sharaf_profile_sections.dart`
+  - `c:\Parlink\CHANGES_MADE.md`
+- **Tests:**
+  - `flutter analyze --no-pub lib/features/sharaf` in `c:\Parlink\parlink` — zero errors and zero warnings.
+- **Deployment:** Not Required (client Flutter UI; requires `parlink` APK rebuild).
+- **Result:** Sharaf users now share the exact same notifications inbox, unread badge, notification settings, header branding, and background gradient as regular citizens.
+
 
 
 

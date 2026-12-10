@@ -3,6 +3,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:parlink/core/router/app_shell_nav.dart';
 import 'package:parlink/core/semantics/app_semantics.dart';
 import 'package:parlink/core/theme/app_colors.dart';
+import 'package:parlink/features/notifications/presentation/pages/notification_settings_page.dart';
+import 'package:parlink/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:parlink/features/sharaf/domain/entities/sharaf_role.dart';
 import 'package:parlink/features/sharaf/domain/repositories/sharaf_repository.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_field_board_screen.dart';
@@ -686,9 +688,45 @@ class SharafProfileManagementCard extends StatelessWidget {
                   title: roleActionLabel!,
                   onTap: onRoleActionTap!,
                   isTop: false,
-                  isBottom: true,
+                  isBottom: false,
                 ),
               ],
+              const Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: AppColors.divider,
+              ),
+              _ManagementTile(
+                semanticsId: 'profile.sharaf.notifications',
+                icon: Icons.notifications_none_rounded,
+                iconColor: AppColors.primary,
+                title: 'اعلان‌ها',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationsPage()),
+                ),
+                isTop: false,
+                isBottom: false,
+              ),
+              const Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: AppColors.divider,
+              ),
+              _ManagementTile(
+                semanticsId: 'profile.sharaf.notification_settings',
+                icon: Icons.settings_outlined,
+                iconColor: AppColors.textSecondary,
+                title: 'تنظیمات اعلان‌ها',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationSettingsPage(),
+                  ),
+                ),
+                isTop: false,
+                isBottom: true,
+              ),
             ],
           ),
         ),
