@@ -340,11 +340,15 @@ final class SharafWorkgroupApplicationService
                  WHERE id = :id'
             )->execute(['rb' => $actorId > 0 ? $actorId : null, 'id' => $applicationId]);
 
-            $this->logActivity($workgroupId, $actorId, 'application_approved', $applicantId, [
+            $meta = [
                 'application_id' => $applicationId,
                 'membership_id' => $membershipId,
                 'role' => 'member',
-            ]);
+            ];
+            if ($actorId <= 0 && !empty($currentUser['main_user_id'])) {
+                $meta['admin_user_id'] = (int) $currentUser['main_user_id'];
+            }
+            $this->logActivity($workgroupId, $actorId, 'application_approved', $applicantId, $meta);
 
             $this->db->commit();
             return [
@@ -411,10 +415,14 @@ final class SharafWorkgroupApplicationService
                 'id' => $applicationId,
             ]);
 
-            $this->logActivity($workgroupId, $actorId, 'application_rejected', (int) $app['user_id'], [
+            $meta = [
                 'application_id' => $applicationId,
                 'has_reason' => $cleanReason !== null,
-            ]);
+            ];
+            if ($actorId <= 0 && !empty($currentUser['main_user_id'])) {
+                $meta['admin_user_id'] = (int) $currentUser['main_user_id'];
+            }
+            $this->logActivity($workgroupId, $actorId, 'application_rejected', (int) $app['user_id'], $meta);
 
             $this->db->commit();
             return $this->fetchApplicationById($applicationId);

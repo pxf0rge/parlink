@@ -102,9 +102,9 @@ final class SharafWorkgroupManagementService
             $sql = 'UPDATE sharaf_workgroups SET ' . implode(', ', $updates) . ', updated_at = CURRENT_TIMESTAMP WHERE id = :id';
             $this->db->prepare($sql)->execute($params);
 
-            $this->logActivity($workgroupId, $actorId, 'workgroup_updated', null, [
+            $this->logActivity($workgroupId, $actorId, 'workgroup_updated', null, $this->withAdminMeta($currentUser, [
                 'fields' => $changedFields,
-            ]);
+            ]));
 
             $this->db->commit();
             return $this->getWorkgroupDetail($workgroupId, $currentUser);
@@ -133,7 +133,7 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroups SET status = "archived", updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['id' => $workgroupId]);
 
-            $this->logActivity($workgroupId, $actorId, 'workgroup_archived', null, []);
+            $this->logActivity($workgroupId, $actorId, 'workgroup_archived', null, $this->withAdminMeta($currentUser, []));
             $this->db->commit();
             return $this->getWorkgroupDetail($workgroupId, $currentUser);
         } catch (Throwable $e) {
@@ -168,7 +168,7 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroups SET status = "active", updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['id' => $workgroupId]);
 
-            $this->logActivity($workgroupId, $actorId, 'workgroup_reactivated', null, []);
+            $this->logActivity($workgroupId, $actorId, 'workgroup_reactivated', null, $this->withAdminMeta($currentUser, []));
             $this->db->commit();
             return $this->getWorkgroupDetail($workgroupId, $currentUser);
         } catch (Throwable $e) {
@@ -309,10 +309,10 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroup_members SET role = :r, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['r' => $newRole, 'id' => (int) $mem['id']]);
 
-            $this->logActivity($workgroupId, $actorId, 'member_role_changed', $targetUserId, [
+            $this->logActivity($workgroupId, $actorId, 'member_role_changed', $targetUserId, $this->withAdminMeta($currentUser, [
                 'old_role' => $oldRole,
                 'new_role' => $newRole,
-            ]);
+            ]));
 
             $this->db->commit();
             return $this->getMemberDetail($currentUser, $workgroupId, $targetUserId);
@@ -362,10 +362,10 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroup_members SET status = "suspended", updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['id' => (int) $mem['id']]);
 
-            $this->logActivity($workgroupId, $actorId, 'member_suspended', $targetUserId, [
+            $this->logActivity($workgroupId, $actorId, 'member_suspended', $targetUserId, $this->withAdminMeta($currentUser, [
                 'membership_id' => (int) $mem['id'],
                 'has_reason' => $reason !== null && trim($reason) !== '',
-            ]);
+            ]));
 
             $this->db->commit();
             return $this->getMemberDetail($currentUser, $workgroupId, $targetUserId);
@@ -407,9 +407,9 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroup_members SET status = "active", updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['id' => (int) $mem['id']]);
 
-            $this->logActivity($workgroupId, $actorId, 'member_restored', $targetUserId, [
+            $this->logActivity($workgroupId, $actorId, 'member_restored', $targetUserId, $this->withAdminMeta($currentUser, [
                 'membership_id' => (int) $mem['id'],
-            ]);
+            ]));
 
             $this->db->commit();
             return $this->getMemberDetail($currentUser, $workgroupId, $targetUserId);
@@ -454,10 +454,10 @@ final class SharafWorkgroupManagementService
                 'UPDATE sharaf_workgroup_members SET status = "removed", updated_at = CURRENT_TIMESTAMP WHERE id = :id'
             )->execute(['id' => (int) $mem['id']]);
 
-            $this->logActivity($workgroupId, $actorId, 'member_removed', $targetUserId, [
+            $this->logActivity($workgroupId, $actorId, 'member_removed', $targetUserId, $this->withAdminMeta($currentUser, [
                 'membership_id' => (int) $mem['id'],
                 'has_reason' => $reason !== null && trim($reason) !== '',
-            ]);
+            ]));
 
             $this->db->commit();
             return ['user_id' => $targetUserId, 'workgroup_id' => $workgroupId, 'status' => 'removed'];
@@ -571,10 +571,10 @@ final class SharafWorkgroupManagementService
                 'id' => $workgroupId,
             ]);
 
-            $this->logActivity($workgroupId, $actorId, 'leadership_transferred', $targetUserId, [
+            $this->logActivity($workgroupId, $actorId, 'leadership_transferred', $targetUserId, $this->withAdminMeta($currentUser, [
                 'from_user_id' => $oldLeadId,
                 'to_user_id' => $targetUserId,
-            ]);
+            ]));
 
             $this->db->commit();
             return $this->getWorkgroupDetail($workgroupId, $currentUser);
@@ -736,6 +736,14 @@ final class SharafWorkgroupManagementService
             return 0;
         }
         throw new RuntimeException('کاربر احراز هویت نشده است.', 401);
+    }
+
+    private function withAdminMeta(array $currentUser, array $metadata): array
+    {
+        if ((int) ($currentUser['id'] ?? 0) <= 0 && !empty($currentUser['main_user_id'])) {
+            $metadata['admin_user_id'] = (int) $currentUser['main_user_id'];
+        }
+        return $metadata;
     }
 
     private function logActivity(int $workgroupId, int $actorUserId, string $eventType, ?int $targetUserId, array $metadata): void

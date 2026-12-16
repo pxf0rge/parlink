@@ -7,7 +7,7 @@ import 'package:parlink/features/sharaf/domain/repositories/sharaf_repository.da
 import 'package:parlink/features/sharaf/data/models/sharaf_user_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_notice_model.dart';
 
-class MockSection7Repository implements SharafRepository {
+class MockSection7Repository extends Fake implements SharafRepository {
   final List<SharafRecordModel> records = [];
 
   @override

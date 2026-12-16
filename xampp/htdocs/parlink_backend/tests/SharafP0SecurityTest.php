@@ -249,8 +249,7 @@ try {
         assertTrue(!str_contains($apiClientSrc, 'aiAccessToken'), 'aiAccessToken constant still exists in Flutter');
         assertTrue(!str_contains($apiClientSrc, 'askAi('), 'askAi() still exists in Flutter');
         assertTrue(
-            str_contains($apiClientSrc, "getWorkspaceMessages(String issueId) async {\n    final res = await _request('GET', '/api/sharaf/workspace/\$issueId/messages', requiresAuth: true);")
-            || str_contains($apiClientSrc, "messages', requiresAuth: true"),
+            preg_match("/messages'\s*,\s*requiresAuth:\s*true/", $apiClientSrc) === 1,
             'getWorkspaceMessages must require auth'
         );
     });

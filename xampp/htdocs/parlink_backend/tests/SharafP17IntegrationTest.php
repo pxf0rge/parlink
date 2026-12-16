@@ -154,17 +154,38 @@ try {
     $memberUser = ['id' => $memberId, 'role_id' => 'university_prof'];
     $outsiderUser = ['id' => $outsiderId, 'role_id' => 'student'];
 
-    // Virtual admin cannot submit application or create invitation (422) or leave
+    // Virtual admin cannot submit application, leave, accept invitation, or create invitation (422)
     p17ExpectCode(
         fn () => $appSvc->submitApplication($resolvedAdmin, $wgId, ['message' => 'test']),
         401,
         'Auth Boundary: Virtual admin cannot submit member application'
     );
     p17ExpectCode(
+        fn () => $mgmtSvc->leaveWorkgroup($resolvedAdmin, $wgId),
+        401,
+        'Auth Boundary: Virtual admin cannot leave workgroup as a member'
+    );
+    p17ExpectCode(
         fn () => $invSvc->createInvitation($resolvedAdmin, $wgId, ['target_user_id' => $memberId, 'target_role' => 'member']),
         422,
         'Auth Boundary: Virtual admin without sharaf_users row gets explicit 422 on createInvitation'
     );
+
+    // Lead creates invitation -> Virtual admin revokes it -> Virtual admin cannot accept it
+    $invByLead = $invSvc->createInvitation($leadUser, $wgId, ['target_user_id' => $outsiderId, 'target_role' => 'observer']);
+    p17ExpectCode(
+        fn () => $invSvc->acceptInvitation($resolvedAdmin, (int) $invByLead['id']),
+        401,
+        'Auth Boundary: Virtual admin cannot accept invitation on behalf of another user'
+    );
+    $revokedByAdmin = $invSvc->revokeInvitation($resolvedAdmin, (int) $invByLead['id']);
+    p17Assert((string) ($revokedByAdmin['status'] ?? '') === 'revoked', 'Auth Boundary: Virtual admin can revoke pending invitation');
+
+    // Inactive admin token is rejected by SharafAuthMiddleware
+    $pdo->prepare('UPDATE users SET is_active = 0 WHERE id = :id')->execute(['id' => $mainAdminId]);
+    $resolvedInactiveAdmin = $ref->invoke($authMw, $adminPayload, $adminAccess);
+    p17Assert($resolvedInactiveAdmin === null, 'Auth Boundary: Inactive DB admin token is rejected (null)');
+    $pdo->prepare('UPDATE users SET is_active = 1 WHERE id = :id')->execute(['id' => $mainAdminId]);
 
     // 5. E2E Workflow A + Virtual Admin Approval + Activity Log
     $app = $appSvc->submitApplication($memberUser, $wgId, ['message' => 'درخواست عضویت']);
@@ -214,13 +235,22 @@ try {
     p17Assert(($actAll['total'] ?? 0) >= 7 && count($actAll['items']) === 5, 'Activity API: Pagination and total count accurate');
     $actFiltered = $mgmtSvc->listActivity($memberUser, $wgId, ['event_type' => 'leadership_transferred']);
     p17Assert(
-        count($actFiltered['items']) === 1 && $actFiltered['items'][0]['event_type'] === 'leadership_transferred',
-        'Activity API: Event filtering works for active member'
+        count($actFiltered['items']) === 1
+        && $actFiltered['items'][0]['event_type'] === 'leadership_transferred'
+        && $actFiltered['items'][0]['actor_user_id'] === null
+        && $actFiltered['items'][0]['actor_name'] === 'مدیر سیستم'
+        && (int) ($actFiltered['items'][0]['metadata']['admin_user_id'] ?? 0) === $mainAdminId,
+        'Activity API: Virtual admin attribution (actor_user_id=null, admin_user_id in metadata, actor_name=مدیر سیستم)'
     );
     p17ExpectCode(
         fn () => $mgmtSvc->listActivity($outsiderUser, $wgId),
         403,
         'Activity API: Non-member outsider rejected (403)'
+    );
+    p17ExpectCode(
+        fn () => $mgmtSvc->updateWorkgroup($leadUser, $wgId, ['name_fa' => 'غیرمجاز']),
+        403,
+        'Auth Boundary: Former owner loses management privileges after transfer (403)'
     );
 
     // 8. DB-level Concurrency Constraint Check (duplicate active lead / duplicate active member)

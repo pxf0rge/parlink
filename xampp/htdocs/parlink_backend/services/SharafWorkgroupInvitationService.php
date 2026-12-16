@@ -401,7 +401,11 @@ final class SharafWorkgroupInvitationService
     public function revokeInvitation(array $currentUser, int $invitationId): array
     {
         $actorId = (int) ($currentUser['id'] ?? 0);
-        if ($actorId <= 0) {
+        $isVirtualAdmin = $actorId <= 0
+            && !empty($currentUser['is_admin_panel_actor'])
+            && (int) ($currentUser['main_user_id'] ?? 0) > 0
+            && (string) ($currentUser['role_id'] ?? '') === 'admin';
+        if ($actorId <= 0 && !$isVirtualAdmin) {
             throw new RuntimeException('کاربر احراز هویت نشده است.', 401);
         }
 
@@ -438,9 +442,11 @@ final class SharafWorkgroupInvitationService
                  WHERE id = :id'
             )->execute(['id' => $invitationId]);
 
-            $this->logActivity($workgroupId, $actorId, 'invitation_revoked', (int) $inv['target_user_id'], [
-                'invitation_id' => $invitationId,
-            ]);
+            $meta = ['invitation_id' => $invitationId];
+            if ($actorId <= 0 && !empty($currentUser['main_user_id'])) {
+                $meta['admin_user_id'] = (int) $currentUser['main_user_id'];
+            }
+            $this->logActivity($workgroupId, $actorId, 'invitation_revoked', (int) $inv['target_user_id'], $meta);
 
             $this->db->commit();
             return $this->fetchInvitationById($invitationId);

@@ -17,7 +17,7 @@ import 'package:parlink/features/sharaf/presentation/widgets/sharaf_post_card.da
 import 'package:parlink/features/sharaf/presentation/widgets/sharaf_profile_perspective_switch.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_profile_screen.dart';
 
-class Section9FakeRepository implements SharafRepository {
+class Section9FakeRepository extends Fake implements SharafRepository {
   bool workAdded = false;
   bool postAdded = false;
   bool privacyUpdated = false;

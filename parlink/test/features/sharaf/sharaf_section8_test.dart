@@ -19,7 +19,7 @@ import 'package:parlink/features/sharaf/presentation/widgets/sharaf_parliament_p
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_presskit_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_parliament_bridge_screen.dart';
 
-class Section8FakeRepository implements SharafRepository {
+class Section8FakeRepository extends Fake implements SharafRepository {
   bool submitMediaInquiryCalled = false;
   bool submitMpInquiryCalled = false;
   bool generateAiDraftCalled = false;

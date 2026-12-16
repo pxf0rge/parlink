@@ -11,7 +11,7 @@ import 'package:parlink/features/sharaf/presentation/bloc/sharaf_auth_cubit.dart
 import 'package:parlink/features/sharaf/presentation/bloc/sharaf_home_cubit.dart';
 import 'package:parlink/features/sharaf/sharaf_routes.dart';
 
-class FakeSharafRepository implements SharafRepository {
+class FakeSharafRepository extends Fake implements SharafRepository {
   SharafUserModel? fakeUser;
 
   @override
