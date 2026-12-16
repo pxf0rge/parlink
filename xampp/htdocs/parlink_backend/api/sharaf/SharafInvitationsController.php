@@ -54,7 +54,9 @@ final class SharafInvitationsController
             $result = $this->invitationService->respond((int) $currentUser['id'], (int) $id, $action);
             Response::success($result);
         } catch (Throwable $e) {
-            Response::error('INVITATION_RESPONSE_FAILED', $e->getMessage(), 400);
+            $code = (int) $e->getCode();
+            $status = in_array($code, [403, 404, 409, 410, 422], true) ? $code : 400;
+            Response::error('INVITATION_RESPONSE_FAILED', $e->getMessage(), $status);
         }
     }
 }

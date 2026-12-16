@@ -46,7 +46,9 @@ final class SharafInvitation
                        i.owner_name_fa, i.timeframe_fa
                 FROM sharaf_invitations inv
                 JOIN sharaf_issues i ON i.id = inv.issue_id AND i.is_active = 1
-                WHERE inv.target_role_id IN ({$inSql}) AND inv.status = \"open\"";
+                WHERE inv.target_role_id IN ({$inSql})
+                  AND inv.status = \"open\"
+                  AND (inv.expires_at IS NULL OR inv.expires_at > CURRENT_TIMESTAMP)";
 
         if ($issueId) {
             $sql .= ' AND inv.issue_id = :issue_id';

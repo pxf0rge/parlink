@@ -68,10 +68,14 @@ CREATE TABLE IF NOT EXISTS `sharaf_workgroups` (
     `issue_id` VARCHAR(64) NOT NULL,
     `name_fa` VARCHAR(200) NOT NULL,
     `lead_name` VARCHAR(150) NOT NULL,
+    `lead_user_id` BIGINT UNSIGNED NULL,
     `target_role` VARCHAR(32) NULL,
     `status` ENUM('active', 'archived') NOT NULL DEFAULT 'active',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_sharaf_wg_issue` FOREIGN KEY (`issue_id`) REFERENCES `sharaf_issues` (`id`) ON DELETE CASCADE
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_sharaf_wg_lead` (`lead_user_id`),
+    CONSTRAINT `fk_sharaf_wg_issue` FOREIGN KEY (`issue_id`) REFERENCES `sharaf_issues` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sharaf_wg_lead` FOREIGN KEY (`lead_user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Formal Invitations Table
@@ -332,6 +336,40 @@ CREATE TABLE IF NOT EXISTS `sharaf_user_quests` (
     UNIQUE KEY `uk_sharaf_user_quest` (`user_id`, `quest_id`),
     INDEX `idx_suq_user` (`user_id`),
     CONSTRAINT `fk_sharaf_suq_user` FOREIGN KEY (`user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 23. Workgroup Members Table (عضویت مستقل در کارگروه و نقش تخصصی درون کارگروه)
+CREATE TABLE IF NOT EXISTS `sharaf_workgroup_members` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `workgroup_id` BIGINT UNSIGNED NOT NULL,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `role` ENUM('lead', 'reviewer', 'member', 'observer') NOT NULL DEFAULT 'member',
+    `status` ENUM('active', 'suspended', 'removed', 'left') NOT NULL DEFAULT 'active',
+    `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `uk_sharaf_wg_member` (`workgroup_id`, `user_id`),
+    INDEX `idx_wg_mem_user` (`user_id`),
+    INDEX `idx_wg_mem_status` (`workgroup_id`, `status`),
+    CONSTRAINT `fk_sharaf_wgm_wg` FOREIGN KEY (`workgroup_id`) REFERENCES `sharaf_workgroups` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sharaf_wgm_user` FOREIGN KEY (`user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 24. Workgroup Activity Log Table (تاریخچه رویدادها و تغییرات عضویت کارگروه)
+CREATE TABLE IF NOT EXISTS `sharaf_workgroup_activity_log` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `workgroup_id` BIGINT UNSIGNED NOT NULL,
+    `actor_user_id` BIGINT UNSIGNED NULL,
+    `event_type` VARCHAR(64) NOT NULL,
+    `target_user_id` BIGINT UNSIGNED NULL,
+    `metadata_json` JSON NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_wg_act_wg_time` (`workgroup_id`, `created_at`),
+    INDEX `idx_wg_act_actor` (`actor_user_id`),
+    INDEX `idx_wg_act_target` (`target_user_id`),
+    CONSTRAINT `fk_sharaf_wgal_wg` FOREIGN KEY (`workgroup_id`) REFERENCES `sharaf_workgroups` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sharaf_wgal_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_sharaf_wgal_target` FOREIGN KEY (`target_user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================================

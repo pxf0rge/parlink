@@ -89,11 +89,16 @@ final class SharafProfileController
         }
     }
 
-    public function listUsers(array $currentUser): void
+    private function isGlobalRoleAdmin(array $currentUser): bool
     {
         $roleId = (string) ($currentUser['role_id'] ?? '');
-        if ($roleId !== 'workgroup_lead' && !in_array($roleId, ['workgroup_lead', 'coordinator', 'admin'], true)) {
-            Response::error('FORBIDDEN', 'تنها هماهنگ‌کنندگان و سرگروه‌های کارگروه مجاز به مشاهده فهرست اعضا هستند.', 403);
+        return in_array($roleId, ['admin', 'network_secretary', 'coordinator'], true);
+    }
+
+    public function listUsers(array $currentUser): void
+    {
+        if (!$this->isGlobalRoleAdmin($currentUser)) {
+            Response::error('FORBIDDEN', 'تنها مدیران ارشد شبکه مجاز به مشاهده فهرست سراسری اعضا هستند.', 403);
             return;
         }
 
@@ -105,15 +110,14 @@ final class SharafProfileController
             $users = $userModel->searchUsers($query);
             Response::success(['data' => $users]);
         } catch (Throwable $e) {
-            Response::error('USER_LIST_FAILED', $e->getMessage(), 500);
+            Response::error('USER_LIST_FAILED', 'خطا در دریافت فهرست کاربران.', 500);
         }
     }
 
     public function promoteRole(array $currentUser): void
     {
-        $roleId = (string) ($currentUser['role_id'] ?? '');
-        if ($roleId !== 'workgroup_lead' && !in_array($roleId, ['workgroup_lead', 'coordinator', 'admin'], true)) {
-            Response::error('FORBIDDEN', 'تنها هماهنگ‌کنندگان و سرگروه‌های کارگروه مجاز به ارتقای نقش اعضا هستند.', 403);
+        if (!$this->isGlobalRoleAdmin($currentUser)) {
+            Response::error('FORBIDDEN', 'تنها مدیران ارشد شبکه مجاز به تغییر نقش‌های سراسری اعضا هستند.', 403);
             return;
         }
 
@@ -122,8 +126,13 @@ final class SharafProfileController
         $newRoleId = trim((string) ($body['role_id'] ?? ''));
 
         $allowedRoles = [
-            'academia', 'innovation', 'expert', 'ngo',
-            'student', 'school', 'media', 'workgroup_lead'
+            'academia', 'university_prof',
+            'innovation', 'young_innovator',
+            'expert', 'specialist',
+            'ngo', 'civic_lead',
+            'student', 'school',
+            'media', 'press_rep',
+            'workgroup_lead',
         ];
 
         if ($targetUserId <= 0 || !in_array($newRoleId, $allowedRoles, true)) {
@@ -152,7 +161,7 @@ final class SharafProfileController
                 'data' => $updatedUser,
             ]);
         } catch (Throwable $e) {
-            Response::error('PROMOTE_ROLE_FAILED', $e->getMessage(), 500);
+            Response::error('PROMOTE_ROLE_FAILED', 'خطا در تغییر نقش کاربر.', 500);
         }
     }
 }
