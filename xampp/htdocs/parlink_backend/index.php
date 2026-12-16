@@ -1401,6 +1401,20 @@ $router->post('/api/sharaf/workgroups/invitations/{id}/revoke', static fn (array
 $router->post('/api/sharaf/workgroups/{workgroup_id}/invitations', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->createInvitation((string) $params['workgroup_id'], $user)));
 $router->get('/api/sharaf/workgroups/{workgroup_id}/invitations', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->listWorkgroupInvitations((string) $params['workgroup_id'], $user)));
 
+// Section 3D: Workgroup Member, Leadership & Lifecycle Management (P1.4)
+$router->get('/api/sharaf/workgroups/{workgroup_id}', static fn (array $params) => $sharafWorkgroups->detail((string) $params['workgroup_id']));
+$router->put('/api/sharaf/workgroups/{workgroup_id}', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->update((string) $params['workgroup_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/archive', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->archive((string) $params['workgroup_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/reactivate', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->reactivate((string) $params['workgroup_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/leave', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->leave((string) $params['workgroup_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/transfer-leadership', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->transferLeadership((string) $params['workgroup_id'], $user)));
+$router->get('/api/sharaf/workgroups/{workgroup_id}/members', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->listMembers((string) $params['workgroup_id'], $user)));
+$router->get('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->memberDetail((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
+$router->put('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/role', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->changeMemberRole((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/suspend', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->suspendMember((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/restore', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->restoreMember((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/remove', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->removeMember((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
+
 // Section 3: Records, Proposals & Versioning Endpoints
 $router->post('/api/sharaf/records', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafRecords->create($user)));
 $router->put('/api/sharaf/records/{id}', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafRecords->update((string) $params['id'], $user)));
