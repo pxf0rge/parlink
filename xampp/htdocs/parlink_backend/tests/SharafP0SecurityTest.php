@@ -255,12 +255,17 @@ try {
         );
     });
 
-    $runTest('AI Credentials: NvidiaAiController has no hardcoded fallback token & fails closed', function () {
-        $aiSrc = file_get_contents(__DIR__ . '/../api/Ai/NvidiaAiController.php');
-        assertTrue($aiSrc !== false, 'Could not read NvidiaAiController.php');
-        assertTrue(!str_contains($aiSrc, 'parlink_sec_'), 'Hardcoded parlink_sec_ still in NvidiaAiController');
-        assertTrue(!str_contains($aiSrc, 'DEFAULT_ACCESS_TOKEN'), 'DEFAULT_ACCESS_TOKEN still in NvidiaAiController');
-        assertTrue(str_contains($aiSrc, '503'), 'Expected fail-closed 503 when AI token unconfigured');
+    $runTest('AI Credentials: NvidiaAiController removed & GapGptClient is GapGPT-only', function () {
+        assertTrue(!is_file(__DIR__ . '/../api/Ai/NvidiaAiController.php'), 'NvidiaAiController.php should be removed');
+        require_once __DIR__ . '/../services/GapGptClient.php';
+        $missingClient = new \Parlink\Services\GapGptClient(['ai' => ['enabled' => true, 'api_key' => '']]);
+        $threwMissing = false;
+        try {
+            $missingClient->chat([['role' => 'user', 'content' => 'ping']]);
+        } catch (RuntimeException $e) {
+            $threwMissing = str_contains($e->getMessage(), 'GAPGPT_API_KEY_NOT_CONFIGURED');
+        }
+        assertTrue($threwMissing, 'Expected GAPGPT_API_KEY_NOT_CONFIGURED when GapGPT key is missing');
     });
 
     // =========================================================================

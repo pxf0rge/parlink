@@ -12,13 +12,14 @@ use JsonException;
 
 final class SharafAiService
 {
-    private array $aiConfig;
+    private readonly GapGptClient $gptClient;
 
     public function __construct(
         private readonly PDO $db,
-        private readonly array $config
+        private readonly array $config,
+        ?GapGptClient $gptClient = null
     ) {
-        $this->aiConfig = $this->resolveAiConfig($config);
+        $this->gptClient = $gptClient ?? new GapGptClient($this->config);
     }
 
     private const ALLOWED_KINDS = [
@@ -68,15 +69,21 @@ final class SharafAiService
             "متن، مشاهده یا پرسش ورودی کاربر:\n{$text}",
         ]);
 
-        // Call configured upstream LLM directly, falling back cleanly if upstream fails
-        $engine = 'parlink_ai_nemotron';
+        // Call official GapGPT client directly (no alternative provider or fabricated fallback)
+        $engine = 'gapgpt';
         try {
-            $rawResponse = $this->callUpstreamLlm($systemPrompt, $userPrompt);
-            $structured = $this->parseJsonResponse($rawResponse, $topic, $text, $mode, $roleMeta);
+            $rawResponse = $this->gptClient->chat([
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user', 'content' => $userPrompt],
+            ], null, 2000);
+            $structured = $this->parseJsonResponse($rawResponse);
         } catch (Throwable $e) {
-            error_log("SharafAiService warning: LLM upstream unavailable ({$e->getMessage()}), using policy heuristic fallback.");
-            $engine = 'policy_heuristic_fallback';
-            $structured = $this->buildHeuristicFallback($topic, $text, $mode, $roleMeta);
+            error_log('SharafAiService error: GapGPT call failed (' . $e->getMessage() . ')');
+            throw new RuntimeException(
+                'سرویس هوش مصنوعی GapGPT در حال حاضر در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.',
+                503,
+                $e
+            );
         }
 
         if (empty($structured['recommended_kind']) || !in_array((string) $structured['recommended_kind'], self::ALLOWED_KINDS, true)) {
@@ -228,101 +235,6 @@ final class SharafAiService
         };
     }
 
-    private function callUpstreamLlm(string $systemPrompt, string $userPrompt): string
-    {
-        $ai = is_array($this->aiConfig['ai'] ?? null) ? $this->aiConfig['ai'] : $this->aiConfig;
-        $baseUrl = rtrim((string) ($ai['base_url'] ?? 'https://nproxy.pxforge.workers.dev/v1'), '/');
-        $endpoint = str_ends_with($baseUrl, '/chat/completions')
-            ? $baseUrl
-            : $baseUrl . '/chat/completions';
-
-        $payload = json_encode([
-            'model' => (string) ($ai['model'] ?? 'nvidia/nemotron-3.5-lightning-30b-a3b'),
-            'messages' => [
-                ['role' => 'system', 'content' => $systemPrompt],
-                ['role' => 'user', 'content' => $userPrompt],
-            ],
-            'max_tokens' => 2000,
-            'temperature' => 0.35,
-            'chat_template_kwargs' => ['enable_thinking' => false],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        $ch = curl_init($endpoint);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . (string) ($ai['api_key'] ?? ''),
-                'Content-Type: application/json; charset=utf-8',
-                'Accept: application/json',
-                'User-Agent: Parlink-Backend-SharafAi/2.0',
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => (int) ($ai['timeout_seconds'] ?? 45),
-            CURLOPT_CONNECTTIMEOUT => 15,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-
-        $responseBody = curl_exec($ch);
-        $curlErrno = curl_errno($ch);
-        $curlError = curl_error($ch);
-        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($curlErrno !== 0 || $responseBody === false || $httpCode >= 400) {
-            throw new RuntimeException("AI upstream error (HTTP {$httpCode}): {$curlError}");
-        }
-
-        $decoded = json_decode((string) $responseBody, true);
-        $message = $decoded['choices'][0]['message'] ?? null;
-        if (!is_array($message)) {
-            throw new RuntimeException("Invalid AI upstream response payload.");
-        }
-
-        $content = trim((string) ($message['content'] ?? ''));
-        if ($content === '') {
-            throw new RuntimeException("Empty structured content from AI upstream.");
-        }
-
-        return $content;
-    }
-
-    private function buildHeuristicFallback(string $topic, string $text, int $mode, array $roleMeta): array
-    {
-        $summaryPrefix = match ($mode) {
-            1 => 'پالایش و ساختاربندی شواهد: ',
-            2 => 'نقد اجرایی و پرسش تکمیلی: ',
-            default => 'صورت‌بندی اولیه مسئله: ',
-        };
-
-        $points = match ($mode) {
-            1 => [
-                'تفکیک مشاهدات مستند و گزارش‌های محلی از تحلیل و برداشت کارشناسی درباره ' . $topic,
-                'تطبیق داده‌های ورودی با محدوده مکانی، زمانی و صلاحیت دستگاه متولی',
-                'مشخص‌کردن شاخص‌های قابل‌سنجش برای ارزیابی اثرگذاری در کارگروه',
-            ],
-            2 => [
-                'بررسی گره‌های هماهنگی بین‌دستگاهی و موانع آیین‌نامه‌ای در موضوع ' . $topic,
-                'ارزیابی بار مالی، ذی‌نفعان درگیر و شرایط توقف یا اصلاح اجرا',
-                'تدوین پرسش دقیق برای طرح در نشست تخصصی یا استعلام از مسئول گروه',
-            ],
-            default => [
-                'شناسایی ابعاد راهبردی و اولویت‌های تقنینی مسئله ' . $topic,
-                'بررسی ظرفیت‌های اجرایی دستگاه‌های متولی و ارزیابی خلأهای قانونی موجود',
-                'ضرورت مشارکت نخبگان و ارائه شواهد میدانی مستند به کارگروه تخصصی',
-            ],
-        };
-
-        return [
-            'structured_title' => 'صورت‌بندی سیاستی: ' . mb_substr($topic, 0, 60),
-            'summary' => $summaryPrefix . mb_substr($text, 0, 320),
-            'key_points' => $points,
-            'evidence_gap' => $this->defaultEvidenceGap($text, $topic),
-            'recommended_kind' => $roleMeta['kind'],
-            'policy_implications' => 'تنظیم یادداشت کارشناسی و پیگیری مستند در کارگروه تخصصی جهت انعکاس در بسته سیاستی مجلس شورای اسلامی',
-        ];
-    }
-
     private function defaultEvidenceGap(string $text, string $topic): string
     {
         if (preg_match('/منبع|شاهد|پژوهش|مشاهده|آمار|گزارش/u', $text) === 1) {
@@ -331,7 +243,7 @@ final class SharafAiService
         return "در متن ورودی، منبع مستند یا شاهد کمی/میدانی مشخص نشده است؛ پیش از ثبت نهایی، مرجع استناد و موارد نامعلوم پیرامون «{$topic}» را اضافه کنید.";
     }
 
-    private function parseJsonResponse(string $raw, string $fallbackTopic, string $fallbackText, int $mode, array $roleMeta): array
+    private function parseJsonResponse(string $raw): array
     {
         $clean = preg_replace('/^```(?:json)?\s*/i', '', trim($raw));
         $clean = preg_replace('/\s*```$/', '', (string) $clean);
@@ -352,43 +264,6 @@ final class SharafAiService
             }
         }
 
-        $fallback = $this->buildHeuristicFallback($fallbackTopic, $fallbackText, $mode, $roleMeta);
-        $cleanText = trim((string) $clean);
-        // Only surface raw prose as summary when it contains Persian text and not raw English reasoning traces
-        if ($cleanText !== '' && preg_match('/[\x{0600}-\x{06FF}]/u', $cleanText) === 1 && !str_contains($cleanText, 'thinking process')) {
-            $fallback['summary'] = $cleanText;
-        }
-        return $fallback;
-    }
-
-    private function resolveAiConfig(array $config): array
-    {
-        $ai = $config['ai'] ?? [];
-        $apiKey = trim((string) ($ai['api_key'] ?? ''));
-
-        if ($apiKey === '' || str_starts_with($apiKey, 'sk-')) {
-            $envKey = getenv('AI_UPSTREAM_KEY');
-            $apiKey = trim((string) ($envKey !== false ? $envKey : ($_ENV['AI_UPSTREAM_KEY'] ?? '')));
-        }
-
-        $baseUrl = trim((string) ($ai['base_url'] ?? ''));
-        if ($baseUrl === '' || str_contains($baseUrl, 'gapgpt.app')) {
-            $baseUrl = (string) (getenv('AI_UPSTREAM_URL') ?: 'https://nproxy.pxforge.workers.dev/v1');
-        }
-
-        $model = trim((string) ($ai['model'] ?? ''));
-        if ($model === '' || str_contains(strtolower($model), 'gapgpt') || str_contains(strtolower($model), 'gpt-5')) {
-            $model = 'nvidia/nemotron-3.5-lightning-30b-a3b';
-        }
-
-        $ai['api_key'] = $apiKey;
-        $ai['base_url'] = $baseUrl;
-        $ai['model'] = $model;
-        $ai['provider'] = 'nvidia_nemotron';
-        $ai['timeout_seconds'] = (int) ($ai['timeout_seconds'] ?? 60);
-
-        $newConfig = $config;
-        $newConfig['ai'] = $ai;
-        return $newConfig;
+        throw new RuntimeException('GAPGPT_MALFORMED_STRUCTURED_RESPONSE');
     }
 }

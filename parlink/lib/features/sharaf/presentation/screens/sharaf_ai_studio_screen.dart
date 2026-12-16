@@ -291,7 +291,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
       'evidence_gap': gen['evidence_gap']?.toString() ?? '',
       'policy_implications': gen['policy_implications']?.toString() ?? '',
       'recommended_kind': gen['recommended_kind']?.toString() ?? '',
-      'engine': gen['engine']?.toString() ?? 'parlink_ai_nemotron',
+      'engine': gen['engine']?.toString() ?? 'gapgpt',
       'created_at': row['created_at']?.toString() ?? '',
     };
   }
@@ -334,7 +334,7 @@ class _SharafAiStudioScreenState extends State<SharafAiStudioScreen> {
       'evidence_gap': resultMap['evidence_gap']?.toString() ?? '',
       'policy_implications': resultMap['policy_implications']?.toString() ?? '',
       'recommended_kind': resultMap['recommended_kind']?.toString() ?? '',
-      'engine': resultMap['engine']?.toString() ?? 'parlink_ai_nemotron',
+      'engine': resultMap['engine']?.toString() ?? 'gapgpt',
       'created_at': DateTime.now().toIso8601String(),
     };
   }

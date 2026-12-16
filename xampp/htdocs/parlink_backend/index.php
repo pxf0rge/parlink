@@ -1362,8 +1362,6 @@ $sharafParliament = $app['sharafParliament'];
 $sharafWorkspace = $app['sharafWorkspace'];
 /** @var \Parlink\Api\Sharaf\SharafHomeController $sharafHome */
 $sharafHome = $app['sharafHome'];
-/** @var \Parlink\Api\Ai\NvidiaAiController $nvidiaAi */
-$nvidiaAi = $app['nvidiaAi'] ?? new \Parlink\Api\Ai\NvidiaAiController();
 
 // Section 2: Auth Endpoints
 $router->post('/api/sharaf/auth/send-otp', static fn () => $sharafAuth->sendOtp());
@@ -1436,12 +1434,6 @@ $router->get('/api/sharaf/parliament/pipeline/{issue_id}', static fn (array $par
 $router->get('/api/sharaf/parliament/digest/{issue_id}.pdf', static fn (array $params) => $sharafCivicMedia->downloadDigestPdf((string) $params['issue_id']));
 $router->post('/api/sharaf/parliament/packet/compile', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafParliament->compilePacket($user)));
 $router->post('/api/sharaf/parliament/packet/{id}/mp-inquiry', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafParliament->mpInquiry((string) $params['id'], $user)));
-
-// Nvidia Nemotron AI Proxy Endpoint (POST /ai/ and /ai)
-$router->post('/ai', static fn () => $nvidiaAi->handleChat());
-$router->post('/ai/', static fn () => $nvidiaAi->handleChat());
-$router->post('/api/ai', static fn () => $nvidiaAi->handleChat());
-$router->post('/api/ai/', static fn () => $nvidiaAi->handleChat());
 
 
 
