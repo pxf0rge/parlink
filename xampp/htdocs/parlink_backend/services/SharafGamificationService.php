@@ -61,6 +61,8 @@ final class SharafGamificationService
         $packetStmt->execute(['u' => $userId]);
         $hasPacket = ((int) $packetStmt->fetchColumn()) > 0;
 
+        $claimedIds = $this->getClaimedQuestIds($userId);
+
         $quests = [
             [
                 'id' => 'quest_profile',
@@ -68,6 +70,7 @@ final class SharafGamificationService
                 'description' => 'ثبت مشخصات، حوزه فعالیت و سازمان همکار',
                 'points' => 10,
                 'completed' => $profileCompleted,
+                'claimed' => in_array('quest_profile', $claimedIds, true),
             ],
             [
                 'id' => 'quest_collaboration',
@@ -75,6 +78,7 @@ final class SharafGamificationService
                 'description' => 'اعلام آمادگی و ورود به میز کار یکی از مسائل مجلس',
                 'points' => 10,
                 'completed' => $hasAcceptedCollab,
+                'claimed' => in_array('quest_collaboration', $claimedIds, true),
             ],
             [
                 'id' => 'quest_first_record',
@@ -82,6 +86,7 @@ final class SharafGamificationService
                 'description' => 'ارائه یافته‌های پژوهشی، پایلوت یا گزارش میدانی',
                 'points' => 20,
                 'completed' => $hasSubmittedRecord,
+                'claimed' => in_array('quest_first_record', $claimedIds, true),
             ],
             [
                 'id' => 'quest_revision',
@@ -89,6 +94,7 @@ final class SharafGamificationService
                 'description' => 'اعمال اصلاحات کارشناسی پس از دریافت بازخورد داور',
                 'points' => 10,
                 'completed' => $hasRevisions,
+                'claimed' => in_array('quest_revision', $claimedIds, true),
             ],
             [
                 'id' => 'quest_packet',
@@ -96,6 +102,7 @@ final class SharafGamificationService
                 'description' => 'انتخاب و درج پیشنهاد تخصصی در بسته تقدیمی به کمیسیون',
                 'points' => 30,
                 'completed' => $hasPacket,
+                'claimed' => in_array('quest_packet', $claimedIds, true),
             ],
         ];
 
@@ -138,16 +145,79 @@ final class SharafGamificationService
             throw new RuntimeException("شرایط تکمیل این مأموریت هنوز محقق نشده است.");
         }
 
-        // Add impact points if claiming
         $points = (int) $targetQuest['points'];
-        $newScore = $this->userModel->addImpactPoints($userId, $points);
 
-        return [
-            'success' => true,
-            'message' => "پاداش مأموریت «{$targetQuest['title']}» با موفقیت دریافت شد (+{$points} امتیاز).",
-            'quest_id' => $questId,
-            'points_awarded' => $points,
-            'new_impact_score' => $newScore,
-        ];
+        $this->db->beginTransaction();
+        try {
+            // Serialize concurrent claim requests per user row
+            $lockStmt = $this->db->prepare('SELECT impact_score FROM sharaf_users WHERE id = :id FOR UPDATE');
+            $lockStmt->execute(['id' => $userId]);
+            $currentScore = $lockStmt->fetchColumn();
+            if ($currentScore === false) {
+                $this->db->rollBack();
+                throw new RuntimeException("کاربر یافت نشد.");
+            }
+
+            $checkStmt = $this->db->prepare(
+                'SELECT id FROM sharaf_user_quests WHERE user_id = :u AND quest_id = :q LIMIT 1'
+            );
+            $checkStmt->execute(['u' => $userId, 'q' => $questId]);
+            if ($checkStmt->fetchColumn() !== false) {
+                $this->db->rollBack();
+                throw new RuntimeException("QUEST_ALREADY_CLAIMED");
+            }
+
+            $insertStmt = $this->db->prepare(
+                'INSERT INTO sharaf_user_quests (user_id, quest_id, points_awarded, claimed_at)
+                 VALUES (:u, :q, :pts, CURRENT_TIMESTAMP)'
+            );
+            $insertStmt->execute([
+                'u' => $userId,
+                'q' => $questId,
+                'pts' => $points,
+            ]);
+
+            $updateStmt = $this->db->prepare(
+                'UPDATE sharaf_users SET impact_score = impact_score + :pts WHERE id = :id'
+            );
+            $updateStmt->execute(['pts' => $points, 'id' => $userId]);
+
+            $newScore = (int) $currentScore + $points;
+            $this->db->commit();
+
+            return [
+                'success' => true,
+                'already_claimed' => false,
+                'message' => "پاداش مأموریت «{$targetQuest['title']}» با موفقیت دریافت شد (+{$points} امتیاز).",
+                'quest_id' => $questId,
+                'points_awarded' => $points,
+                'new_impact_score' => $newScore,
+            ];
+        } catch (\PDOException $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            if ((string) $e->getCode() === '23000') {
+                throw new RuntimeException("QUEST_ALREADY_CLAIMED");
+            }
+            throw $e;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /** @return list<string> */
+    private function getClaimedQuestIds(int $userId): array
+    {
+        try {
+            $stmt = $this->db->prepare('SELECT quest_id FROM sharaf_user_quests WHERE user_id = :u');
+            $stmt->execute(['u' => $userId]);
+            return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        } catch (\PDOException) {
+            return [];
+        }
     }
 }

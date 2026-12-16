@@ -13,6 +13,18 @@ final class SharafParliamentPacket
     {
     }
 
+    public function findById(string $packetId): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM sharaf_parliament_packets WHERE id = :id LIMIT 1');
+        $stmt->execute(['id' => $packetId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            return null;
+        }
+        $row['included_record_ids'] = $this->decodeJson($row['included_record_ids']);
+        return $row;
+    }
+
     public function findByIssue(string $issueId): ?array
     {
         $stmt = $this->db->prepare(
@@ -66,9 +78,10 @@ final class SharafParliamentPacket
         $stmt = $this->db->prepare(
             'UPDATE sharaf_parliament_packets 
              SET mp_question_text = :q, status = "question_received", updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id'
+             WHERE id = :id
+               AND (mp_question_text IS NULL OR TRIM(mp_question_text) = "")'
         );
-        return $stmt->execute(['id' => $packetId, 'q' => $question]);
+        return $stmt->execute(['id' => $packetId, 'q' => $question]) && $stmt->rowCount() > 0;
     }
 
     public function attachMpFeedback(string $packetId, string $feedback): bool
@@ -78,7 +91,7 @@ final class SharafParliamentPacket
              SET mp_feedback_text = :fb, status = "reviewed_by_mp", updated_at = CURRENT_TIMESTAMP
              WHERE id = :id'
         );
-        return $stmt->execute(['id' => $packetId, 'fb' => $feedback]);
+        return $stmt->execute(['id' => $packetId, 'fb' => $feedback]) && $stmt->rowCount() > 0;
     }
 
     private function decodeJson(?string $json): array

@@ -9,7 +9,6 @@ use Parlink\Utils\Request;
 
 final class NvidiaAiController
 {
-    private const DEFAULT_ACCESS_TOKEN = 'parlink_sec_16eb2661b4c7e3f192c92cb4e519a8efa10ed61104dfccd7';
     private const DEFAULT_UPSTREAM_URL = 'https://nproxy.pxforge.workers.dev/v1/chat/completions';
     private const DEFAULT_MODEL_NAME = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
@@ -30,6 +29,13 @@ final class NvidiaAiController
             }
         }
         $expectedToken = $this->getExpectedAccessToken();
+        if ($expectedToken === '') {
+            Response::json([
+                'status' => 'error',
+                'message' => 'Service Unavailable: AI access token is not configured',
+            ], 503);
+            return;
+        }
 
         if (!is_string($providedToken) || !hash_equals($expectedToken, $providedToken)) {
             Response::json([
@@ -184,14 +190,15 @@ final class NvidiaAiController
 
     private function getExpectedAccessToken(): string
     {
-        $envToken = getenv('AI_ACCESS_TOKEN');
-        if ($envToken !== false && trim((string) $envToken) !== '') {
-            return trim((string) $envToken);
-        }
-
-        $envToken = $_ENV['AI_ACCESS_TOKEN'] ?? null;
-        if (is_string($envToken) && trim($envToken) !== '') {
-            return trim($envToken);
+        foreach (['PARLINK_AI_ACCESS_TOKEN', 'AI_ACCESS_TOKEN'] as $envName) {
+            $envToken = getenv($envName);
+            if ($envToken !== false && trim((string) $envToken) !== '') {
+                return trim((string) $envToken);
+            }
+            $envVal = $_ENV[$envName] ?? null;
+            if (is_string($envVal) && trim($envVal) !== '') {
+                return trim($envVal);
+            }
         }
 
         $cfg = $this->config ?: ($GLOBALS['config'] ?? []);
@@ -200,7 +207,7 @@ final class NvidiaAiController
             return trim($cfgToken);
         }
 
-        return self::DEFAULT_ACCESS_TOKEN;
+        return '';
     }
 
     private function getUpstreamApiKey(): string

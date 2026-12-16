@@ -43,7 +43,13 @@ final class SharafGamificationController
         try {
             $result = $this->gamificationService->claimQuest($currentUser, $questId);
             Response::success($result);
+        } catch (\InvalidArgumentException $e) {
+            Response::error('QUEST_NOT_FOUND', $e->getMessage(), 404);
         } catch (Throwable $e) {
+            if ($e->getMessage() === 'QUEST_ALREADY_CLAIMED') {
+                Response::error('QUEST_ALREADY_CLAIMED', 'پاداش این مأموریت قبلاً دریافت شده است.', 409);
+                return;
+            }
             Response::error('QUEST_CLAIM_FAILED', $e->getMessage(), 422);
         }
     }

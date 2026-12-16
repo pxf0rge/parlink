@@ -408,11 +408,6 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<String> askAi(String prompt) async {
-    return _apiClient.askAi(prompt);
-  }
-
-  @override
   Future<Map<String, dynamic>> generateAiPolicyDraft({
     required String issueId,
     required int mode,

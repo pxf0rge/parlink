@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Parlink\Services;
 
 use PDO;
+use Throwable;
 use RuntimeException;
 use InvalidArgumentException;
 use Parlink\Models\SharafParliamentPacket;
@@ -170,7 +171,12 @@ final class SharafParliamentService
         $role = (string) ($user['role_id'] ?? '');
         $allowed = ['mp_office', 'mp_rep', 'workgroup_lead', 'network_secretary', 'admin'];
         if (!in_array($role, $allowed, true) && empty($user['is_coordinator'])) {
-            throw new RuntimeException("تنها دفتر نماینده، کمیسیون تخصصی و دبیرخانه مجاز به ثبت استعلام نظارتی روی بسته هستند.");
+            throw new RuntimeException("تنها دفتر نماینده، کمیسیون تخصصی و دبیرخانه مجاز به ثبت استعلام نظارتی روی بسته هستند.", 403);
+        }
+
+        $packetId = trim($packetId);
+        if ($packetId === '') {
+            throw new InvalidArgumentException("شناسه بسته سیاستی الزامی است.");
         }
 
         $question = trim($questionText);
@@ -178,9 +184,39 @@ final class SharafParliamentService
             throw new InvalidArgumentException("متن پرسش یا درخواست شفاف‌سازی نماینده الزامی است.");
         }
 
-        $success = $this->packetModel->attachMpQuestion($packetId, $question);
-        if (!$success) {
-            throw new RuntimeException("بسته سیاستی مورد نظر یافت نشد.");
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT id, mp_question_text, status
+                 FROM sharaf_parliament_packets
+                 WHERE id = :id
+                 FOR UPDATE'
+            );
+            $stmt->execute(['id' => $packetId]);
+            $packet = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$packet) {
+                $this->db->rollBack();
+                throw new RuntimeException("بسته سیاستی مورد نظر یافت نشد.", 404);
+            }
+
+            if (trim((string) ($packet['mp_question_text'] ?? '')) !== '') {
+                $this->db->rollBack();
+                throw new RuntimeException("برای این بسته سیاستی پیش‌تر پرسش نظارتی ثبت شده است.", 409);
+            }
+
+            $success = $this->packetModel->attachMpQuestion($packetId, $question);
+            if (!$success) {
+                $this->db->rollBack();
+                throw new RuntimeException("ثبت پرسش نظارتی روی بسته سیاستی انجام نشد.", 500);
+            }
+
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
 
         return [

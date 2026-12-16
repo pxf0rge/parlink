@@ -41,23 +41,61 @@ final class SharafWorkspaceController
         $this->messagesTableEnsured = true;
     }
 
-    public function overview(string $issueId): void
+    /**
+     * Verify issue existence and user membership or privileged administrative role.
+     * Returns the issue row on success, or sends 404/403 and exits.
+     */
+    private function authorizeWorkspaceAccess(string $issueId, array $currentUser): array
     {
-        $currentUser = $this->authMiddleware ? $this->authMiddleware->authenticateOptional() : null;
+        $issueId = trim($issueId);
+        if ($issueId === '') {
+            Response::error('ISSUE_NOT_FOUND', 'مسئله مورد نظر یافت نشد.', 404);
+        }
+
+        $issueStmt = $this->db->prepare(
+            'SELECT id, title_fa, commission_name, expected_output_fa, owner_name_fa
+             FROM sharaf_issues
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $issueStmt->execute(['id' => $issueId]);
+        $issue = $issueStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$issue) {
+            Response::error('ISSUE_NOT_FOUND', 'مسئله مورد نظر یافت نشد.', 404);
+        }
+
+        $userId = (int) ($currentUser['id'] ?? 0);
+        $roleId = (string) ($currentUser['role_id'] ?? '');
+        $privilegedRoles = ['workgroup_lead', 'network_secretary', 'mp_office', 'admin'];
+        $isPrivileged = in_array($roleId, $privilegedRoles, true) || !empty($currentUser['is_coordinator']);
+
+        if (!$isPrivileged) {
+            if ($userId <= 0) {
+                Response::error('FORBIDDEN', 'شما دسترسی به فضای کار این مسئله را ندارید.', 403);
+            }
+            $collabStmt = $this->db->prepare(
+                'SELECT 1 FROM sharaf_collaborations
+                 WHERE issue_id = :issue_id AND user_id = :user_id AND join_status = "accepted"
+                 LIMIT 1'
+            );
+            $collabStmt->execute([
+                'issue_id' => $issueId,
+                'user_id' => $userId,
+            ]);
+            if (!$collabStmt->fetchColumn()) {
+                Response::error('FORBIDDEN', 'شما دسترسی به فضای کار این مسئله را ندارید.', 403);
+            }
+        }
+
+        return $issue;
+    }
+
+    public function overview(string $issueId, array $currentUser): void
+    {
         $currentUserId = isset($currentUser['id']) ? (int) $currentUser['id'] : 0;
 
         try {
-            $issueStmt = $this->db->prepare(
-                'SELECT id, title_fa, commission_name, expected_output_fa, owner_name_fa
-                 FROM sharaf_issues
-                 WHERE id = :id
-                 LIMIT 1'
-            );
-            $issueStmt->execute(['id' => $issueId]);
-            $issue = $issueStmt->fetch(PDO::FETCH_ASSOC);
-            if (!$issue) {
-                Response::error('ISSUE_NOT_FOUND', 'مسئله مورد نظر یافت نشد.', 404);
-            }
+            $issue = $this->authorizeWorkspaceAccess($issueId, $currentUser);
 
             $wgStmt = $this->db->prepare(
                 'SELECT id, issue_id, name_fa, lead_name, target_role, status
@@ -158,13 +196,14 @@ final class SharafWorkspaceController
                 ],
             ]);
         } catch (Throwable $e) {
-            Response::error('WORKSPACE_OVERVIEW_FAILED', $e->getMessage(), 500);
+            Response::error('WORKSPACE_OVERVIEW_FAILED', 'خطا در دریافت اطلاعات فضای کار.', 500);
         }
     }
 
-    public function getMessages(string $issueId): void
+    public function getMessages(string $issueId, array $currentUser): void
     {
         try {
+            $this->authorizeWorkspaceAccess($issueId, $currentUser);
             $this->ensureMessagesTable();
             $stmt = $this->db->prepare(
                 'SELECT id, issue_id, user_id, author_name, author_role, message_text, created_at,
@@ -178,7 +217,7 @@ final class SharafWorkspaceController
 
             Response::success(['data' => $messages]);
         } catch (Throwable $e) {
-            Response::error('MESSAGES_FETCH_FAILED', $e->getMessage(), 500);
+            Response::error('MESSAGES_FETCH_FAILED', 'خطا در دریافت پیام‌ها.', 500);
         }
     }
 
@@ -190,8 +229,15 @@ final class SharafWorkspaceController
         if ($text === '') {
             Response::error('VALIDATION_ERROR', 'متن پیام نمی‌تواند خالی باشد.', 422);
         }
+        if (mb_strlen($text, 'UTF-8') > 2000) {
+            Response::error('VALIDATION_ERROR', 'متن پیام نمی‌تواند بیشتر از ۲۰۰۰ کاراکتر باشد.', 422);
+        }
+        if (isset($body['attachments']) && !is_array($body['attachments'])) {
+            Response::error('VALIDATION_ERROR', 'فرمت پیوست نامعتبر است.', 422);
+        }
 
         try {
+            $this->authorizeWorkspaceAccess($issueId, $currentUser);
             $this->ensureMessagesTable();
             $isSchool = ((string) ($currentUser['role_id'] ?? '')) === 'school';
             $authorName = $isSchool
@@ -227,7 +273,7 @@ final class SharafWorkspaceController
 
             Response::success(['data' => $msg]);
         } catch (Throwable $e) {
-            Response::error('MESSAGE_SEND_FAILED', $e->getMessage(), 500);
+            Response::error('MESSAGE_SEND_FAILED', 'خطا در ارسال پیام.', 500);
         }
     }
 }

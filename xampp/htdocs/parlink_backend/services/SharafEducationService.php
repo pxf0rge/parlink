@@ -198,9 +198,13 @@ final class SharafEducationService
         $feedbacks = $this->feedbackModel->getByRecord($record['id']);
 
         $stage = 1;
-        if (!empty($fields['observation_choice'])) {
-            $stage = empty($fields['idea_text']) ? 2 : 3;
+        if (in_array((string) ($record['status'] ?? ''), ['submitted', 'reviewing', 'revise_requested', 'approved', 'packet_ready'], true) || !empty($fields['idea_text'])) {
+            $stage = 3;
+        } elseif (!empty($fields['observation_choice'])) {
+            $stage = 2;
         }
+
+        $progressPercent = $this->calculateMissionProgress((string) ($record['status'] ?? 'draft'), $stage);
 
         $selectedReward = !empty($observations) ? (int) $observations[0]['points_reward'] : 10;
         if (!empty($fields['observation_choice'])) {
@@ -218,6 +222,7 @@ final class SharafEducationService
             'issue_id' => $record['issue_id'],
             'status' => $record['status'],
             'stage' => $stage,
+            'progress_percent' => $progressPercent,
             'available_observations' => $observations,
             'observation_choice' => $fields['observation_choice'] ?? null,
             'idea_text' => $fields['idea_text'] ?? null,
@@ -237,6 +242,12 @@ final class SharafEducationService
             throw new InvalidArgumentException("انتخاب مشاهده میدانی مدرسه الزامی است.");
         }
 
+        $issueStmt = $this->db->prepare('SELECT 1 FROM sharaf_issues WHERE id = :id LIMIT 1');
+        $issueStmt->execute(['id' => $issueId]);
+        if (!$issueStmt->fetchColumn()) {
+            throw new InvalidArgumentException("مسئله مورد نظر یافت نشد.");
+        }
+
         // Find existing or create new mission record
         $stmt = $this->db->prepare(
             'SELECT * FROM sharaf_records WHERE user_id = :u AND kind = "mission" AND issue_id = :issue ORDER BY created_at DESC LIMIT 1'
@@ -244,11 +255,9 @@ final class SharafEducationService
         $stmt->execute(['u' => $userId, 'issue' => $issueId]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $wasSubmitted = $existing && in_array(
-            (string) ($existing['status'] ?? ''),
-            ['submitted', 'reviewing', 'revise_requested', 'approved', 'packet_ready', 'reviewed'],
-            true
-        );
+        $existingStatus = $existing ? (string) ($existing['status'] ?? 'draft') : '';
+        $submittedStatuses = ['submitted', 'reviewing', 'revise_requested', 'approved', 'packet_ready'];
+        $wasSubmitted = $existing && in_array($existingStatus, $submittedStatuses, true);
 
         $fields = [
             'observation_choice' => $obsChoice,
@@ -258,6 +267,12 @@ final class SharafEducationService
 
         $newStage = $ideaText !== '' ? 3 : 2;
         $status = $newStage === 3 ? 'submitted' : 'draft';
+
+        // Preserve terminal or active-review statuses instead of regressing
+        if ($existing && in_array($existingStatus, ['approved', 'packet_ready', 'reviewing'], true)) {
+            $status = $existingStatus;
+            $newStage = 3;
+        }
 
         if (!$existing) {
             $recordId = $this->recordModel->createRecord(
@@ -299,14 +314,30 @@ final class SharafEducationService
             $this->userModel->awardBadge($userId, 'transparency_watch');
         }
 
+        $progressPercent = $this->calculateMissionProgress($status, $newStage);
+
         return [
             'success' => true,
             'message' => $newStage === 3 ? 'مأموریت شما با موفقیت ثبت شد و به تسهیلگر ارسال گردید.' : 'مشاهده شما ثبت شد. اکنون ایده خود را بنویسید.',
             'record_id' => $recordId,
             'stage' => $newStage,
             'status' => $status,
+            'progress_percent' => $progressPercent,
             'points_awarded' => $pointsAwarded,
         ];
+    }
+
+    private function calculateMissionProgress(string $status, int $stage): int
+    {
+        return match ($status) {
+            'approved', 'packet_ready' => 100,
+            'reviewing' => 85,
+            'submitted' => 75,
+            'revise_requested' => 60,
+            'rejected', 'archived' => 0,
+            'draft' => $stage >= 2 ? 50 : 0,
+            default => $stage >= 3 ? 75 : ($stage === 2 ? 50 : 0),
+        };
     }
 
     public function claimStudentTask(array $user, array $data): array

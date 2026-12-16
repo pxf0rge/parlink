@@ -319,7 +319,7 @@ class SharafApiClient {
   }
 
   Future<List<dynamic>> getWorkspaceMessages(String issueId) async {
-    final res = await _request('GET', '/api/sharaf/workspace/$issueId/messages', requiresAuth: false);
+    final res = await _request('GET', '/api/sharaf/workspace/$issueId/messages', requiresAuth: true);
     return res['data'] as List<dynamic>? ?? [];
   }
 
@@ -508,37 +508,6 @@ class SharafApiClient {
   }
 
   // --- Specialized Studios: AI Policy Assistant (Phase 22) ---
-
-  static const String aiEndpoint = 'https://parlinkapp.ir/ai/';
-  static const String aiAccessToken = 'parlink_sec_16eb2661b4c7e3f192c92cb4e519a8efa10ed61104dfccd7';
-
-  Future<String> askAi(String prompt) async {
-    final uri = Uri.parse(aiEndpoint);
-    try {
-      final response = await _client.post(
-        uri,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
-          'message': prompt,
-          'access_token': aiAccessToken,
-        }),
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-        if (decoded['status'] == 'success' && decoded['response'] != null) {
-          return decoded['response'].toString().trim();
-        }
-      }
-      throw SharafApiException('پاسخ نامعتبر از سرویس هوش مصنوعی');
-    } catch (e) {
-      if (e is SharafApiException) rethrow;
-      throw SharafApiException('خطا در اتصال به هوش مصنوعی: $e');
-    }
-  }
 
   Future<Map<String, dynamic>> generateAiPolicyDraft({
     required String issueId,

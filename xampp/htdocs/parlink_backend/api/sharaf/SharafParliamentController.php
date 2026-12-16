@@ -53,8 +53,16 @@ final class SharafParliamentController
             $result = $this->parliamentService->submitMpInquiry($currentUser, $packetId, $question);
             Response::success($result);
         } catch (Throwable $e) {
-            $status = str_contains($e->getMessage(), 'مجاز') ? 403 : 422;
-            Response::error('MP_INQUIRY_FAILED', $e->getMessage(), $status);
+            $code = (int) $e->getCode();
+            if ($code === 404) {
+                Response::error('PACKET_NOT_FOUND', $e->getMessage(), 404);
+            } elseif ($code === 409) {
+                Response::error('DUPLICATE_MP_QUESTION', $e->getMessage(), 409);
+            } elseif ($code === 403 || str_contains($e->getMessage(), 'مجاز')) {
+                Response::error('FORBIDDEN', $e->getMessage(), 403);
+            } else {
+                Response::error('MP_INQUIRY_FAILED', $e->getMessage(), 422);
+            }
         }
     }
 }

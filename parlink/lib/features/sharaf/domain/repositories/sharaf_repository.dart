@@ -86,7 +86,6 @@ abstract class SharafRepository {
   Future<Map<String, dynamic>> submitMpInquiry(String packetId, String questionText);
 
   // Specialized Studios: AI Policy Assistant (Phase 22)
-  Future<String> askAi(String prompt);
   Future<Map<String, dynamic>> generateAiPolicyDraft({
     required String issueId,
     required int mode,

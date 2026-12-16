@@ -45,12 +45,21 @@ CREATE TABLE IF NOT EXISTS `sharaf_issues` (
     `id` VARCHAR(64) NOT NULL PRIMARY KEY,
     `title_fa` VARCHAR(200) NOT NULL,
     `subtitle_fa` VARCHAR(255) NOT NULL,
+    `summary_fa` TEXT NULL,
     `commission_name` VARCHAR(150) NOT NULL,
     `description_fa` TEXT NOT NULL,
+    `expected_output_fa` VARCHAR(255) NULL,
+    `owner_name_fa` VARCHAR(150) NULL,
+    `visibility_note_fa` VARCHAR(255) NULL,
+    `timeframe_fa` VARCHAR(120) NULL,
+    `skills_json` JSON NULL,
+    `role_reasons_json` JSON NULL,
     `priority_level` ENUM('urgent', 'high', 'normal') NOT NULL DEFAULT 'high',
     `icon` VARCHAR(64) NOT NULL DEFAULT 'target',
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `sort_order` INT NOT NULL DEFAULT 100,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Workgroups Table
@@ -311,6 +320,18 @@ CREATE TABLE IF NOT EXISTS `sharaf_events` (
     `sort_order` INT NOT NULL DEFAULT 0,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 22. User Quest Claims Table (جلوگیری از دریافت تکراری امتیاز مأموریت‌ها)
+CREATE TABLE IF NOT EXISTS `sharaf_user_quests` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `quest_id` VARCHAR(64) NOT NULL,
+    `points_awarded` INT UNSIGNED NOT NULL DEFAULT 0,
+    `claimed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uk_sharaf_user_quest` (`user_id`, `quest_id`),
+    INDEX `idx_suq_user` (`user_id`),
+    CONSTRAINT `fk_sharaf_suq_user` FOREIGN KEY (`user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================================

@@ -1390,8 +1390,8 @@ $router->get('/api/sharaf/records/by-issue/{issue_id}', static fn (array $params
 $router->get('/api/sharaf/records/{id}', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafRecords->detail((string) $params['id'], $user)));
 
 // Section: Workspace Collaboration Messages & Overview
-$router->get('/api/sharaf/workspace/{issue_id}/overview', static fn (array $params) => $sharafWorkspace->overview((string) $params['issue_id']));
-$router->get('/api/sharaf/workspace/{issue_id}/messages', static fn (array $params) => $sharafWorkspace->getMessages((string) $params['issue_id']));
+$router->get('/api/sharaf/workspace/{issue_id}/overview', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkspace->overview((string) $params['issue_id'], $user)));
+$router->get('/api/sharaf/workspace/{issue_id}/messages', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkspace->getMessages((string) $params['issue_id'], $user)));
 $router->post('/api/sharaf/workspace/{issue_id}/messages', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkspace->postMessage((string) $params['issue_id'], $user)));
 
 // Section 4: Reviews & Coordinator Feedback Endpoints (Phase 07)

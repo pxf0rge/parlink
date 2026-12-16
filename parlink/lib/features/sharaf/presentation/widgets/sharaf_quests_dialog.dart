@@ -183,6 +183,7 @@ class _SharafQuestsDialogState extends State<SharafQuestsDialog> {
                 final title = q['title']?.toString() ?? '';
                 final points = q['points'] ?? 10;
                 final isCompleted = q['completed'] == true;
+                final isClaimed = q['claimed'] == true;
                 final questId = q['id']?.toString() ?? 'q_$index';
 
                 return Container(
@@ -230,7 +231,25 @@ class _SharafQuestsDialogState extends State<SharafQuestsDialog> {
                           ),
                         ),
                       ),
-                      if (isCompleted) ...[
+                      if (isClaimed) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCFCE7),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'دریافت‌شده ✓',
+                            style: TextStyle(
+                              fontFamily: 'Vazirmatn',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF166534),
+                            ),
+                          ),
+                        ),
+                      ] else if (isCompleted) ...[
                         const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => _claim(questId),
