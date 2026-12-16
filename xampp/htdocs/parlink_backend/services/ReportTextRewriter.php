@@ -41,11 +41,7 @@ PROMPT;
 
     public function isEnabled(): bool
     {
-        $ai = $this->config['ai'] ?? [];
-        if (($ai['enabled'] ?? true) !== true) {
-            return false;
-        }
-        return trim((string) ($ai['api_key'] ?? '')) !== '';
+        return $this->client->isConfigured();
     }
 
     /**

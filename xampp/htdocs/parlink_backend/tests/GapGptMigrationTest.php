@@ -18,10 +18,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../services/GapGptClient.php';
 require_once __DIR__ . '/../services/SharafAiService.php';
+require_once __DIR__ . '/../services/LawTextRewriter.php';
+require_once __DIR__ . '/../services/ReportTextRewriter.php';
 
 use Parlink\Core\Database;
 use Parlink\Services\GapGptClient;
 use Parlink\Services\SharafAiService;
+use Parlink\Services\LawTextRewriter;
+use Parlink\Services\ReportTextRewriter;
 
 final class GapGptTestFailure extends RuntimeException {}
 
@@ -145,6 +149,8 @@ try {
     $run('SharafAiService: Missing GapGPT key throws explicit error (no fabricated fallback)', function () use ($pdo, $config, $testUserId) {
         $emptyCfg = $config;
         $emptyCfg['ai']['api_key'] = '';
+        putenv('GAPGPT_API_KEY=');
+        unset($_ENV['GAPGPT_API_KEY']);
         $svc = new SharafAiService($pdo, $emptyCfg);
         $threw = false;
         try {
@@ -158,6 +164,75 @@ try {
             $threw = $e->getCode() === 503;
         }
         gAssert($threw, 'Expected RuntimeException (503) instead of fabricated heuristic fallback');
+    });
+
+    $run('SharafAiController: Propagates HTTP 503 AI_SERVICE_UNAVAILABLE when GapGPT unconfigured', function () use ($testUserId) {
+        $script = <<<'PHP'
+namespace Parlink\Utils {
+    final class Request {
+        public static function jsonBody(): array {
+            return ['topic' => 'تست', 'text' => 'متن تست برای ۵۰۳'];
+        }
+    }
+}
+namespace {
+    require 'c:/Parlink/xampp/htdocs/parlink_backend/core/Database.php';
+    require 'c:/Parlink/xampp/htdocs/parlink_backend/core/Response.php';
+    require 'c:/Parlink/xampp/htdocs/parlink_backend/services/GapGptClient.php';
+    require 'c:/Parlink/xampp/htdocs/parlink_backend/services/SharafAiService.php';
+    require 'c:/Parlink/xampp/htdocs/parlink_backend/api/Sharaf/SharafAiController.php';
+    register_shutdown_function(static function (): void {
+        echo "\nHTTP_STATUS=" . http_response_code();
+    });
+    $cfg = require 'c:/Parlink/xampp/htdocs/parlink_backend/config/config.php';
+    $cfg['ai']['api_key'] = '';
+    putenv('GAPGPT_API_KEY=');
+    unset($_ENV['GAPGPT_API_KEY']);
+    $pdo = \Parlink\Core\Database::connection($cfg);
+    $ctrl = new \Parlink\Api\Sharaf\SharafAiController($pdo, $cfg);
+    $ctrl->generate(['id' => (int) $argv[1], 'role_id' => 'academia']);
+}
+PHP;
+        $tmpFile = tempnam(sys_get_temp_dir(), 'p061_');
+        file_put_contents($tmpFile, "<?php\n" . $script);
+        $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($tmpFile) . ' ' . $testUserId;
+        $out = (string) shell_exec($cmd);
+        @unlink($tmpFile);
+        $lines = explode("\n", trim($out));
+        $jsonLine = $lines[0] ?? '';
+        $statusLine = $lines[1] ?? '';
+        $decoded = json_decode($jsonLine, true);
+        gAssert(is_array($decoded) && ($decoded['code'] ?? '') === 'AI_SERVICE_UNAVAILABLE', 'Expected AI_SERVICE_UNAVAILABLE JSON, got: ' . $out);
+        gAssert($statusLine === 'HTTP_STATUS=503', 'Expected HTTP_STATUS=503, got: ' . $statusLine);
+    });
+
+    $run('Rewriters: Centralized GAPGPT_API_KEY env resolution & missing key behavior', function () use ($config) {
+        $emptyCfg = $config;
+        $emptyCfg['ai']['api_key'] = '';
+        putenv('GAPGPT_API_KEY=');
+        unset($_ENV['GAPGPT_API_KEY']);
+
+        $clientMissing = new GapGptClient($emptyCfg);
+        $lawMissing = new LawTextRewriter($emptyCfg, $clientMissing);
+        $repMissing = new ReportTextRewriter($emptyCfg, $clientMissing);
+        gAssert(!$lawMissing->isEnabled(), 'LawTextRewriter must be disabled when key missing');
+        gAssert(!$repMissing->isEnabled(), 'ReportTextRewriter must be disabled when key missing');
+
+        $lawThrew = false;
+        try {
+            $lawMissing->rewrite('عنوان', 'متن قانون');
+        } catch (RuntimeException $e) {
+            $lawThrew = $e->getMessage() === 'AI_NOT_CONFIGURED';
+        }
+        gAssert($lawThrew, 'LawTextRewriter must throw AI_NOT_CONFIGURED when disabled');
+
+        putenv('GAPGPT_API_KEY=sk-env-resolution-test-only');
+        $clientEnv = new GapGptClient($emptyCfg);
+        $lawEnv = new LawTextRewriter($emptyCfg, $clientEnv);
+        $repEnv = new ReportTextRewriter($emptyCfg, $clientEnv);
+        gAssert($lawEnv->isEnabled(), 'LawTextRewriter must detect GAPGPT_API_KEY from env');
+        gAssert($repEnv->isEnabled(), 'ReportTextRewriter must detect GAPGPT_API_KEY from env');
+        putenv('GAPGPT_API_KEY=');
     });
 } finally {
     if ($testUserId > 0) {

@@ -17,6 +17,15 @@ final class GapGptClient
     {
     }
 
+    public function isConfigured(): bool
+    {
+        $ai = $this->config['ai'] ?? [];
+        if (isset($ai['enabled']) && $ai['enabled'] === false) {
+            return false;
+        }
+        return $this->resolveApiKey($ai) !== '';
+    }
+
     /**
      * Complete chat with official GapGPT API.
      *

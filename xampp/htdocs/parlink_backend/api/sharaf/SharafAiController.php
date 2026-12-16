@@ -36,7 +36,15 @@ final class SharafAiController
         } catch (InvalidArgumentException $e) {
             Response::error('AI_VALIDATION_ERROR', $e->getMessage(), 422);
         } catch (Throwable $e) {
-            Response::error('AI_GENERATION_FAILED', $e->getMessage(), 500);
+            $code = (int) $e->getCode();
+            if ($code === 503) {
+                Response::error('AI_SERVICE_UNAVAILABLE', $e->getMessage(), 503);
+            }
+            $status = ($code >= 400 && $code < 600) ? $code : 500;
+            $safeMessage = $status >= 500
+                ? 'خطای داخلی سرویس هوش مصنوعی رخ داد.'
+                : $e->getMessage();
+            Response::error('AI_GENERATION_FAILED', $safeMessage, $status);
         }
     }
 
