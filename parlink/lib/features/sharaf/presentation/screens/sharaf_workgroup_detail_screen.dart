@@ -125,7 +125,7 @@ class _SharafWorkgroupDetailScreenState
     final canManage = state.canManageSelected;
 
     return DefaultTabController(
-      length: canManage ? 3 : 1,
+      length: canManage ? 4 : 2,
       child: Column(
         children: [
           Container(
@@ -238,31 +238,11 @@ class _SharafWorkgroupDetailScreenState
               ],
             ),
           ),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Iconsax.info_circle, size: 16, color: Color(0xFF64748B)),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'رویدادهای کارگروه در سرور ثبت می‌شوند (API خواندن تاریخچه هنوز ارائه نشده است).',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                  ),
-                ),
-              ],
-            ),
-          ),
           TabBar(
             labelColor: const Color(0xFF0A6856),
             unselectedLabelColor: const Color(0xFF64748B),
             indicatorColor: const Color(0xFF0A6856),
+            isScrollable: true,
             tabs: [
               Tab(text: 'اعضا (${state.members.length})'),
               if (canManage)
@@ -271,6 +251,7 @@ class _SharafWorkgroupDetailScreenState
                 Tab(
                   text: 'دعوت‌نامه‌ها (${state.workgroupInvitations.length})',
                 ),
+              Tab(text: 'تاریخچه (${state.activity.length})'),
             ],
           ),
           Expanded(
@@ -279,11 +260,82 @@ class _SharafWorkgroupDetailScreenState
                 _buildMembersTab(wg, state),
                 if (canManage) _buildApplicationsTab(wg, state),
                 if (canManage) _buildInvitationsTab(wg, state),
+                _buildActivityTab(wg, state),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildActivityTab(
+    SharafWorkgroupModel wg,
+    SharafWorkgroupState state,
+  ) {
+    if (state.activity.isEmpty) {
+      return const Center(
+        child: Text(
+          'هنوز رویدادی برای این کارگروه ثبت نشده یا دسترسی به تاریخچه فقط برای اعضای فعال مجاز است.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: state.activity.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (_, idx) {
+        final item = state.activity[idx];
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Iconsax.clock, size: 18, color: Color(0xFF0A6856)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.eventLabel,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'انجام‌دهنده: ${item.actorName ?? 'سیستم'}'
+                      '${item.targetName != null ? ' · کاربر هدف: ${item.targetName}' : ''}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                    if (item.createdAt.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        item.createdAt,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF94A3B8),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

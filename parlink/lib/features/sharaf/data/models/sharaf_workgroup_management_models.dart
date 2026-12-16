@@ -235,3 +235,87 @@ class SharafWorkgroupMemberModel {
     'job_title': jobTitle,
   };
 }
+
+class SharafWorkgroupActivityModel {
+  final int id;
+  final int workgroupId;
+  final int? actorUserId;
+  final String? actorName;
+  final String eventType;
+  final int? targetUserId;
+  final String? targetName;
+  final Map<String, dynamic> metadata;
+  final String createdAt;
+
+  const SharafWorkgroupActivityModel({
+    required this.id,
+    required this.workgroupId,
+    this.actorUserId,
+    this.actorName,
+    required this.eventType,
+    this.targetUserId,
+    this.targetName,
+    this.metadata = const {},
+    this.createdAt = '',
+  });
+
+  String get eventLabel {
+    switch (eventType) {
+      case 'workgroup_updated':
+        return 'ویرایش مشخصات کارگروه';
+      case 'workgroup_archived':
+        return 'بایگانی کارگروه';
+      case 'workgroup_reactivated':
+        return 'فعال‌سازی مجدد کارگروه';
+      case 'application_submitted':
+        return 'ثبت درخواست عضویت';
+      case 'application_approved':
+        return 'تأیید درخواست عضویت';
+      case 'application_rejected':
+        return 'رد درخواست عضویت';
+      case 'application_cancelled':
+        return 'لغو درخواست عضویت';
+      case 'invitation_created':
+        return 'ارسال دعوت‌نامه';
+      case 'invitation_accepted':
+        return 'پذیرش دعوت‌نامه';
+      case 'invitation_declined':
+        return 'رد دعوت‌نامه';
+      case 'invitation_expired':
+        return 'انقضای دعوت‌نامه';
+      case 'invitation_revoked':
+        return 'لغو دعوت‌نامه';
+      case 'member_role_changed':
+        return 'تغییر نقش عضو';
+      case 'member_suspended':
+        return 'تعلیق عضو';
+      case 'member_restored':
+        return 'رفع تعلیق عضو';
+      case 'member_removed':
+        return 'حذف عضو';
+      case 'member_left':
+        return 'خروج داوطلبانه عضو';
+      case 'leadership_transferred':
+        return 'انتقال سرگروهی';
+      default:
+        return eventType;
+    }
+  }
+
+  factory SharafWorkgroupActivityModel.fromJson(Map<String, dynamic> json) {
+    final rawMeta = json['metadata'];
+    return SharafWorkgroupActivityModel(
+      id: _parseInt(json['id']),
+      workgroupId: _parseInt(json['workgroup_id']),
+      actorUserId: _parseNullableInt(json['actor_user_id']),
+      actorName: json['actor_name']?.toString(),
+      eventType: json['event_type']?.toString() ?? '',
+      targetUserId: _parseNullableInt(json['target_user_id']),
+      targetName: json['target_name']?.toString(),
+      metadata: rawMeta is Map<String, dynamic>
+          ? rawMeta
+          : (rawMeta is Map ? Map<String, dynamic>.from(rawMeta) : const {}),
+      createdAt: json['created_at']?.toString() ?? '',
+    );
+  }
+}

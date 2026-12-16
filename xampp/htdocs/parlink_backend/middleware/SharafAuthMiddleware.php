@@ -10,6 +10,7 @@ use Parlink\Core\Response;
 use Parlink\Utils\Request;
 use Parlink\Utils\Jwt;
 use Parlink\Models\SharafUser;
+use Parlink\Models\User;
 
 final class SharafAuthMiddleware
 {
@@ -63,7 +64,7 @@ final class SharafAuthMiddleware
             Response::error('INVALID_TOKEN', 'اطلاعات کاربری توکن نامعتبر است.', 401);
         }
 
-        $user = $this->resolveSharafUser($payload);
+        $user = $this->resolveSharafUser($payload, $token);
         if (!$user) {
             Response::error('USER_NOT_FOUND', 'حساب کاربری مورد نظر یافت نشد.', 401);
         }
@@ -79,7 +80,7 @@ final class SharafAuthMiddleware
      * اما توکن اصلی پارلینک شناسه کاربر (users.id) را. هر دو با همان کلید امضا می‌شوند،
      * پس بر اساس نوع توکن مسیر درست انتخاب می‌شود.
      */
-    private function resolveSharafUser(array $payload): ?array
+    private function resolveSharafUser(array $payload, ?string $rawToken = null): ?array
     {
         $userId = (int) ($payload['sub'] ?? 0);
         if ($userId <= 0) {
@@ -89,9 +90,35 @@ final class SharafAuthMiddleware
         $userModel = new SharafUser($this->db);
         $isMainAppToken = ($payload['type'] ?? '') === 'access';
 
-        return $isMainAppToken
+        $sharafUser = $isMainAppToken
             ? $userModel->findByMainUserId($userId)
             : $userModel->findById($userId);
+
+        if ($sharafUser !== null) {
+            return $sharafUser;
+        }
+
+        // Verified Admin Panel fallback: only when main access token belongs to an active DB admin.
+        if ($isMainAppToken && $rawToken !== null && $rawToken !== '') {
+            $mainUser = (new User($this->db))->findById($userId);
+            if (
+                $mainUser !== null
+                && (int) ($mainUser['is_active'] ?? 1) === 1
+                && (string) ($mainUser['role'] ?? '') === 'admin'
+            ) {
+                $fullName = trim((string) (($mainUser['first_name'] ?? '') . ' ' . ($mainUser['last_name'] ?? '')));
+                return [
+                    'id' => 0,
+                    'main_user_id' => (int) $mainUser['id'],
+                    'role_id' => 'admin',
+                    'is_admin_panel_actor' => true,
+                    'full_name' => $fullName !== '' ? $fullName : 'مدیر سیستم',
+                    'is_active' => 1,
+                ];
+            }
+        }
+
+        return null;
     }
 
     public function authenticateOptional(): ?array
@@ -105,7 +132,7 @@ final class SharafAuthMiddleware
 
         try {
             $payload = Jwt::decode($token, $secret);
-            return $this->resolveSharafUser($payload);
+            return $this->resolveSharafUser($payload, $token);
         } catch (\Throwable) {
             return null;
         }

@@ -8,10 +8,8 @@ import 'package:parlink/features/sharaf/data/models/sharaf_record_model.dart';
 
 abstract class SharafRepository {
   Future<void> sendOtp(String phone);
-  Future<({String token, SharafUserModel? user, bool needsOnboarding})> verifyOtp(
-    String phone,
-    String code,
-  );
+  Future<({String token, SharafUserModel? user, bool needsOnboarding})>
+  verifyOtp(String phone, String code);
   Future<SharafUserModel> onboard({
     required String fullName,
     required String roleId,
@@ -29,14 +27,21 @@ abstract class SharafRepository {
   Future<List<Map<String, dynamic>>> getEvents({String? issueId});
 
   // Issues & Invitations
-  Future<({
-    SharafIssueModel issue,
-    List<SharafWorkgroupModel> workgroups,
-    List<SharafInvitationModel> invitations,
-    String? userJoinStatus,
-  })> getIssueDetail(String issueId);
+  Future<
+    ({
+      SharafIssueModel issue,
+      List<SharafWorkgroupModel> workgroups,
+      List<SharafInvitationModel> invitations,
+      String? userJoinStatus,
+    })
+  >
+  getIssueDetail(String issueId);
 
-  Future<void> applyToIssue(String issueId, {int? invitationId, bool claimedTask = false});
+  Future<void> applyToIssue(
+    String issueId, {
+    int? invitationId,
+    bool claimedTask = false,
+  });
   Future<void> respondInvitation(int invitationId, String action);
 
   // Records & Workspace
@@ -62,11 +67,17 @@ abstract class SharafRepository {
   Future<SharafRecordModel> getRecordDetail(String recordId);
   Future<Map<String, dynamic>> getWorkspaceOverview(String issueId);
   Future<List<Map<String, dynamic>>> getWorkspaceMessages(String issueId);
-  Future<Map<String, dynamic>> sendWorkspaceMessage(String issueId, String message);
+  Future<Map<String, dynamic>> sendWorkspaceMessage(
+    String issueId,
+    String message,
+  );
 
   // Specialized Studios: Education (Phase 20)
   Future<Map<String, dynamic>> getCurrentMission();
-  Future<Map<String, dynamic>> progressMission(int stage, {Map<String, dynamic>? data});
+  Future<Map<String, dynamic>> progressMission(
+    int stage, {
+    Map<String, dynamic>? data,
+  });
   Future<Map<String, dynamic>> getStudentTasks();
   Future<Map<String, dynamic>> claimStudentTask(int taskId);
 
@@ -80,11 +91,18 @@ abstract class SharafRepository {
     List<String>? tags,
   });
   Future<Map<String, dynamic>> getPresskit(String issueId);
-  Future<void> submitMediaInquiry(String issueId, String questions, {String? targetMinistry});
+  Future<void> submitMediaInquiry(
+    String issueId,
+    String questions, {
+    String? targetMinistry,
+  });
 
   // Specialized Studios: Parliament Pipeline (Phase 21)
   Future<Map<String, dynamic>> getParliamentPipeline(String issueId);
-  Future<Map<String, dynamic>> submitMpInquiry(String packetId, String questionText);
+  Future<Map<String, dynamic>> submitMpInquiry(
+    String packetId,
+    String questionText,
+  );
 
   // Specialized Studios: AI Policy Assistant (Phase 22)
   Future<Map<String, dynamic>> generateAiPolicyDraft({
@@ -127,17 +145,34 @@ abstract class SharafRepository {
   // Workgroup Management (P1.1 - P1.4)
   Future<List<SharafWorkgroupModel>> getWorkgroups();
   Future<SharafWorkgroupModel> getWorkgroupDetail(int workgroupId);
-  Future<SharafWorkgroupModel> updateWorkgroup(int workgroupId, {String? nameFa, String? targetRole});
+  Future<SharafWorkgroupModel> updateWorkgroup(
+    int workgroupId, {
+    String? nameFa,
+    String? targetRole,
+  });
   Future<SharafWorkgroupModel> archiveWorkgroup(int workgroupId);
   Future<SharafWorkgroupModel> reactivateWorkgroup(int workgroupId);
 
-  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(int workgroupId, {String? message});
+  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(
+    int workgroupId, {
+    String? message,
+  });
   Future<List<SharafWorkgroupApplicationModel>> getMyWorkgroupApplications();
-  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(int workgroupId, {String status = 'pending'});
-  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(int applicationId);
-  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(int applicationId);
+  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(
+    int workgroupId, {
+    String status = 'pending',
+  });
+  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(
+    int applicationId,
+  );
+  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(
+    int applicationId,
+  );
   Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId);
-  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(int applicationId, {String? rejectionReason});
+  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(
+    int applicationId, {
+    String? rejectionReason,
+  });
 
   Future<SharafWorkgroupInvitationModel> createWorkgroupInvitation(
     int workgroupId, {
@@ -146,19 +181,62 @@ abstract class SharafRepository {
     String? message,
     int expiresInDays = 7,
   });
-  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'});
-  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({String? status});
-  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(int invitationId);
+  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(
+    int workgroupId, {
+    String status = 'pending',
+  });
+  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({
+    String? status,
+  });
+  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(
+    int invitationId,
+  );
   Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId);
-  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(int invitationId);
-  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(int invitationId);
+  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(
+    int invitationId,
+  );
+  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(
+    int invitationId,
+  );
 
-  Future<List<SharafWorkgroupMemberModel>> getWorkgroupMembers(int workgroupId, {String status = 'active', int page = 1, int limit = 20});
-  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(int workgroupId, int userId);
-  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(int workgroupId, int userId, String role);
-  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(int workgroupId, int userId, {String? reason});
-  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(int workgroupId, int userId);
-  Future<void> removeWorkgroupMember(int workgroupId, int userId, {String? reason});
+  Future<List<SharafWorkgroupMemberModel>> getWorkgroupMembers(
+    int workgroupId, {
+    String status = 'active',
+    int page = 1,
+    int limit = 20,
+  });
+  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(
+    int workgroupId,
+    int userId,
+  );
+  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(
+    int workgroupId,
+    int userId,
+    String role,
+  );
+  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  });
+  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(
+    int workgroupId,
+    int userId,
+  );
+  Future<void> removeWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  });
   Future<void> leaveWorkgroup(int workgroupId);
-  Future<SharafWorkgroupModel> transferWorkgroupLeadership(int workgroupId, int targetUserId);
+  Future<SharafWorkgroupModel> transferWorkgroupLeadership(
+    int workgroupId,
+    int targetUserId,
+  );
+  Future<List<SharafWorkgroupActivityModel>> getWorkgroupActivity(
+    int workgroupId, {
+    String? eventType,
+    int page = 1,
+    int limit = 20,
+  });
 }

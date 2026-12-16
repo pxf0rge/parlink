@@ -58,10 +58,7 @@ final class SharafWorkgroupManagementService
 
     public function updateWorkgroup(array $currentUser, int $workgroupId, array $body): array
     {
-        $actorId = (int) ($currentUser['id'] ?? 0);
-        if ($actorId <= 0) {
-            throw new RuntimeException('کاربر احراز هویت نشده است.', 401);
-        }
+        $actorId = $this->assertAuthenticatedActor($currentUser);
 
         $this->db->beginTransaction();
         try {
@@ -638,6 +635,107 @@ final class SharafWorkgroupManagementService
         $stmt->execute(['id' => $workgroupId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
+    }
+
+    public function listActivity(array $currentUser, int $workgroupId, array $query = []): array
+    {
+        $this->assertAuthenticatedActor($currentUser);
+
+        $wg = $this->fetchWorkgroup($workgroupId);
+        if (!$wg) {
+            throw new RuntimeException('کارگروه مورد نظر یافت نشد.', 404);
+        }
+
+        $isManager = $this->canManage($wg, $currentUser);
+        if (!$isManager) {
+            $this->assertIsActiveMember($workgroupId, (int) ($currentUser['id'] ?? 0));
+        }
+
+        $eventType = trim((string) ($query['event_type'] ?? ''));
+        if ($eventType !== '' && !preg_match('/^[a-z0-9_]{1,64}$/', $eventType)) {
+            throw new InvalidArgumentException('نوع رویداد فیلتر نامعتبر است.');
+        }
+
+        $page = max(1, (int) ($query['page'] ?? 1));
+        $limit = min(100, max(1, (int) ($query['limit'] ?? 20)));
+        $offset = ($page - 1) * $limit;
+
+        $where = ['l.workgroup_id = :w'];
+        $params = ['w' => $workgroupId];
+        if ($eventType !== '') {
+            $where[] = 'l.event_type = :et';
+            $params['et'] = $eventType;
+        }
+        $whereSql = implode(' AND ', $where);
+
+        $countStmt = $this->db->prepare("SELECT COUNT(*) FROM sharaf_workgroup_activity_log l WHERE {$whereSql}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $sql = "SELECT l.id, l.workgroup_id, l.actor_user_id, l.event_type, l.target_user_id,
+                       l.metadata_json, l.created_at,
+                       au.full_name AS actor_name,
+                       tu.full_name AS target_name
+                FROM sharaf_workgroup_activity_log l
+                LEFT JOIN sharaf_users au ON au.id = l.actor_user_id
+                LEFT JOIN sharaf_users tu ON tu.id = l.target_user_id
+                WHERE {$whereSql}
+                ORDER BY l.created_at DESC, l.id DESC
+                LIMIT {$limit} OFFSET {$offset}";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $items = [];
+        foreach ($rows as $row) {
+            $meta = [];
+            if (!empty($row['metadata_json'])) {
+                $decoded = json_decode((string) $row['metadata_json'], true);
+                if (is_array($decoded)) {
+                    $meta = $decoded;
+                }
+            }
+
+            $actorName = $row['actor_name'] ?? null;
+            if ($actorName === null && isset($meta['admin_user_id'])) {
+                $actorName = 'مدیر سیستم';
+            }
+
+            $items[] = [
+                'id' => (int) $row['id'],
+                'workgroup_id' => (int) $row['workgroup_id'],
+                'actor_user_id' => $row['actor_user_id'] !== null ? (int) $row['actor_user_id'] : null,
+                'actor_name' => $actorName,
+                'event_type' => (string) $row['event_type'],
+                'target_user_id' => $row['target_user_id'] !== null ? (int) $row['target_user_id'] : null,
+                'target_name' => $row['target_name'] ?? null,
+                'metadata' => $meta,
+                'created_at' => (string) $row['created_at'],
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+        ];
+    }
+
+    private function assertAuthenticatedActor(array $currentUser): int
+    {
+        $actorId = (int) ($currentUser['id'] ?? 0);
+        if ($actorId > 0) {
+            return $actorId;
+        }
+        if (
+            !empty($currentUser['is_admin_panel_actor'])
+            && (int) ($currentUser['main_user_id'] ?? 0) > 0
+            && (string) ($currentUser['role_id'] ?? '') === 'admin'
+        ) {
+            return 0;
+        }
+        throw new RuntimeException('کاربر احراز هویت نشده است.', 401);
     }
 
     private function logActivity(int $workgroupId, int $actorUserId, string $eventType, ?int $targetUserId, array $metadata): void

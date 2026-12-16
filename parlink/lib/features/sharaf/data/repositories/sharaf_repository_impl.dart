@@ -16,7 +16,7 @@ class SharafRepositoryImpl implements SharafRepository {
   static const String _loggedOutKey = 'sharaf_logged_out';
 
   SharafRepositoryImpl({SharafApiClient? apiClient})
-      : _apiClient = apiClient ?? SharafApiClient();
+    : _apiClient = apiClient ?? SharafApiClient();
 
   @override
   Future<void> sendOtp(String phone) async {
@@ -24,10 +24,8 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<({String token, SharafUserModel? user, bool needsOnboarding})> verifyOtp(
-    String phone,
-    String code,
-  ) async {
+  Future<({String token, SharafUserModel? user, bool needsOnboarding})>
+  verifyOtp(String phone, String code) async {
     final res = await _apiClient.verifyOtp(phone, code);
     final token = res['token']?.toString() ?? '';
     final needsOnboarding = res['needs_onboarding'] == true;
@@ -101,9 +99,14 @@ class SharafRepositoryImpl implements SharafRepository {
     return null;
   }
 
-  SharafUserModel _userFromMainSession(Map<String, dynamic> decoded, String roleId) {
+  SharafUserModel _userFromMainSession(
+    Map<String, dynamic> decoded,
+    String roleId,
+  ) {
     final rawId = decoded['id'];
-    final parsedId = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '0') ?? 0;
+    final parsedId = rawId is int
+        ? rawId
+        : int.tryParse(rawId?.toString() ?? '0') ?? 0;
     final first = decoded['firstName']?.toString() ?? '';
     final last = decoded['lastName']?.toString() ?? '';
     final composedName = '$first $last'.trim();
@@ -116,7 +119,8 @@ class SharafRepositoryImpl implements SharafRepository {
       organization: decoded['organization']?.toString(),
       title: decoded['jobTitle']?.toString(),
       expertiseArea: decoded['focusArea']?.toString(),
-      avatarUrl: decoded['avatarUrl']?.toString() ?? decoded['avatar_url']?.toString(),
+      avatarUrl:
+          decoded['avatarUrl']?.toString() ?? decoded['avatar_url']?.toString(),
     );
   }
 
@@ -164,14 +168,19 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<({
-    SharafIssueModel issue,
-    List<SharafWorkgroupModel> workgroups,
-    List<SharafInvitationModel> invitations,
-    String? userJoinStatus,
-  })> getIssueDetail(String issueId) async {
+  Future<
+    ({
+      SharafIssueModel issue,
+      List<SharafWorkgroupModel> workgroups,
+      List<SharafInvitationModel> invitations,
+      String? userJoinStatus,
+    })
+  >
+  getIssueDetail(String issueId) async {
     final res = await _apiClient.getIssueDetail(issueId);
-    final issue = SharafIssueModel.fromJson(res['issue'] as Map<String, dynamic>? ?? {});
+    final issue = SharafIssueModel.fromJson(
+      res['issue'] as Map<String, dynamic>? ?? {},
+    );
     final rawWg = res['workgroups'] as List<dynamic>? ?? [];
     final workgroups = rawWg
         .whereType<Map<String, dynamic>>()
@@ -195,8 +204,16 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<void> applyToIssue(String issueId, {int? invitationId, bool claimedTask = false}) async {
-    await _apiClient.applyToIssue(issueId, invitationId: invitationId, claimedTask: claimedTask);
+  Future<void> applyToIssue(
+    String issueId, {
+    int? invitationId,
+    bool claimedTask = false,
+  }) async {
+    await _apiClient.applyToIssue(
+      issueId,
+      invitationId: invitationId,
+      claimedTask: claimedTask,
+    );
   }
 
   @override
@@ -281,13 +298,21 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getWorkspaceMessages(String issueId) async {
+  Future<List<Map<String, dynamic>>> getWorkspaceMessages(
+    String issueId,
+  ) async {
     final list = await _apiClient.getWorkspaceMessages(issueId);
-    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return list
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   @override
-  Future<Map<String, dynamic>> sendWorkspaceMessage(String issueId, String message) async {
+  Future<Map<String, dynamic>> sendWorkspaceMessage(
+    String issueId,
+    String message,
+  ) async {
     return _apiClient.sendWorkspaceMessage(issueId, message);
   }
 
@@ -298,15 +323,19 @@ class SharafRepositoryImpl implements SharafRepository {
       final list = <SharafNoticeModel>[];
       for (final item in invitations) {
         if (item is Map<String, dynamic>) {
-          list.add(SharafNoticeModel(
-            id: 'inv_${item['id']}',
-            title: item['title_fa']?.toString() ?? 'دعوت‌نامه رسمی کارگروه',
-            body: item['task_description_fa']?.toString() ?? '',
-            type: 'invitation',
-            issueId: item['issue_id']?.toString(),
-            issueTitle: item['issue_title']?.toString(),
-            createdAt: DateTime.tryParse(item['created_at']?.toString() ?? '') ?? DateTime.now(),
-          ));
+          list.add(
+            SharafNoticeModel(
+              id: 'inv_${item['id']}',
+              title: item['title_fa']?.toString() ?? 'دعوت‌نامه رسمی کارگروه',
+              body: item['task_description_fa']?.toString() ?? '',
+              type: 'invitation',
+              issueId: item['issue_id']?.toString(),
+              issueTitle: item['issue_title']?.toString(),
+              createdAt:
+                  DateTime.tryParse(item['created_at']?.toString() ?? '') ??
+                  DateTime.now(),
+            ),
+          );
         }
       }
       return list;
@@ -337,7 +366,10 @@ class SharafRepositoryImpl implements SharafRepository {
   Future<List<Map<String, dynamic>>> getEvents({String? issueId}) async {
     try {
       final list = await _apiClient.getEvents(issueId: issueId);
-      return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      return list
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
     } catch (_) {
       return [];
     }
@@ -351,7 +383,10 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> progressMission(int stage, {Map<String, dynamic>? data}) async {
+  Future<Map<String, dynamic>> progressMission(
+    int stage, {
+    Map<String, dynamic>? data,
+  }) async {
     return _apiClient.progressMission(stage, data: data);
   }
 
@@ -368,7 +403,10 @@ class SharafRepositoryImpl implements SharafRepository {
   @override
   Future<List<Map<String, dynamic>>> getFieldBoard({String? province}) async {
     final list = await _apiClient.getFieldBoard(province: province);
-    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return list
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   @override
@@ -394,8 +432,16 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<void> submitMediaInquiry(String issueId, String questions, {String? targetMinistry}) async {
-    await _apiClient.submitMediaInquiry(issueId, questions, targetMinistry: targetMinistry);
+  Future<void> submitMediaInquiry(
+    String issueId,
+    String questions, {
+    String? targetMinistry,
+  }) async {
+    await _apiClient.submitMediaInquiry(
+      issueId,
+      questions,
+      targetMinistry: targetMinistry,
+    );
   }
 
   @override
@@ -404,7 +450,10 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> submitMpInquiry(String packetId, String questionText) async {
+  Future<Map<String, dynamic>> submitMpInquiry(
+    String packetId,
+    String questionText,
+  ) async {
     return _apiClient.submitMpInquiry(packetId, questionText);
   }
 
@@ -426,7 +475,10 @@ class SharafRepositoryImpl implements SharafRepository {
   @override
   Future<List<Map<String, dynamic>>> getSavedAiDrafts() async {
     final list = await _apiClient.getSavedAiDrafts();
-    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return list
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   @override
@@ -504,7 +556,8 @@ class SharafRepositoryImpl implements SharafRepository {
   @override
   Future<String> uploadFile(List<int> bytes, String filename) async {
     final res = await _apiClient.uploadFile(bytes, filename);
-    final url = (res['data'] is Map<String, dynamic> && res['data']['url'] != null)
+    final url =
+        (res['data'] is Map<String, dynamic> && res['data']['url'] != null)
         ? res['data']['url'].toString().trim()
         : (res['url']?.toString().trim() ?? '');
     if (url.isEmpty) {
@@ -536,8 +589,16 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<SharafWorkgroupModel> updateWorkgroup(int workgroupId, {String? nameFa, String? targetRole}) async {
-    final map = await _apiClient.updateWorkgroup(workgroupId, nameFa: nameFa, targetRole: targetRole);
+  Future<SharafWorkgroupModel> updateWorkgroup(
+    int workgroupId, {
+    String? nameFa,
+    String? targetRole,
+  }) async {
+    final map = await _apiClient.updateWorkgroup(
+      workgroupId,
+      nameFa: nameFa,
+      targetRole: targetRole,
+    );
     return SharafWorkgroupModel.fromJson(map);
   }
 
@@ -554,49 +615,82 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(int workgroupId, {String? message}) async {
-    final map = await _apiClient.applyToWorkgroup(workgroupId, message: message);
+  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(
+    int workgroupId, {
+    String? message,
+  }) async {
+    final map = await _apiClient.applyToWorkgroup(
+      workgroupId,
+      message: message,
+    );
     return SharafWorkgroupApplicationModel.fromJson(map);
   }
 
   @override
-  Future<List<SharafWorkgroupApplicationModel>> getMyWorkgroupApplications() async {
+  Future<List<SharafWorkgroupApplicationModel>>
+  getMyWorkgroupApplications() async {
     final list = await _apiClient.getMyWorkgroupApplications();
     return list
         .whereType<Map>()
-        .map((e) => SharafWorkgroupApplicationModel.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => SharafWorkgroupApplicationModel.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
         .toList();
   }
 
   @override
-  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(int workgroupId, {String status = 'pending'}) async {
-    final list = await _apiClient.getWorkgroupApplications(workgroupId, status: status);
+  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(
+    int workgroupId, {
+    String status = 'pending',
+  }) async {
+    final list = await _apiClient.getWorkgroupApplications(
+      workgroupId,
+      status: status,
+    );
     return list
         .whereType<Map>()
-        .map((e) => SharafWorkgroupApplicationModel.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => SharafWorkgroupApplicationModel.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
         .toList();
   }
 
   @override
-  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(int applicationId) async {
+  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(
+    int applicationId,
+  ) async {
     final map = await _apiClient.getWorkgroupApplicationDetail(applicationId);
     return SharafWorkgroupApplicationModel.fromJson(map);
   }
 
   @override
-  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(int applicationId) async {
+  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(
+    int applicationId,
+  ) async {
     final map = await _apiClient.cancelWorkgroupApplication(applicationId);
     return SharafWorkgroupApplicationModel.fromJson(map);
   }
 
   @override
-  Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId) async {
+  Future<Map<String, dynamic>> approveWorkgroupApplication(
+    int applicationId,
+  ) async {
     return _apiClient.approveWorkgroupApplication(applicationId);
   }
 
   @override
-  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(int applicationId, {String? rejectionReason}) async {
-    final map = await _apiClient.rejectWorkgroupApplication(applicationId, rejectionReason: rejectionReason);
+  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(
+    int applicationId, {
+    String? rejectionReason,
+  }) async {
+    final map = await _apiClient.rejectWorkgroupApplication(
+      applicationId,
+      rejectionReason: rejectionReason,
+    );
     return SharafWorkgroupApplicationModel.fromJson(map);
   }
 
@@ -619,42 +713,66 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'}) async {
-    final list = await _apiClient.getWorkgroupInvitations(workgroupId, status: status);
+  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(
+    int workgroupId, {
+    String status = 'pending',
+  }) async {
+    final list = await _apiClient.getWorkgroupInvitations(
+      workgroupId,
+      status: status,
+    );
     return list
         .whereType<Map>()
-        .map((e) => SharafWorkgroupInvitationModel.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => SharafWorkgroupInvitationModel.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
         .toList();
   }
 
   @override
-  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({String? status}) async {
+  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({
+    String? status,
+  }) async {
     final list = await _apiClient.getMyWorkgroupInvitations(status: status);
     return list
         .whereType<Map>()
-        .map((e) => SharafWorkgroupInvitationModel.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => SharafWorkgroupInvitationModel.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
         .toList();
   }
 
   @override
-  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(int invitationId) async {
+  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(
+    int invitationId,
+  ) async {
     final map = await _apiClient.getWorkgroupInvitationDetail(invitationId);
     return SharafWorkgroupInvitationModel.fromJson(map);
   }
 
   @override
-  Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId) async {
+  Future<Map<String, dynamic>> acceptWorkgroupInvitation(
+    int invitationId,
+  ) async {
     return _apiClient.acceptWorkgroupInvitation(invitationId);
   }
 
   @override
-  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(int invitationId) async {
+  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(
+    int invitationId,
+  ) async {
     final map = await _apiClient.declineWorkgroupInvitation(invitationId);
     return SharafWorkgroupInvitationModel.fromJson(map);
   }
 
   @override
-  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(int invitationId) async {
+  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(
+    int invitationId,
+  ) async {
     final map = await _apiClient.revokeWorkgroupInvitation(invitationId);
     return SharafWorkgroupInvitationModel.fromJson(map);
   }
@@ -666,39 +784,73 @@ class SharafRepositoryImpl implements SharafRepository {
     int page = 1,
     int limit = 20,
   }) async {
-    final list = await _apiClient.getWorkgroupMembers(workgroupId, status: status, page: page, limit: limit);
+    final list = await _apiClient.getWorkgroupMembers(
+      workgroupId,
+      status: status,
+      page: page,
+      limit: limit,
+    );
     return list
         .whereType<Map>()
-        .map((e) => SharafWorkgroupMemberModel.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) =>
+              SharafWorkgroupMemberModel.fromJson(Map<String, dynamic>.from(e)),
+        )
         .toList();
   }
 
   @override
-  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(int workgroupId, int userId) async {
+  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(
+    int workgroupId,
+    int userId,
+  ) async {
     final map = await _apiClient.getWorkgroupMemberDetail(workgroupId, userId);
     return SharafWorkgroupMemberModel.fromJson(map);
   }
 
   @override
-  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(int workgroupId, int userId, String role) async {
-    final map = await _apiClient.changeWorkgroupMemberRole(workgroupId, userId, role);
+  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(
+    int workgroupId,
+    int userId,
+    String role,
+  ) async {
+    final map = await _apiClient.changeWorkgroupMemberRole(
+      workgroupId,
+      userId,
+      role,
+    );
     return SharafWorkgroupMemberModel.fromJson(map);
   }
 
   @override
-  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
-    final map = await _apiClient.suspendWorkgroupMember(workgroupId, userId, reason: reason);
+  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  }) async {
+    final map = await _apiClient.suspendWorkgroupMember(
+      workgroupId,
+      userId,
+      reason: reason,
+    );
     return SharafWorkgroupMemberModel.fromJson(map);
   }
 
   @override
-  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(int workgroupId, int userId) async {
+  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(
+    int workgroupId,
+    int userId,
+  ) async {
     final map = await _apiClient.restoreWorkgroupMember(workgroupId, userId);
     return SharafWorkgroupMemberModel.fromJson(map);
   }
 
   @override
-  Future<void> removeWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+  Future<void> removeWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  }) async {
     await _apiClient.removeWorkgroupMember(workgroupId, userId, reason: reason);
   }
 
@@ -708,9 +860,38 @@ class SharafRepositoryImpl implements SharafRepository {
   }
 
   @override
-  Future<SharafWorkgroupModel> transferWorkgroupLeadership(int workgroupId, int targetUserId) async {
-    final map = await _apiClient.transferWorkgroupLeadership(workgroupId, targetUserId);
+  Future<SharafWorkgroupModel> transferWorkgroupLeadership(
+    int workgroupId,
+    int targetUserId,
+  ) async {
+    final map = await _apiClient.transferWorkgroupLeadership(
+      workgroupId,
+      targetUserId,
+    );
     return SharafWorkgroupModel.fromJson(map);
+  }
+
+  @override
+  Future<List<SharafWorkgroupActivityModel>> getWorkgroupActivity(
+    int workgroupId, {
+    String? eventType,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final list = await _apiClient.getWorkgroupActivity(
+      workgroupId,
+      eventType: eventType,
+      page: page,
+      limit: limit,
+    );
+    return list
+        .whereType<Map>()
+        .map(
+          (e) => SharafWorkgroupActivityModel.fromJson(
+            Map<String, dynamic>.from(e),
+          ),
+        )
+        .toList();
   }
 
   Future<void> _cacheUser(SharafUserModel user) async {

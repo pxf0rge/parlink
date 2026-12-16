@@ -38,6 +38,11 @@
     invitationsStatus: 'pending',
     loadingInvitations: false,
     invitationsError: null,
+    activity: [],
+    activityMeta: { page: 1, limit: 20, total: 0 },
+    activityEventType: '',
+    loadingActivity: false,
+    activityError: null,
     mutating: false,
   };
 
@@ -315,7 +320,62 @@
     if (state.detailTab === 'members') return loadMembers();
     if (state.detailTab === 'applications') return loadApplications();
     if (state.detailTab === 'invitations') return loadInvitations();
-    if (state.detailTab === 'leadership') return loadMembersForLeadership();
+    if (state.detailTab === 'leadership') {
+      await loadMembersForLeadership();
+      return loadActivity();
+    }
+  }
+
+  function activityEventLabel(eventType) {
+    const map = {
+      workgroup_updated: 'ویرایش مشخصات کارگروه',
+      workgroup_archived: 'بایگانی کارگروه',
+      workgroup_reactivated: 'فعال‌سازی مجدد کارگروه',
+      application_submitted: 'ثبت درخواست عضویت',
+      application_approved: 'تأیید درخواست عضویت',
+      application_rejected: 'رد درخواست عضویت',
+      application_cancelled: 'لغو درخواست عضویت',
+      invitation_created: 'ارسال دعوت‌نامه',
+      invitation_accepted: 'پذیرش دعوت‌نامه',
+      invitation_declined: 'رد دعوت‌نامه',
+      invitation_expired: 'انقضای دعوت‌نامه',
+      invitation_revoked: 'لغو دعوت‌نامه',
+      member_role_changed: 'تغییر نقش عضو',
+      member_suspended: 'تعلیق عضو',
+      member_restored: 'رفع تعلیق عضو',
+      member_removed: 'حذف عضو',
+      member_left: 'خروج داوطلبانه عضو',
+      leadership_transferred: 'انتقال سرگروهی',
+    };
+    return map[String(eventType || '')] || String(eventType || '—');
+  }
+
+  async function loadActivity() {
+    if (!state.selectedId) return;
+    state.loadingActivity = true;
+    state.activityError = null;
+    refreshIfVisible();
+    try {
+      const res = await sharafRequest(
+        'GET',
+        `/api/sharaf/workgroups/${state.selectedId}/activity`,
+        undefined,
+        {
+          event_type: state.activityEventType,
+          page: state.activityMeta.page,
+          limit: state.activityMeta.limit,
+        }
+      );
+      state.activity = res.data || [];
+      if (res.meta) state.activityMeta = { ...state.activityMeta, ...res.meta };
+      state.authBoundaryWarning = null;
+    } catch (e) {
+      state.activityError = e.message || 'خطا در دریافت تاریخچه فعالیت.';
+      if (e.isAuthBoundary) state.authBoundaryWarning = state.activityError;
+    } finally {
+      state.loadingActivity = false;
+      refreshIfVisible();
+    }
   }
 
   async function loadMembers() {
@@ -623,7 +683,7 @@
     const targetUserId = Number(formEl.querySelector('[name="target_user_id"]')?.value || 0);
     const targetRole = String(formEl.querySelector('[name="target_role"]')?.value || 'member');
     const message = String(formEl.querySelector('[name="message"]')?.value || '').trim();
-    const expiresInHours = Number(formEl.querySelector('[name="expires_in_hours"]')?.value || 168);
+    const expiresInDays = Number(formEl.querySelector('[name="expires_in_days"]')?.value || 7);
 
     if (!targetUserId || targetUserId <= 0) {
       toast('شناسه کاربر گیرنده معتبر نیست.');
@@ -640,7 +700,7 @@
           target_user_id: targetUserId,
           target_role: targetRole,
           message: message || null,
-          expires_in_hours: expiresInHours,
+          expires_in_days: expiresInDays,
         }),
       'دعوت‌نامه کارگروه ارسال شد.',
       () => {
@@ -920,8 +980,8 @@
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">اعتبار (ساعت)</label>
-          <input type="number" name="expires_in_hours" class="input" value="168" min="1" max="720" style="width:100px;">
+          <label style="display:block;font-size:12px;margin-bottom:4px;">اعتبار (روز)</label>
+          <input type="number" name="expires_in_days" class="input" value="7" min="1" max="90" style="width:100px;">
         </div>
         <div style="flex:1;min-width:180px;">
           <label style="display:block;font-size:12px;margin-bottom:4px;">پیام دعوت (اختیاری)</label>
@@ -1006,11 +1066,59 @@
         ` : ''}
       </div>
 
-      <div style="padding:12px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;">
-        <h4 style="margin:0 0 6px 0;">تاریخچه فعالیت کارگروه (Activity Log)</h4>
-        <div style="font-size:13px;color:#475569;line-height:1.7;">
-          رویدادهای کارگروه در بک‌اند در جدول <code>sharaf_workgroup_activity_log</code> ثبت می‌شوند، اما سرویس خواندن (<code>GET /api/sharaf/workgroups/{id}/activity</code>) در فازهای P1.1–P1.4 پیاده‌سازی نشده است و در حال حاضر از طریق API قابل دریافت نیست.
+      <div style="padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+          <h4 style="margin:0;">تاریخچه فعالیت کارگروه (Activity Log)</h4>
+          <span class="spacer"></span>
+          <select class="input" style="width:200px;" onchange="AdminSharafWorkgroups.setActivityEventType(this.value)">
+            <option value="" ${state.activityEventType === '' ? 'selected' : ''}>همه رویدادها</option>
+            ${[
+              'workgroup_updated', 'workgroup_archived', 'workgroup_reactivated',
+              'application_submitted', 'application_approved', 'application_rejected', 'application_cancelled',
+              'invitation_created', 'invitation_accepted', 'invitation_declined', 'invitation_expired', 'invitation_revoked',
+              'member_role_changed', 'member_suspended', 'member_restored', 'member_removed', 'member_left',
+              'leadership_transferred',
+            ].map((et) => `<option value="${et}" ${state.activityEventType === et ? 'selected' : ''}>${esc(activityEventLabel(et))}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm" onclick="AdminSharafWorkgroups.loadActivity()" ${state.loadingActivity ? 'disabled' : ''}>بروزرسانی</button>
         </div>
+
+        ${state.loadingActivity ? global.AdminUI.loadingBlock('در حال دریافت تاریخچه فعالیت...') : ''}
+        ${state.activityError ? global.AdminUI.errorBlock(state.activityError, 'AdminSharafWorkgroups.loadActivity') : ''}
+        ${!state.loadingActivity && !state.activityError && state.activity.length === 0 ? global.AdminUI.emptyBlock('رویدادی ثبت نشده است', '') : ''}
+        ${!state.loadingActivity && !state.activityError && state.activity.length > 0 ? `
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>رویداد</th>
+                  <th>انجام‌دهنده</th>
+                  <th>کاربر هدف</th>
+                  <th>زمان</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.activity.map((ev) => `
+                  <tr>
+                    <td>${toFa(ev.id)}</td>
+                    <td><b>${esc(activityEventLabel(ev.event_type))}</b><br><small style="color:#64748b;">${esc(ev.event_type)}</small></td>
+                    <td>${esc(ev.actor_name || (ev.actor_user_id ? `کاربر #${ev.actor_user_id}` : 'سیستم'))}</td>
+                    <td>${esc(ev.target_name || (ev.target_user_id ? `کاربر #${ev.target_user_id}` : '—'))}</td>
+                    <td>${esc(ev.created_at || '—')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;">
+            <span>صفحه ${toFa(state.activityMeta.page)} (مجموع ${toFa(state.activityMeta.total)})</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" ${state.activityMeta.page <= 1 ? 'disabled' : ''} onclick="AdminSharafWorkgroups.setActivityPage(${state.activityMeta.page - 1})">قبلی</button>
+              <button class="btn btn-sm" ${state.activity.length < state.activityMeta.limit ? 'disabled' : ''} onclick="AdminSharafWorkgroups.setActivityPage(${state.activityMeta.page + 1})">بعدی</button>
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -1132,6 +1240,16 @@
     loadMembers,
     loadApplications,
     loadInvitations,
+    loadActivity,
+    setActivityEventType: (et) => {
+      state.activityEventType = et;
+      state.activityMeta.page = 1;
+      loadActivity();
+    },
+    setActivityPage: (p) => {
+      state.activityMeta.page = Math.max(1, Number(p || 1));
+      loadActivity();
+    },
     submitUpdateWorkgroup,
     toggleArchive,
     viewMemberDetail,

@@ -144,8 +144,13 @@ test('detail rendering respects owner protection, pending-only application actio
   assert.doesNotMatch(appsHtml, /approveApplication\(102\)/);
 
   s.detailTab = 'leadership';
+  s.activity = [
+    { id: 1, event_type: 'leadership_transferred', actor_name: 'مدیر سیستم', target_name: 'عضو عادی', created_at: '2026-12-16 12:00:00' },
+  ];
   const leadershipHtml = mod.render();
-  assert.match(leadershipHtml, /sharaf_workgroup_activity_log/);
+  assert.match(leadershipHtml, /تاریخچه فعالیت کارگروه/);
+  assert.match(leadershipHtml, /انتقال سرگروهی/);
+  assert.match(leadershipHtml, /expires_in_days|leadership_transferred/);
 });
 
 test('admin index.html and app.js wire sharaf-workgroups properly', () => {

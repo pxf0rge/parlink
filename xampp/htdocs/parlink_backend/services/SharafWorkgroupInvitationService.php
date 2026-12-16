@@ -23,6 +23,9 @@ final class SharafWorkgroupInvitationService
     {
         $inviterId = (int) ($currentUser['id'] ?? 0);
         if ($inviterId <= 0) {
+            if (!empty($currentUser['is_admin_panel_actor'])) {
+                throw new RuntimeException('برای ارسال دعوت‌نامه کارگروه، حساب مدیر باید دارای نمایه فعال در شرف باشد.', 422);
+            }
             throw new RuntimeException('کاربر احراز هویت نشده است.', 401);
         }
 

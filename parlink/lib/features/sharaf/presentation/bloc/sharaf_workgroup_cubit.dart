@@ -18,6 +18,7 @@ class SharafWorkgroupState {
   final List<SharafWorkgroupMemberModel> members;
   final List<SharafWorkgroupApplicationModel> workgroupApplications;
   final List<SharafWorkgroupInvitationModel> workgroupInvitations;
+  final List<SharafWorkgroupActivityModel> activity;
   final bool canManageSelected;
 
   const SharafWorkgroupState({
@@ -34,6 +35,7 @@ class SharafWorkgroupState {
     this.members = const [],
     this.workgroupApplications = const [],
     this.workgroupInvitations = const [],
+    this.activity = const [],
     this.canManageSelected = false,
   });
 
@@ -55,6 +57,7 @@ class SharafWorkgroupState {
     List<SharafWorkgroupMemberModel>? members,
     List<SharafWorkgroupApplicationModel>? workgroupApplications,
     List<SharafWorkgroupInvitationModel>? workgroupInvitations,
+    List<SharafWorkgroupActivityModel>? activity,
     bool? canManageSelected,
   }) {
     return SharafWorkgroupState(
@@ -76,6 +79,7 @@ class SharafWorkgroupState {
       workgroupApplications:
           workgroupApplications ?? this.workgroupApplications,
       workgroupInvitations: workgroupInvitations ?? this.workgroupInvitations,
+      activity: activity ?? this.activity,
       canManageSelected: canManageSelected ?? this.canManageSelected,
     );
   }
@@ -132,6 +136,7 @@ class SharafWorkgroupCubit extends Cubit<SharafWorkgroupState> {
       var members = <SharafWorkgroupMemberModel>[];
       var apps = <SharafWorkgroupApplicationModel>[];
       var invs = <SharafWorkgroupInvitationModel>[];
+      var activity = <SharafWorkgroupActivityModel>[];
       var canManage = false;
 
       try {
@@ -139,6 +144,12 @@ class SharafWorkgroupCubit extends Cubit<SharafWorkgroupState> {
           workgroupId,
           status: memberStatus,
         );
+      } on SharafApiException catch (e) {
+        if (e.statusCode != 403 && e.statusCode != 401) rethrow;
+      }
+
+      try {
+        activity = await _repo.getWorkgroupActivity(workgroupId);
       } on SharafApiException catch (e) {
         if (e.statusCode != 403 && e.statusCode != 401) rethrow;
       }
@@ -168,6 +179,7 @@ class SharafWorkgroupCubit extends Cubit<SharafWorkgroupState> {
           members: members,
           workgroupApplications: apps,
           workgroupInvitations: invs,
+          activity: activity,
           canManageSelected: canManage,
         ),
       );

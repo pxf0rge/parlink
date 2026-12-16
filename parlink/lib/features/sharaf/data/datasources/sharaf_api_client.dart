@@ -9,7 +9,11 @@ class SharafApiException implements Exception {
   final String message;
   final int statusCode;
 
-  const SharafApiException(this.message, {this.code = 'ERROR', this.statusCode = 400});
+  const SharafApiException(
+    this.message, {
+    this.code = 'ERROR',
+    this.statusCode = 400,
+  });
 
   @override
   String toString() => message;
@@ -111,7 +115,8 @@ class SharafApiClient {
 
     Map<String, dynamic> decoded;
     try {
-      decoded = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      decoded =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     } catch (_) {
       throw SharafApiException(
         'پاسخ سرور نامعتبر است (کد ${response.statusCode})',
@@ -122,7 +127,11 @@ class SharafApiClient {
     if (response.statusCode >= 400 || decoded['success'] == false) {
       final msg = decoded['message']?.toString() ?? 'خطای ناشناخته از سرور';
       final code = decoded['code']?.toString() ?? 'HTTP_${response.statusCode}';
-      throw SharafApiException(msg, code: code, statusCode: response.statusCode);
+      throw SharafApiException(
+        msg,
+        code: code,
+        statusCode: response.statusCode,
+      );
     }
 
     return decoded;
@@ -198,7 +207,9 @@ class SharafApiClient {
     if (category != null && category.trim().isNotEmpty) {
       params['category'] = category.trim();
     }
-    final query = params.isEmpty ? '' : '?${Uri(queryParameters: params).query}';
+    final query = params.isEmpty
+        ? ''
+        : '?${Uri(queryParameters: params).query}';
     final res = await _request('GET', '/api/sharaf/issues$query');
     return res['data'] as List<dynamic>? ?? [];
   }
@@ -231,15 +242,15 @@ class SharafApiClient {
     final res = await _request(
       'POST',
       '/api/sharaf/issues/$issueId/apply',
-      body: {
-        'invitation_id': ?invitationId,
-        'claimed_task': claimedTask,
-      },
+      body: {'invitation_id': ?invitationId, 'claimed_task': claimedTask},
     );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> respondInvitation(int invitationId, String action) async {
+  Future<Map<String, dynamic>> respondInvitation(
+    int invitationId,
+    String action,
+  ) async {
     final res = await _request(
       'POST',
       '/api/sharaf/invitations/$invitationId/respond',
@@ -258,8 +269,12 @@ class SharafApiClient {
     String visibility = 'group_only',
     String status = 'submitted',
   }) async {
-    final normalizedStatus = (status == 'draft' || visibility == 'draft') ? 'draft' : status;
-    final normalizedVisibility = visibility == 'draft' ? 'group_only' : visibility;
+    final normalizedStatus = (status == 'draft' || visibility == 'draft')
+        ? 'draft'
+        : status;
+    final normalizedVisibility = visibility == 'draft'
+        ? 'group_only'
+        : visibility;
     final res = await _request(
       'POST',
       '/api/sharaf/records',
@@ -283,10 +298,12 @@ class SharafApiClient {
     String? visibility,
     String? status,
   }) async {
-    final normalizedStatus =
-        (status == 'draft' || visibility == 'draft') ? 'draft' : status;
-    final normalizedVisibility =
-        visibility == 'draft' ? 'group_only' : visibility;
+    final normalizedStatus = (status == 'draft' || visibility == 'draft')
+        ? 'draft'
+        : status;
+    final normalizedVisibility = visibility == 'draft'
+        ? 'group_only'
+        : visibility;
     final res = await _request(
       'PUT',
       '/api/sharaf/records/$recordId',
@@ -314,16 +331,26 @@ class SharafApiClient {
   // --- Workspace Overview & Discussion Messages ---
 
   Future<Map<String, dynamic>> getWorkspaceOverview(String issueId) async {
-    final res = await _request('GET', '/api/sharaf/workspace/$issueId/overview');
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workspace/$issueId/overview',
+    );
     return _extractMap(res);
   }
 
   Future<List<dynamic>> getWorkspaceMessages(String issueId) async {
-    final res = await _request('GET', '/api/sharaf/workspace/$issueId/messages', requiresAuth: true);
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workspace/$issueId/messages',
+      requiresAuth: true,
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
-  Future<Map<String, dynamic>> sendWorkspaceMessage(String issueId, String messageText) async {
+  Future<Map<String, dynamic>> sendWorkspaceMessage(
+    String issueId,
+    String messageText,
+  ) async {
     final res = await _request(
       'POST',
       '/api/sharaf/workspace/$issueId/messages',
@@ -352,8 +379,14 @@ class SharafApiClient {
     if (roleId != null && roleId.trim().isNotEmpty) {
       params['role_id'] = roleId.trim();
     }
-    final query = params.isEmpty ? '' : '?${Uri(queryParameters: params).query}';
-    final res = await _request('GET', '/api/sharaf/events$query', requiresAuth: false);
+    final query = params.isEmpty
+        ? ''
+        : '?${Uri(queryParameters: params).query}';
+    final res = await _request(
+      'GET',
+      '/api/sharaf/events$query',
+      requiresAuth: false,
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
@@ -376,10 +409,7 @@ class SharafApiClient {
     final res = await _request(
       'POST',
       '/api/sharaf/education/missions/progress',
-      body: {
-        'stage': stage,
-        ...?data,
-      },
+      body: {'stage': stage, ...?data},
     );
     return _extractMap(res);
   }
@@ -441,7 +471,11 @@ class SharafApiClient {
   }
 
   Future<Map<String, dynamic>> getPresskit(String issueId) async {
-    final res = await _request('GET', '/api/sharaf/media/presskit/$issueId', requiresAuth: false);
+    final res = await _request(
+      'GET',
+      '/api/sharaf/media/presskit/$issueId',
+      requiresAuth: false,
+    );
     return _extractMap(res);
   }
 
@@ -463,8 +497,10 @@ class SharafApiClient {
         if (parsed is Map) {
           final title = parsed['title']?.toString().trim() ?? '';
           final pressAngle = parsed['press_angle']?.toString().trim() ?? '';
-          final targetCommission = parsed['target_commission']?.toString().trim() ?? '';
-          final evidenceSummary = parsed['evidence_summary']?.toString().trim() ?? '';
+          final targetCommission =
+              parsed['target_commission']?.toString().trim() ?? '';
+          final evidenceSummary =
+              parsed['evidence_summary']?.toString().trim() ?? '';
           if (title.isNotEmpty) body['title'] = title;
           if (pressAngle.isNotEmpty) body['press_angle'] = pressAngle;
           if (targetCommission.isNotEmpty) {
@@ -479,18 +515,18 @@ class SharafApiClient {
       } catch (_) {}
     }
 
-    final res = await _request(
-      'POST',
-      '/api/sharaf/media/inquiry',
-      body: body,
-    );
+    final res = await _request('POST', '/api/sharaf/media/inquiry', body: body);
     return _extractMap(res);
   }
 
   // --- Specialized Studios: Parliament Pipeline (Phase 21) ---
 
   Future<Map<String, dynamic>> getParliamentPipeline(String issueId) async {
-    final res = await _request('GET', '/api/sharaf/parliament/pipeline/$issueId', requiresAuth: false);
+    final res = await _request(
+      'GET',
+      '/api/sharaf/parliament/pipeline/$issueId',
+      requiresAuth: false,
+    );
     return _extractMap(res);
   }
 
@@ -518,12 +554,7 @@ class SharafApiClient {
     final res = await _request(
       'POST',
       '/api/sharaf/ai/generate',
-      body: {
-        'issue_id': issueId,
-        'mode': mode,
-        'topic': topic,
-        'text': text,
-      },
+      body: {'issue_id': issueId, 'mode': mode, 'topic': topic, 'text': text},
     );
     return _extractMap(res);
   }
@@ -546,7 +577,11 @@ class SharafApiClient {
   }
 
   Future<Map<String, dynamic>> updatePrivacy(Map<String, bool> settings) async {
-    final res = await _request('PUT', '/api/sharaf/profile/privacy', body: settings);
+    final res = await _request(
+      'PUT',
+      '/api/sharaf/profile/privacy',
+      body: settings,
+    );
     return res['data'] as Map<String, dynamic>? ?? res;
   }
 
@@ -608,13 +643,18 @@ class SharafApiClient {
   // --- Admin User Management & Storage ---
 
   Future<List<Map<String, dynamic>>> searchUsers(String? query) async {
-    final q = query != null && query.isNotEmpty ? '?q=${Uri.encodeComponent(query)}' : '';
+    final q = query != null && query.isNotEmpty
+        ? '?q=${Uri.encodeComponent(query)}'
+        : '';
     final res = await _request('GET', '/api/sharaf/admin/users$q');
     final list = res['data'] as List<dynamic>? ?? [];
     return list.cast<Map<String, dynamic>>();
   }
 
-  Future<Map<String, dynamic>> promoteUserRole(int userId, String roleId) async {
+  Future<Map<String, dynamic>> promoteUserRole(
+    int userId,
+    String roleId,
+  ) async {
     final res = await _request(
       'POST',
       '/api/sharaf/admin/users/role',
@@ -623,22 +663,29 @@ class SharafApiClient {
     return res['data'] as Map<String, dynamic>? ?? res;
   }
 
-  Future<Map<String, dynamic>> uploadFile(List<int> bytes, String filename) async {
+  Future<Map<String, dynamic>> uploadFile(
+    List<int> bytes,
+    String filename,
+  ) async {
     final uri = Uri.parse('$_baseUrl/api/sharaf/upload');
     final token = await getToken();
     final request = http.MultipartRequest('POST', uri);
     if (token != null && token.isNotEmpty) {
       request.headers['Authorization'] = 'Bearer $token';
     }
-    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    request.files.add(
+      http.MultipartFile.fromBytes('file', bytes, filename: filename),
+    );
     final streamedResponse = await _client
         .send(request)
         .timeout(ApiConfig.receiveTimeout);
-    final response = await http.Response.fromStream(streamedResponse)
-        .timeout(ApiConfig.receiveTimeout);
+    final response = await http.Response.fromStream(
+      streamedResponse,
+    ).timeout(ApiConfig.receiveTimeout);
     Map<String, dynamic> decoded;
     try {
-      decoded = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      decoded =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     } catch (_) {
       throw SharafApiException(
         'پاسخ سرور هنگام بارگذاری فایل نامعتبر است (کد ${response.statusCode})',
@@ -683,26 +730,43 @@ class SharafApiClient {
     final body = <String, dynamic>{};
     if (nameFa != null) body['name_fa'] = nameFa;
     if (targetRole != null) body['target_role'] = targetRole;
-    final res = await _request('PUT', '/api/sharaf/workgroups/$workgroupId', body: body);
+    final res = await _request(
+      'PUT',
+      '/api/sharaf/workgroups/$workgroupId',
+      body: body,
+    );
     return _extractMap(res);
   }
 
   Future<Map<String, dynamic>> archiveWorkgroup(int workgroupId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/archive');
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/archive',
+    );
     return _extractMap(res);
   }
 
   Future<Map<String, dynamic>> reactivateWorkgroup(int workgroupId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/reactivate');
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/reactivate',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> applyToWorkgroup(int workgroupId, {String? message}) async {
+  Future<Map<String, dynamic>> applyToWorkgroup(
+    int workgroupId, {
+    String? message,
+  }) async {
     final body = <String, dynamic>{};
     if (message != null && message.trim().isNotEmpty) {
       body['message'] = message.trim();
     }
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/apply', body: body);
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/apply',
+      body: body,
+    );
     return _extractMap(res);
   }
 
@@ -711,33 +775,61 @@ class SharafApiClient {
     return res['data'] as List<dynamic>? ?? [];
   }
 
-  Future<List<dynamic>> getWorkgroupApplications(int workgroupId, {String status = 'pending'}) async {
+  Future<List<dynamic>> getWorkgroupApplications(
+    int workgroupId, {
+    String status = 'pending',
+  }) async {
     final q = Uri.encodeQueryComponent(status);
-    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/applications?status=$q');
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/$workgroupId/applications?status=$q',
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
-  Future<Map<String, dynamic>> getWorkgroupApplicationDetail(int applicationId) async {
-    final res = await _request('GET', '/api/sharaf/workgroups/applications/$applicationId');
+  Future<Map<String, dynamic>> getWorkgroupApplicationDetail(
+    int applicationId,
+  ) async {
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/applications/$applicationId',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> cancelWorkgroupApplication(int applicationId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/cancel');
+  Future<Map<String, dynamic>> cancelWorkgroupApplication(
+    int applicationId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/applications/$applicationId/cancel',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/approve');
+  Future<Map<String, dynamic>> approveWorkgroupApplication(
+    int applicationId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/applications/$applicationId/approve',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> rejectWorkgroupApplication(int applicationId, {String? rejectionReason}) async {
+  Future<Map<String, dynamic>> rejectWorkgroupApplication(
+    int applicationId, {
+    String? rejectionReason,
+  }) async {
     final body = <String, dynamic>{};
     if (rejectionReason != null && rejectionReason.trim().isNotEmpty) {
       body['rejection_reason'] = rejectionReason.trim();
     }
-    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/reject', body: body);
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/applications/$applicationId/reject',
+      body: body,
+    );
     return _extractMap(res);
   }
 
@@ -752,41 +844,77 @@ class SharafApiClient {
       'target_user_id': targetUserId,
       'target_role': targetRole,
       'expires_in_days': expiresInDays,
-      if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
+      if (message != null && message.trim().isNotEmpty)
+        'message': message.trim(),
     };
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/invitations', body: body);
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/invitations',
+      body: body,
+    );
     return _extractMap(res);
   }
 
-  Future<List<dynamic>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'}) async {
+  Future<List<dynamic>> getWorkgroupInvitations(
+    int workgroupId, {
+    String status = 'pending',
+  }) async {
     final q = Uri.encodeQueryComponent(status);
-    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/invitations?status=$q');
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/$workgroupId/invitations?status=$q',
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
   Future<List<dynamic>> getMyWorkgroupInvitations({String? status}) async {
-    final q = (status != null && status.isNotEmpty) ? '?status=${Uri.encodeQueryComponent(status)}' : '';
-    final res = await _request('GET', '/api/sharaf/workgroups/invitations/my$q');
+    final q = (status != null && status.isNotEmpty)
+        ? '?status=${Uri.encodeQueryComponent(status)}'
+        : '';
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/invitations/my$q',
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
-  Future<Map<String, dynamic>> getWorkgroupInvitationDetail(int invitationId) async {
-    final res = await _request('GET', '/api/sharaf/workgroups/invitations/$invitationId');
+  Future<Map<String, dynamic>> getWorkgroupInvitationDetail(
+    int invitationId,
+  ) async {
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/invitations/$invitationId',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/accept');
+  Future<Map<String, dynamic>> acceptWorkgroupInvitation(
+    int invitationId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/invitations/$invitationId/accept',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> declineWorkgroupInvitation(int invitationId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/decline');
+  Future<Map<String, dynamic>> declineWorkgroupInvitation(
+    int invitationId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/invitations/$invitationId/decline',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> revokeWorkgroupInvitation(int invitationId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/revoke');
+  Future<Map<String, dynamic>> revokeWorkgroupInvitation(
+    int invitationId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/invitations/$invitationId/revoke',
+    );
     return _extractMap(res);
   }
 
@@ -797,16 +925,29 @@ class SharafApiClient {
     int limit = 20,
   }) async {
     final q = Uri.encodeQueryComponent(status);
-    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/members?status=$q&page=$page&limit=$limit');
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/$workgroupId/members?status=$q&page=$page&limit=$limit',
+    );
     return res['data'] as List<dynamic>? ?? [];
   }
 
-  Future<Map<String, dynamic>> getWorkgroupMemberDetail(int workgroupId, int userId) async {
-    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/members/$userId');
+  Future<Map<String, dynamic>> getWorkgroupMemberDetail(
+    int workgroupId,
+    int userId,
+  ) async {
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/$workgroupId/members/$userId',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> changeWorkgroupMemberRole(int workgroupId, int userId, String role) async {
+  Future<Map<String, dynamic>> changeWorkgroupMemberRole(
+    int workgroupId,
+    int userId,
+    String role,
+  ) async {
     final res = await _request(
       'PUT',
       '/api/sharaf/workgroups/$workgroupId/members/$userId/role',
@@ -815,9 +956,14 @@ class SharafApiClient {
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> suspendWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+  Future<Map<String, dynamic>> suspendWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  }) async {
     final body = <String, dynamic>{};
-    if (reason != null && reason.trim().isNotEmpty) body['reason'] = reason.trim();
+    if (reason != null && reason.trim().isNotEmpty)
+      body['reason'] = reason.trim();
     final res = await _request(
       'POST',
       '/api/sharaf/workgroups/$workgroupId/members/$userId/suspend',
@@ -826,14 +972,25 @@ class SharafApiClient {
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> restoreWorkgroupMember(int workgroupId, int userId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/members/$userId/restore');
+  Future<Map<String, dynamic>> restoreWorkgroupMember(
+    int workgroupId,
+    int userId,
+  ) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/members/$userId/restore',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> removeWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+  Future<Map<String, dynamic>> removeWorkgroupMember(
+    int workgroupId,
+    int userId, {
+    String? reason,
+  }) async {
     final body = <String, dynamic>{};
-    if (reason != null && reason.trim().isNotEmpty) body['reason'] = reason.trim();
+    if (reason != null && reason.trim().isNotEmpty)
+      body['reason'] = reason.trim();
     final res = await _request(
       'POST',
       '/api/sharaf/workgroups/$workgroupId/members/$userId/remove',
@@ -843,16 +1000,38 @@ class SharafApiClient {
   }
 
   Future<Map<String, dynamic>> leaveWorkgroup(int workgroupId) async {
-    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/leave');
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/leave',
+    );
     return _extractMap(res);
   }
 
-  Future<Map<String, dynamic>> transferWorkgroupLeadership(int workgroupId, int targetUserId) async {
+  Future<Map<String, dynamic>> transferWorkgroupLeadership(
+    int workgroupId,
+    int targetUserId,
+  ) async {
     final res = await _request(
       'POST',
       '/api/sharaf/workgroups/$workgroupId/transfer-leadership',
       body: {'target_user_id': targetUserId},
     );
     return _extractMap(res);
+  }
+
+  Future<List<dynamic>> getWorkgroupActivity(
+    int workgroupId, {
+    String? eventType,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final et = (eventType != null && eventType.trim().isNotEmpty)
+        ? '&event_type=${Uri.encodeQueryComponent(eventType.trim())}'
+        : '';
+    final res = await _request(
+      'GET',
+      '/api/sharaf/workgroups/$workgroupId/activity?page=$page&limit=$limit$et',
+    );
+    return res['data'] as List<dynamic>? ?? [];
   }
 }
