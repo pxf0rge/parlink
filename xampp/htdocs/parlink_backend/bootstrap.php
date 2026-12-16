@@ -923,5 +923,6 @@ return [
     'sharafParliament' => new \Parlink\Api\Sharaf\SharafParliamentController($db, $config),
     'sharafWorkspace' => new \Parlink\Api\Sharaf\SharafWorkspaceController($db, new \Parlink\Middleware\SharafAuthMiddleware($db, $config)),
     'sharafHome' => new \Parlink\Api\Sharaf\SharafHomeController($db, new \Parlink\Middleware\SharafAuthMiddleware($db, $config)),
+    'sharafWorkgroups' => new \Parlink\Api\Sharaf\SharafWorkgroupsController($db, $config, new \Parlink\Middleware\SharafAuthMiddleware($db, $config)),
 ];
 

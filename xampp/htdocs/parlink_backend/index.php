@@ -1362,6 +1362,8 @@ $sharafParliament = $app['sharafParliament'];
 $sharafWorkspace = $app['sharafWorkspace'];
 /** @var \Parlink\Api\Sharaf\SharafHomeController $sharafHome */
 $sharafHome = $app['sharafHome'];
+/** @var \Parlink\Api\Sharaf\SharafWorkgroupsController $sharafWorkgroups */
+$sharafWorkgroups = $app['sharafWorkgroups'];
 
 // Section 2: Auth Endpoints
 $router->post('/api/sharaf/auth/send-otp', static fn () => $sharafAuth->sendOtp());
@@ -1379,6 +1381,16 @@ $router->post('/api/sharaf/issues/{id}/apply', static fn (array $params) => $sha
 $router->get('/api/sharaf/invitations/my', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafInvitations->myInvitations($user)));
 $router->post('/api/sharaf/invitations/{id}/respond', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafInvitations->respond((string) $params['id'], $user)));
 $router->get('/api/sharaf/collaborations/my', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafInvitations->myCollaborations($user)));
+
+// Section 3B: Workgroup Membership Applications (P1.2)
+$router->get('/api/sharaf/workgroups', static fn () => $sharafWorkgroups->list());
+$router->get('/api/sharaf/workgroups/applications/my', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->myApplications($user)));
+$router->get('/api/sharaf/workgroups/applications/{id}', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->applicationDetail((string) $params['id'], $user)));
+$router->post('/api/sharaf/workgroups/applications/{id}/cancel', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->cancel((string) $params['id'], $user)));
+$router->post('/api/sharaf/workgroups/applications/{id}/approve', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->approve((string) $params['id'], $user)));
+$router->post('/api/sharaf/workgroups/applications/{id}/reject', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->reject((string) $params['id'], $user)));
+$router->post('/api/sharaf/workgroups/{workgroup_id}/apply', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->apply((string) $params['workgroup_id'], $user)));
+$router->get('/api/sharaf/workgroups/{workgroup_id}/applications', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->listApplications((string) $params['workgroup_id'], $user)));
 
 // Section 3: Records, Proposals & Versioning Endpoints
 $router->post('/api/sharaf/records', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafRecords->create($user)));

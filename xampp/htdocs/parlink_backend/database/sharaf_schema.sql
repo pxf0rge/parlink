@@ -343,12 +343,14 @@ CREATE TABLE IF NOT EXISTS `sharaf_workgroup_members` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `workgroup_id` BIGINT UNSIGNED NOT NULL,
     `user_id` BIGINT UNSIGNED NOT NULL,
+    `active_user_id` BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN `status` = 'active' THEN `user_id` ELSE NULL END) VIRTUAL,
     `role` ENUM('lead', 'reviewer', 'member', 'observer') NOT NULL DEFAULT 'member',
     `status` ENUM('active', 'suspended', 'removed', 'left') NOT NULL DEFAULT 'active',
     `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY `uk_sharaf_wg_member` (`workgroup_id`, `user_id`),
+    UNIQUE KEY `uk_sharaf_wg_active_member` (`workgroup_id`, `active_user_id`),
+    INDEX `idx_wg_mem_wg` (`workgroup_id`),
     INDEX `idx_wg_mem_user` (`user_id`),
     INDEX `idx_wg_mem_status` (`workgroup_id`, `status`),
     CONSTRAINT `fk_sharaf_wgm_wg` FOREIGN KEY (`workgroup_id`) REFERENCES `sharaf_workgroups` (`id`) ON DELETE CASCADE,
@@ -370,6 +372,27 @@ CREATE TABLE IF NOT EXISTS `sharaf_workgroup_activity_log` (
     CONSTRAINT `fk_sharaf_wgal_wg` FOREIGN KEY (`workgroup_id`) REFERENCES `sharaf_workgroups` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_sharaf_wgal_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_sharaf_wgal_target` FOREIGN KEY (`target_user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 25. Workgroup Membership Applications Table (درخواست‌های عضویت در کارگروه)
+CREATE TABLE IF NOT EXISTS `sharaf_workgroup_applications` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `workgroup_id` BIGINT UNSIGNED NOT NULL,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `message` TEXT NULL,
+    `status` ENUM('pending', 'approved', 'rejected', 'cancelled') NOT NULL DEFAULT 'pending',
+    `pending_user_id` BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN `status` = 'pending' THEN `user_id` ELSE NULL END) VIRTUAL,
+    `reviewed_by` BIGINT UNSIGNED NULL,
+    `reviewed_at` DATETIME NULL,
+    `rejection_reason` VARCHAR(500) NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `uk_sharaf_wg_pending_app` (`workgroup_id`, `pending_user_id`),
+    INDEX `idx_wga_wg_status` (`workgroup_id`, `status`, `created_at`),
+    INDEX `idx_wga_user` (`user_id`, `status`),
+    CONSTRAINT `fk_sharaf_wga_wg` FOREIGN KEY (`workgroup_id`) REFERENCES `sharaf_workgroups` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sharaf_wga_user` FOREIGN KEY (`user_id`) REFERENCES `sharaf_users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sharaf_wga_reviewer` FOREIGN KEY (`reviewed_by`) REFERENCES `sharaf_users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================================
