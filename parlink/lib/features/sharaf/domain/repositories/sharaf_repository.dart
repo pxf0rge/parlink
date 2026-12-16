@@ -2,6 +2,7 @@ import 'package:parlink/features/sharaf/data/models/sharaf_user_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_issue_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_notice_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_workgroup_model.dart';
+import 'package:parlink/features/sharaf/data/models/sharaf_workgroup_management_models.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_invitation_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_record_model.dart';
 
@@ -122,4 +123,42 @@ abstract class SharafRepository {
   Future<void> promoteUserRole(int userId, String roleId);
   Future<String> uploadFile(List<int> bytes, String filename);
   String getDigestPdfUrl(String issueId);
+
+  // Workgroup Management (P1.1 - P1.4)
+  Future<List<SharafWorkgroupModel>> getWorkgroups();
+  Future<SharafWorkgroupModel> getWorkgroupDetail(int workgroupId);
+  Future<SharafWorkgroupModel> updateWorkgroup(int workgroupId, {String? nameFa, String? targetRole});
+  Future<SharafWorkgroupModel> archiveWorkgroup(int workgroupId);
+  Future<SharafWorkgroupModel> reactivateWorkgroup(int workgroupId);
+
+  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(int workgroupId, {String? message});
+  Future<List<SharafWorkgroupApplicationModel>> getMyWorkgroupApplications();
+  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(int workgroupId, {String status = 'pending'});
+  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(int applicationId);
+  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(int applicationId);
+  Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId);
+  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(int applicationId, {String? rejectionReason});
+
+  Future<SharafWorkgroupInvitationModel> createWorkgroupInvitation(
+    int workgroupId, {
+    required int targetUserId,
+    String targetRole = 'member',
+    String? message,
+    int expiresInDays = 7,
+  });
+  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'});
+  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({String? status});
+  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(int invitationId);
+  Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId);
+  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(int invitationId);
+  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(int invitationId);
+
+  Future<List<SharafWorkgroupMemberModel>> getWorkgroupMembers(int workgroupId, {String status = 'active', int page = 1, int limit = 20});
+  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(int workgroupId, int userId);
+  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(int workgroupId, int userId, String role);
+  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(int workgroupId, int userId, {String? reason});
+  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(int workgroupId, int userId);
+  Future<void> removeWorkgroupMember(int workgroupId, int userId, {String? reason});
+  Future<void> leaveWorkgroup(int workgroupId);
+  Future<SharafWorkgroupModel> transferWorkgroupLeadership(int workgroupId, int targetUserId);
 }

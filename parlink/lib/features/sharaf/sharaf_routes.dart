@@ -9,6 +9,7 @@ import 'package:parlink/features/sharaf/presentation/screens/sharaf_profile_scre
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_role_picker_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_school_mission_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_student_task_screen.dart';
+import 'package:parlink/features/sharaf/presentation/screens/sharaf_workgroups_screen.dart';
 
 abstract final class SharafRoutes {
   static const String entry = '/sharaf';
@@ -21,6 +22,7 @@ abstract final class SharafRoutes {
   static const String schoolMission = '/sharaf/school-mission';
   static const String studentTask = '/sharaf/student-task';
   static const String profile = '/sharaf/profile';
+  static const String workgroups = '/sharaf/workgroups';
 
   static Map<String, WidgetBuilder> get routes => {
         entry: (_) => const SharafGateScreen(),
@@ -33,5 +35,6 @@ abstract final class SharafRoutes {
         schoolMission: (_) => const SharafSchoolMissionScreen(),
         studentTask: (_) => const SharafStudentTaskScreen(),
         profile: (_) => const SharafProfileScreen(),
+        workgroups: (_) => const SharafWorkgroupsScreen(),
       };
 }

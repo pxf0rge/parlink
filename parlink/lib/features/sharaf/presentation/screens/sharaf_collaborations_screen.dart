@@ -10,6 +10,7 @@ import 'package:parlink/features/sharaf/presentation/bloc/sharaf_auth_cubit.dart
 import 'package:parlink/features/sharaf/presentation/bloc/sharaf_home_cubit.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_form_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_issue_detail_screen.dart';
+import 'package:parlink/features/sharaf/presentation/screens/sharaf_workgroups_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_issues_screen.dart';
 import 'package:parlink/features/sharaf/presentation/screens/sharaf_workspace_screen.dart';
 import 'package:parlink/features/sharaf/presentation/widgets/sharaf_attachment_tile.dart';
@@ -756,6 +757,19 @@ class _SharafCollaborationsScreenState extends State<SharafCollaborationsScreen>
 
                         // الف) همکاری‌های فعال و درخواست‌های منتظر تأیید
                         _buildCollaborationsSection(isSchoolRole),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => SharafWorkgroupsScreen(repository: _repo),
+                              ),
+                            ),
+                            icon: const Icon(Icons.groups_outlined, size: 18),
+                            label: const Text('مدیریت کارگروه‌های تخصصی و دعوت‌نامه‌ها'),
+                          ),
+                        ),
 
                         const SizedBox(height: 18),
 

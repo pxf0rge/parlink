@@ -3,6 +3,7 @@ import 'package:parlink/features/sharaf/data/datasources/sharaf_api_client.dart'
 import 'package:parlink/features/sharaf/data/models/sharaf_issue_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_notice_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_user_model.dart';
+import 'package:parlink/features/sharaf/data/models/sharaf_workgroup_management_models.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_workgroup_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_invitation_model.dart';
 import 'package:parlink/features/sharaf/data/models/sharaf_record_model.dart';
@@ -515,6 +516,201 @@ class SharafRepositoryImpl implements SharafRepository {
   @override
   String getDigestPdfUrl(String issueId) {
     return _apiClient.getDigestPdfUrl(issueId);
+  }
+
+  // --- Workgroup Management (P1.1 - P1.4) ---
+
+  @override
+  Future<List<SharafWorkgroupModel>> getWorkgroups() async {
+    final list = await _apiClient.getWorkgroups();
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<SharafWorkgroupModel> getWorkgroupDetail(int workgroupId) async {
+    final map = await _apiClient.getWorkgroupDetail(workgroupId);
+    return SharafWorkgroupModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupModel> updateWorkgroup(int workgroupId, {String? nameFa, String? targetRole}) async {
+    final map = await _apiClient.updateWorkgroup(workgroupId, nameFa: nameFa, targetRole: targetRole);
+    return SharafWorkgroupModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupModel> archiveWorkgroup(int workgroupId) async {
+    final map = await _apiClient.archiveWorkgroup(workgroupId);
+    return SharafWorkgroupModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupModel> reactivateWorkgroup(int workgroupId) async {
+    final map = await _apiClient.reactivateWorkgroup(workgroupId);
+    return SharafWorkgroupModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupApplicationModel> applyToWorkgroup(int workgroupId, {String? message}) async {
+    final map = await _apiClient.applyToWorkgroup(workgroupId, message: message);
+    return SharafWorkgroupApplicationModel.fromJson(map);
+  }
+
+  @override
+  Future<List<SharafWorkgroupApplicationModel>> getMyWorkgroupApplications() async {
+    final list = await _apiClient.getMyWorkgroupApplications();
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupApplicationModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<List<SharafWorkgroupApplicationModel>> getWorkgroupApplications(int workgroupId, {String status = 'pending'}) async {
+    final list = await _apiClient.getWorkgroupApplications(workgroupId, status: status);
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupApplicationModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<SharafWorkgroupApplicationModel> getWorkgroupApplicationDetail(int applicationId) async {
+    final map = await _apiClient.getWorkgroupApplicationDetail(applicationId);
+    return SharafWorkgroupApplicationModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupApplicationModel> cancelWorkgroupApplication(int applicationId) async {
+    final map = await _apiClient.cancelWorkgroupApplication(applicationId);
+    return SharafWorkgroupApplicationModel.fromJson(map);
+  }
+
+  @override
+  Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId) async {
+    return _apiClient.approveWorkgroupApplication(applicationId);
+  }
+
+  @override
+  Future<SharafWorkgroupApplicationModel> rejectWorkgroupApplication(int applicationId, {String? rejectionReason}) async {
+    final map = await _apiClient.rejectWorkgroupApplication(applicationId, rejectionReason: rejectionReason);
+    return SharafWorkgroupApplicationModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupInvitationModel> createWorkgroupInvitation(
+    int workgroupId, {
+    required int targetUserId,
+    String targetRole = 'member',
+    String? message,
+    int expiresInDays = 7,
+  }) async {
+    final map = await _apiClient.createWorkgroupInvitation(
+      workgroupId,
+      targetUserId: targetUserId,
+      targetRole: targetRole,
+      message: message,
+      expiresInDays: expiresInDays,
+    );
+    return SharafWorkgroupInvitationModel.fromJson(map);
+  }
+
+  @override
+  Future<List<SharafWorkgroupInvitationModel>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'}) async {
+    final list = await _apiClient.getWorkgroupInvitations(workgroupId, status: status);
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupInvitationModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<List<SharafWorkgroupInvitationModel>> getMyWorkgroupInvitations({String? status}) async {
+    final list = await _apiClient.getMyWorkgroupInvitations(status: status);
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupInvitationModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<SharafWorkgroupInvitationModel> getWorkgroupInvitationDetail(int invitationId) async {
+    final map = await _apiClient.getWorkgroupInvitationDetail(invitationId);
+    return SharafWorkgroupInvitationModel.fromJson(map);
+  }
+
+  @override
+  Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId) async {
+    return _apiClient.acceptWorkgroupInvitation(invitationId);
+  }
+
+  @override
+  Future<SharafWorkgroupInvitationModel> declineWorkgroupInvitation(int invitationId) async {
+    final map = await _apiClient.declineWorkgroupInvitation(invitationId);
+    return SharafWorkgroupInvitationModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupInvitationModel> revokeWorkgroupInvitation(int invitationId) async {
+    final map = await _apiClient.revokeWorkgroupInvitation(invitationId);
+    return SharafWorkgroupInvitationModel.fromJson(map);
+  }
+
+  @override
+  Future<List<SharafWorkgroupMemberModel>> getWorkgroupMembers(
+    int workgroupId, {
+    String status = 'active',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final list = await _apiClient.getWorkgroupMembers(workgroupId, status: status, page: page, limit: limit);
+    return list
+        .whereType<Map>()
+        .map((e) => SharafWorkgroupMemberModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  @override
+  Future<SharafWorkgroupMemberModel> getWorkgroupMemberDetail(int workgroupId, int userId) async {
+    final map = await _apiClient.getWorkgroupMemberDetail(workgroupId, userId);
+    return SharafWorkgroupMemberModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupMemberModel> changeWorkgroupMemberRole(int workgroupId, int userId, String role) async {
+    final map = await _apiClient.changeWorkgroupMemberRole(workgroupId, userId, role);
+    return SharafWorkgroupMemberModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupMemberModel> suspendWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+    final map = await _apiClient.suspendWorkgroupMember(workgroupId, userId, reason: reason);
+    return SharafWorkgroupMemberModel.fromJson(map);
+  }
+
+  @override
+  Future<SharafWorkgroupMemberModel> restoreWorkgroupMember(int workgroupId, int userId) async {
+    final map = await _apiClient.restoreWorkgroupMember(workgroupId, userId);
+    return SharafWorkgroupMemberModel.fromJson(map);
+  }
+
+  @override
+  Future<void> removeWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+    await _apiClient.removeWorkgroupMember(workgroupId, userId, reason: reason);
+  }
+
+  @override
+  Future<void> leaveWorkgroup(int workgroupId) async {
+    await _apiClient.leaveWorkgroup(workgroupId);
+  }
+
+  @override
+  Future<SharafWorkgroupModel> transferWorkgroupLeadership(int workgroupId, int targetUserId) async {
+    final map = await _apiClient.transferWorkgroupLeadership(workgroupId, targetUserId);
+    return SharafWorkgroupModel.fromJson(map);
   }
 
   Future<void> _cacheUser(SharafUserModel user) async {

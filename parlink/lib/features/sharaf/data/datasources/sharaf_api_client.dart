@@ -662,4 +662,197 @@ class SharafApiClient {
   String getDigestPdfUrl(String issueId) {
     return '$_baseUrl/api/sharaf/parliament/digest/$issueId.pdf';
   }
+
+  // --- Workgroup Management (P1.1 - P1.4) ---
+
+  Future<List<dynamic>> getWorkgroups() async {
+    final res = await _request('GET', '/api/sharaf/workgroups');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<Map<String, dynamic>> getWorkgroupDetail(int workgroupId) async {
+    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> updateWorkgroup(
+    int workgroupId, {
+    String? nameFa,
+    String? targetRole,
+  }) async {
+    final body = <String, dynamic>{};
+    if (nameFa != null) body['name_fa'] = nameFa;
+    if (targetRole != null) body['target_role'] = targetRole;
+    final res = await _request('PUT', '/api/sharaf/workgroups/$workgroupId', body: body);
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> archiveWorkgroup(int workgroupId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/archive');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> reactivateWorkgroup(int workgroupId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/reactivate');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> applyToWorkgroup(int workgroupId, {String? message}) async {
+    final body = <String, dynamic>{};
+    if (message != null && message.trim().isNotEmpty) {
+      body['message'] = message.trim();
+    }
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/apply', body: body);
+    return _extractMap(res);
+  }
+
+  Future<List<dynamic>> getMyWorkgroupApplications() async {
+    final res = await _request('GET', '/api/sharaf/workgroups/applications/my');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<List<dynamic>> getWorkgroupApplications(int workgroupId, {String status = 'pending'}) async {
+    final q = Uri.encodeQueryComponent(status);
+    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/applications?status=$q');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<Map<String, dynamic>> getWorkgroupApplicationDetail(int applicationId) async {
+    final res = await _request('GET', '/api/sharaf/workgroups/applications/$applicationId');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> cancelWorkgroupApplication(int applicationId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/cancel');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> approveWorkgroupApplication(int applicationId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/approve');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> rejectWorkgroupApplication(int applicationId, {String? rejectionReason}) async {
+    final body = <String, dynamic>{};
+    if (rejectionReason != null && rejectionReason.trim().isNotEmpty) {
+      body['rejection_reason'] = rejectionReason.trim();
+    }
+    final res = await _request('POST', '/api/sharaf/workgroups/applications/$applicationId/reject', body: body);
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> createWorkgroupInvitation(
+    int workgroupId, {
+    required int targetUserId,
+    String targetRole = 'member',
+    String? message,
+    int expiresInDays = 7,
+  }) async {
+    final body = <String, dynamic>{
+      'target_user_id': targetUserId,
+      'target_role': targetRole,
+      'expires_in_days': expiresInDays,
+      if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
+    };
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/invitations', body: body);
+    return _extractMap(res);
+  }
+
+  Future<List<dynamic>> getWorkgroupInvitations(int workgroupId, {String status = 'pending'}) async {
+    final q = Uri.encodeQueryComponent(status);
+    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/invitations?status=$q');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<List<dynamic>> getMyWorkgroupInvitations({String? status}) async {
+    final q = (status != null && status.isNotEmpty) ? '?status=${Uri.encodeQueryComponent(status)}' : '';
+    final res = await _request('GET', '/api/sharaf/workgroups/invitations/my$q');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<Map<String, dynamic>> getWorkgroupInvitationDetail(int invitationId) async {
+    final res = await _request('GET', '/api/sharaf/workgroups/invitations/$invitationId');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> acceptWorkgroupInvitation(int invitationId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/accept');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> declineWorkgroupInvitation(int invitationId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/decline');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> revokeWorkgroupInvitation(int invitationId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/invitations/$invitationId/revoke');
+    return _extractMap(res);
+  }
+
+  Future<List<dynamic>> getWorkgroupMembers(
+    int workgroupId, {
+    String status = 'active',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final q = Uri.encodeQueryComponent(status);
+    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/members?status=$q&page=$page&limit=$limit');
+    return res['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<Map<String, dynamic>> getWorkgroupMemberDetail(int workgroupId, int userId) async {
+    final res = await _request('GET', '/api/sharaf/workgroups/$workgroupId/members/$userId');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> changeWorkgroupMemberRole(int workgroupId, int userId, String role) async {
+    final res = await _request(
+      'PUT',
+      '/api/sharaf/workgroups/$workgroupId/members/$userId/role',
+      body: {'role': role},
+    );
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> suspendWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+    final body = <String, dynamic>{};
+    if (reason != null && reason.trim().isNotEmpty) body['reason'] = reason.trim();
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/members/$userId/suspend',
+      body: body,
+    );
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> restoreWorkgroupMember(int workgroupId, int userId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/members/$userId/restore');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> removeWorkgroupMember(int workgroupId, int userId, {String? reason}) async {
+    final body = <String, dynamic>{};
+    if (reason != null && reason.trim().isNotEmpty) body['reason'] = reason.trim();
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/members/$userId/remove',
+      body: body,
+    );
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> leaveWorkgroup(int workgroupId) async {
+    final res = await _request('POST', '/api/sharaf/workgroups/$workgroupId/leave');
+    return _extractMap(res);
+  }
+
+  Future<Map<String, dynamic>> transferWorkgroupLeadership(int workgroupId, int targetUserId) async {
+    final res = await _request(
+      'POST',
+      '/api/sharaf/workgroups/$workgroupId/transfer-leadership',
+      body: {'target_user_id': targetUserId},
+    );
+    return _extractMap(res);
+  }
 }
