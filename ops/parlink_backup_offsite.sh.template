@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# TEMPLATE ONLY — NOT INSTALLED, NOT EXECUTED.
+# Off-site encrypted backup specification companion for Parlink.
+# Requires explicit owner authorization, destination, and credentials before use.
+set -euo pipefail
+
+ENV_FILE="/etc/parlink-backup-offsite.env"
+LOCAL_DIR="/var/backups/parlinkapp"
+
+# shellcheck disable=SC1090
+[ -r "$ENV_FILE" ] || { echo "Missing $ENV_FILE (root:root, mode 600)" >&2; exit 2; }
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+
+: "${OFFSITE_HOST:?OFFSITE_HOST required}"
+: "${OFFSITE_USER:?OFFSITE_USER required}"
+: "${OFFSITE_PATH:?OFFSITE_PATH required}"
+: "${OFFSITE_SSH_KEY:?OFFSITE_SSH_KEY required}"
+: "${OFFSITE_GPG_RECIPIENT:?OFFSITE_GPG_RECIPIENT required}"
+
+umask 077
+LATEST="$(ls -1t "$LOCAL_DIR"/parlink_daily_*.sql.gz | head -n 1)"
+[ -n "$LATEST" ] || { logger -t parlink-offsite "no local daily backup found"; exit 1; }
+
+# 1. Verify local backup before transfer
+(cd "$LOCAL_DIR" && sha256sum -c "$(basename "$LATEST").sha256") || {
+  logger -t parlink-offsite "local checksum failed for $LATEST"; exit 1; }
+gzip -t "$LATEST" || { logger -t parlink-offsite "local gzip test failed for $LATEST"; exit 1; }
+
+# 2. Encrypt (GPG installed on production; public recipient key must be imported in root keyring)
+ENC="/tmp/$(basename "$LATEST").gpg"
+trap 'rm -f "$ENC" "${ENC}.sha256"' EXIT
+gpg --batch --yes --trust-model always --recipient "$OFFSITE_GPG_RECIPIENT" \
+    --output "$ENC" --encrypt "$LATEST"
+sha256sum "$ENC" > "${ENC}.sha256"
+
+# 3. Transfer over SSH (encrypted transport + encrypted payload)
+REMOTE="${OFFSITE_USER}@${OFFSITE_HOST}"
+SSH_OPTS=(-i "$OFFSITE_SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=yes)
+ssh "${SSH_OPTS[@]}" "$REMOTE" "mkdir -p '$OFFSITE_PATH' && chmod 700 '$OFFSITE_PATH'"
+scp "${SSH_OPTS[@]}" "$ENC" "${ENC}.sha256" "$REMOTE:$OFFSITE_PATH/"
+
+# 4. Automatic verification: compare SHA-256 of the transferred encrypted file
+LOCAL_SHA="$(awk '{print $1}' "${ENC}.sha256")"
+REMOTE_SHA="$(ssh "${SSH_OPTS[@]}" "$REMOTE" "sha256sum '$OFFSITE_PATH/$(basename "$ENC")' | awk '{print \$1}'")"
+if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+  logger -t parlink-offsite "REMOTE SHA256 MISMATCH for $(basename "$ENC")"
+  exit 1
+fi
+
+# 5. Retention on off-site only (example: 30 days; local backups are never deleted)
+ssh "${SSH_OPTS[@]}" "$REMOTE" "find '$OFFSITE_PATH' -maxdepth 1 -type f -name 'parlink_daily_*.sql.gz.gpg*' -mtime +30 -delete"
+
+logger -t parlink-offsite "offsite backup verified: $OFFSITE_HOST:$OFFSITE_PATH/$(basename "$ENC") sha256=$LOCAL_SHA"
+echo "offsite ok $(basename "$ENC")"

@@ -1,0 +1,136 @@
+{
+  "results": [
+    {
+      "name": "STG admin page loads 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "STG login gate visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG admin modules loaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG invalid login stays locked and shows error",
+      "ok": true,
+      "detail": "toast=نام کاربری یا رمز عبور نادرست است."
+    },
+    {
+      "name": "STG valid admin login unlocks app",
+      "ok": true,
+      "detail": "token stored=true"
+    },
+    {
+      "name": "STG workgroup list renders rows",
+      "ok": true,
+      "detail": "rows=7"
+    },
+    {
+      "name": "STG workgroup list content has seed workgroup names",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG workgroup detail renders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG stats panel renders counts",
+      "ok": true,
+      "detail": "بازگشت به فهرست کارگروه بازچرخانی پساب و آب صنعتی فعال مسئله مرتبط حکمرانی آب کمیسیون کمیسیون کشاورزی، آب و منابع طبیعی "
+    },
+    {
+      "name": "STG members empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG tab درخواست‌های عضویت renders empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG tab دعوت‌نامه‌ها renders empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG tab سرگروهی و تاریخچه renders empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG missing workgroup shows error state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STG sharaf members page renders users",
+      "ok": true,
+      "detail": "rows=20"
+    },
+    {
+      "name": "STG sharaf invitations page renders",
+      "ok": true,
+      "detail": "✉️ ۹ کل دعوت‌نامه‌ها 🟢 ۹ فراخوان‌های باز 🔒 ۰ بسته‌شده 🤝 ۵ پذیرش همکاری در کل "
+    },
+    {
+      "name": "STG logout returns to login gate and clears session",
+      "ok": true,
+      "detail": "gate=true session=null"
+    },
+    {
+      "name": "STG invalid stored token hits auth boundary and re-locks",
+      "ok": true,
+      "detail": "gate=true session=null"
+    },
+    {
+      "name": "STG no unexpected browser JS/page errors in flow (expected 401/404 excluded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PROD admin page loads 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "PROD admin login gate visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PROD admin modules loaded",
+      "ok": true,
+      "detail": "{\"workgroups\":\"object\",\"api\":\"object\",\"ui\":\"object\",\"moduleRef\":true}"
+    },
+    {
+      "name": "PROD invalid login rejected and stays locked",
+      "ok": true,
+      "detail": "toast=نام کاربری یا رمز عبور نادرست است."
+    },
+    {
+      "name": "PROD admin no unexpected browser JS/page errors (expected 401 excluded)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PROD app https://parlinkapp.ir/app/ responds 200 and renders",
+      "ok": true,
+      "detail": "{\"title\":\"parlink\",\"hasFlutter\":true,\"textLen\":0,\"htmlLen\":366} errs=0"
+    },
+    {
+      "name": "PROD reps https://parlinkapp.ir/reps/ responds 200 and renders",
+      "ok": true,
+      "detail": "{\"title\":\"پارلینک نمایندگان\",\"hasFlutter\":true,\"textLen\":0,\"htmlLen\":1277} errs=0"
+    }
+  ],
+  "passed": 26,
+  "failed": 0
+}
