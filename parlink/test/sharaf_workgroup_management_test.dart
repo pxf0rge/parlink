@@ -196,6 +196,179 @@ void main() {
       },
     );
 
+    test(
+      'clears stale errorMessage from a failed loadDirectory at detail-load start',
+      () async {
+        bool failDirectory = true;
+        final mockHttp = MockClient((req) async {
+          final p = req.url.path;
+          if (failDirectory && p.endsWith('/workgroups')) {
+            return _jsonRes(
+              {'success': false, 'message': 'خطای موقت سرور'},
+              500,
+            );
+          }
+          if (p.endsWith('/workgroups/10')) {
+            return _jsonRes({
+              'success': true,
+              'data': {
+                'id': 10,
+                'issue_id': 'water',
+                'name_fa': 'کارگروه تخصصی آب',
+                'lead_name': 'دکتر رضایی',
+                'lead_user_id': 1,
+                'status': 'active',
+                'my_membership_status': 'active',
+              },
+            });
+          }
+          if (p.endsWith('/members')) {
+            return _jsonRes({
+              'success': true,
+              'data': [
+                {'membership_id': 1, 'user_id': 1, 'display_name': 'دکتر رضایی'},
+                {'membership_id': 2, 'user_id': 2, 'display_name': 'سارا محمدی'},
+              ],
+            });
+          }
+          return _jsonRes({'success': true, 'data': []});
+        });
+        final cubit = SharafWorkgroupCubit(
+          SharafRepositoryImpl(apiClient: SharafApiClient(client: mockHttp)),
+        );
+
+        await cubit.loadDirectory();
+        expect(cubit.state.errorMessage, isNotNull);
+
+        failDirectory = false;
+        await cubit.loadWorkgroupDetail(10);
+
+        expect(cubit.state.errorMessage, isNull);
+        expect(cubit.state.detailError, isNull);
+        expect(cubit.state.actionMessage, isNull);
+        expect(cubit.state.selectedWorkgroup?.id, 10);
+        expect(cubit.state.members.length, 2);
+
+        await cubit.close();
+      },
+    );
+
+    test(
+      'clears errorMessage+detailError left by a failed mutation',
+      () async {
+        bool failLeave = true;
+        final mockHttp = MockClient((req) async {
+          final p = req.url.path;
+          if (failLeave && p.endsWith('/leave')) {
+            return _jsonRes(
+              {'success': false, 'message': 'خطای موقت سرور'},
+              500,
+            );
+          }
+          if (p.endsWith('/workgroups/10')) {
+            return _jsonRes({
+              'success': true,
+              'data': {
+                'id': 10,
+                'issue_id': 'water',
+                'name_fa': 'کارگروه تخصصی آب',
+                'lead_name': 'دکتر رضایی',
+                'lead_user_id': 1,
+                'status': 'active',
+                'my_membership_status': 'active',
+              },
+            });
+          }
+          if (p.endsWith('/members')) {
+            return _jsonRes({
+              'success': true,
+              'data': [
+                {'membership_id': 1, 'user_id': 1, 'display_name': 'دکتر رضایی'},
+                {'membership_id': 2, 'user_id': 2, 'display_name': 'سارا محمدی'},
+              ],
+            });
+          }
+          return _jsonRes({'success': true, 'data': []});
+        });
+        final cubit = SharafWorkgroupCubit(
+          SharafRepositoryImpl(apiClient: SharafApiClient(client: mockHttp)),
+        );
+
+        expect(await cubit.leaveWorkgroup(10), isFalse);
+        expect(cubit.state.errorMessage, isNotNull);
+        expect(cubit.state.detailError, isNotNull);
+
+        failLeave = false;
+        await cubit.loadWorkgroupDetail(10);
+
+        expect(cubit.state.errorMessage, isNull);
+        expect(cubit.state.detailError, isNull);
+        expect(cubit.state.selectedWorkgroup?.id, 10);
+        expect(cubit.state.members.length, 2);
+
+        await cubit.close();
+      },
+    );
+
+    test(
+      'failed detail reload preserves previous detail and members',
+      () async {
+        bool failDetail = false;
+        final mockHttp = MockClient((req) async {
+          final p = req.url.path;
+          if (p.endsWith('/workgroups/10')) {
+            if (failDetail) {
+              return _jsonRes(
+                {'success': false, 'message': 'خطای موقت سرور'},
+                500,
+              );
+            }
+            return _jsonRes({
+              'success': true,
+              'data': {
+                'id': 10,
+                'issue_id': 'water',
+                'name_fa': 'کارگروه تخصصی آب',
+                'lead_name': 'دکتر رضایی',
+                'lead_user_id': 1,
+                'status': 'active',
+                'my_membership_status': 'active',
+              },
+            });
+          }
+          if (p.endsWith('/members')) {
+            return _jsonRes({
+              'success': true,
+              'data': [
+                {'membership_id': 1, 'user_id': 1, 'display_name': 'دکتر رضایی'},
+                {'membership_id': 2, 'user_id': 2, 'display_name': 'سارا محمدی'},
+              ],
+            });
+          }
+          return _jsonRes({'success': true, 'data': []});
+        });
+        final cubit = SharafWorkgroupCubit(
+          SharafRepositoryImpl(apiClient: SharafApiClient(client: mockHttp)),
+        );
+
+        await cubit.loadWorkgroupDetail(10);
+        expect(cubit.state.selectedWorkgroup?.id, 10);
+        expect(cubit.state.members.length, 2);
+        expect(cubit.state.detailError, isNull);
+        expect(cubit.state.isDetailLoading, isFalse);
+
+        failDetail = true;
+        await cubit.loadWorkgroupDetail(10);
+
+        expect(cubit.state.selectedWorkgroup?.id, 10);
+        expect(cubit.state.members.length, 2);
+        expect(cubit.state.detailError, isNotNull);
+        expect(cubit.state.isDetailLoading, isFalse);
+
+        await cubit.close();
+      },
+    );
+
     testWidgets(
       'SharafWorkgroupsScreen renders directory, handles error retry, and submits application',
       (tester) async {

@@ -126,6 +126,7 @@ class SharafWorkgroupCubit extends Cubit<SharafWorkgroupState> {
     emit(
       state.copyWith(
         isDetailLoading: true,
+        clearError: true,
         clearDetailError: true,
         clearActionMessage: true,
       ),
@@ -175,6 +176,9 @@ class SharafWorkgroupCubit extends Cubit<SharafWorkgroupState> {
       emit(
         state.copyWith(
           isDetailLoading: false,
+          clearError: true,
+          clearDetailError: true,
+          clearActionMessage: true,
           selectedWorkgroup: detail,
           members: members,
           workgroupApplications: apps,
