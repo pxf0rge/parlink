@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Automated P1.1 Workgroup Foundation & Security Remediation Test Suite.
  *
- * Usage: c:\Parlink\xampp\php\php.exe c:\Parlink\xampp\htdocs\parlink_backend\tests\SharafP11FoundationTest.php
+ * Usage: php tests/SharafP11FoundationTest.php
  */
 
 require_once __DIR__ . '/../core/Database.php';
@@ -34,7 +34,31 @@ function p11Assert(bool $cond, string $msg): void
 
 function runPromoteSubprocess(array $actorUser, array $payload): array
 {
-    $script = <<<'PHP'
+    $backendRoot = realpath(__DIR__ . '/..');
+    if ($backendRoot === false) {
+        throw new P11TestFailure('Could not resolve backend root directory from ' . __DIR__);
+    }
+    $requiredFiles = [
+        '/core/Database.php',
+        '/core/Response.php',
+        '/models/SharafUser.php',
+        '/models/SharafPortfolioWork.php',
+        '/models/SharafPost.php',
+        '/models/SharafRecord.php',
+        '/models/SharafCollaboration.php',
+        '/services/SharafProfileService.php',
+        '/api/sharaf/SharafProfileController.php',
+        '/config/config.php',
+    ];
+    foreach ($requiredFiles as $rel) {
+        if (!is_file($backendRoot . $rel)) {
+            throw new P11TestFailure('Missing required backend file: ' . $backendRoot . $rel);
+        }
+    }
+    if (!defined('PHP_BINARY') || PHP_BINARY === '' || !is_file(PHP_BINARY)) {
+        throw new P11TestFailure('PHP_BINARY is not available for subprocess test');
+    }
+    $scriptTemplate = <<<'PHP'
 namespace Parlink\Utils {
     final class Request {
         private static array $body = [];
@@ -44,29 +68,36 @@ namespace Parlink\Utils {
     }
 }
 namespace {
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/core/Database.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/core/Response.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/models/SharafUser.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/models/SharafPortfolioWork.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/models/SharafPost.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/models/SharafRecord.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/models/SharafCollaboration.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/services/SharafProfileService.php';
-    require 'c:/Parlink/xampp/htdocs/parlink_backend/api/Sharaf/SharafProfileController.php';
+    $base = __BACKEND_ROOT__;
+    require $base . '/core/Database.php';
+    require $base . '/core/Response.php';
+    require $base . '/models/SharafUser.php';
+    require $base . '/models/SharafPortfolioWork.php';
+    require $base . '/models/SharafPost.php';
+    require $base . '/models/SharafRecord.php';
+    require $base . '/models/SharafCollaboration.php';
+    require $base . '/services/SharafProfileService.php';
+    require $base . '/api/sharaf/SharafProfileController.php';
     register_shutdown_function(static function (): void {
         echo "\nHTTP_STATUS=" . http_response_code();
     });
     $actor = json_decode(base64_decode($argv[1]), true);
     $body = json_decode(base64_decode($argv[2]), true);
     \Parlink\Utils\Request::setBody($body);
-    $cfg = require 'c:/Parlink/xampp/htdocs/parlink_backend/config/config.php';
-    $cfg = array_replace_recursive($cfg, require 'c:/Parlink/xampp/htdocs/parlink_backend/config/config.local.php');
+    $cfg = require $base . '/config/config.php';
+    if (is_file($base . '/config/config.local.php')) {
+        $cfg = array_replace_recursive($cfg, require $base . '/config/config.local.php');
+    }
     $pdo = \Parlink\Core\Database::connection($cfg);
     $ctrl = new \Parlink\Api\Sharaf\SharafProfileController($pdo, $cfg);
     $ctrl->promoteRole($actor);
 }
 PHP;
+    $script = str_replace('__BACKEND_ROOT__', var_export($backendRoot, true), $scriptTemplate);
     $tmp = tempnam(sys_get_temp_dir(), 'p11_');
+    if ($tmp === false) {
+        throw new P11TestFailure('Could not create temporary subprocess script');
+    }
     file_put_contents($tmp, "<?php\n" . $script);
     $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($tmp)
         . ' ' . escapeshellarg(base64_encode(json_encode($actorUser)))

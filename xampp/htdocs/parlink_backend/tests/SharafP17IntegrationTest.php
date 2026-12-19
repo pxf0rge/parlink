@@ -87,8 +87,8 @@ try {
 
     // 2. Setup Sharaf users (lead, member, outsider)
     $insSu = $pdo->prepare(
-        'INSERT INTO sharaf_users (role_id, full_name, phone, created_at)
-         VALUES (:r, :fn, :ph, NOW())'
+        'INSERT INTO sharaf_users (role_id, full_name, phone, organization, job_title, focus_area, created_at)
+         VALUES (:r, :fn, :ph, "تست", "پژوهشگر", "تست", NOW())'
     );
     foreach ([['specialist', 'Lead'], ['university_prof', 'Member'], ['student', 'Outsider']] as [$r, $lbl]) {
         $insSu->execute(['r' => $r, 'fn' => "{$lbl} {$suffix}", 'ph' => '0997' . random_int(1000000, 9999999)]);
@@ -99,8 +99,8 @@ try {
     // 3. Setup issue and workgroup
     $createdIssueId = "issue_{$suffix}";
     $pdo->prepare(
-        'INSERT INTO sharaf_issues (id, title_fa, commission_name, priority_level, is_active, created_at)
-         VALUES (:id, :t, "کمیسیون فناوری", "high", 1, NOW())'
+        'INSERT INTO sharaf_issues (id, title_fa, subtitle_fa, commission_name, description_fa, priority_level, is_active, created_at)
+         VALUES (:id, :t, "زیرعنوان تست", "کمیسیون فناوری", "توضیحات تست", "high", 1, NOW())'
     )->execute(['id' => $createdIssueId, 't' => "مسئله {$suffix}"]);
 
     $pdo->prepare(

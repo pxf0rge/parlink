@@ -29,7 +29,7 @@ require_once __DIR__ . '/../services/SharafGamificationService.php';
 require_once __DIR__ . '/../services/SharafEducationService.php';
 require_once __DIR__ . '/../services/SharafParliamentService.php';
 require_once __DIR__ . '/../middleware/SharafAuthMiddleware.php';
-require_once __DIR__ . '/../api/Sharaf/SharafWorkspaceController.php';
+require_once __DIR__ . '/../api/sharaf/SharafWorkspaceController.php';
 
 use Parlink\Core\Database;
 use Parlink\Models\SharafParliamentPacket;
@@ -233,7 +233,7 @@ try {
         assertSame($testIssueId, $adminIssue['id'], 'Admin role should be authorized');
 
         // Verify non-member rejection via SharafWorkspaceController source & collaboration query
-        $ctrlSrc = file_get_contents(__DIR__ . '/../api/Sharaf/SharafWorkspaceController.php');
+        $ctrlSrc = file_get_contents(__DIR__ . '/../api/sharaf/SharafWorkspaceController.php');
         assertTrue(str_contains((string) $ctrlSrc, "Response::error('FORBIDDEN'"), '403 FORBIDDEN check must exist');
         assertTrue(str_contains((string) $ctrlSrc, "Response::error('ISSUE_NOT_FOUND'"), '404 ISSUE_NOT_FOUND check must exist');
         assertTrue(str_contains((string) $ctrlSrc, 'mb_strlen($text, \'UTF-8\') > 2000'), 'Message length validation must exist');
