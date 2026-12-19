@@ -46,7 +46,10 @@ final class SharafAuthMiddleware
             );
         }
 
-        $secret = (string) ($this->config['jwt']['secret'] ?? 'parlink-secret');
+        $secret = (string) ($this->config['jwt']['secret'] ?? '');
+        if ($secret === '') {
+            Response::error('SERVER_CONFIGURATION_ERROR', 'پیکربندی امنیتی سرور ناقص است.', 500);
+        }
 
         try {
             $payload = Jwt::decode($token, $secret);
@@ -128,7 +131,10 @@ final class SharafAuthMiddleware
             return null;
         }
 
-        $secret = (string) ($this->config['jwt']['secret'] ?? 'parlink-secret');
+        $secret = (string) ($this->config['jwt']['secret'] ?? '');
+        if ($secret === '') {
+            return null;
+        }
 
         try {
             $payload = Jwt::decode($token, $secret);
