@@ -1,3 +1,7 @@
+# Deployment tooling and local remediation baseline (may contain secrets)
+deploy-tooling/
+baseline_pre_remediation/
+
 # Secrets, credentials, and sensitive deployment docs (NEVER COMMIT)
 .deploy-secrets
 DEPLOY_INFO.md
