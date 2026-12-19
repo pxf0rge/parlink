@@ -308,7 +308,6 @@ class Section8FakeRepository extends Fake implements SharafRepository {
     return {'status': 'question_received', 'mp_question_text': questionText};
   }
 
-  @override
   Future<String> askAi(String prompt) async => 'تحلیل هوش مصنوعی برای تست';
 
   @override

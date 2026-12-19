@@ -219,7 +219,6 @@ class Section9FakeRepository extends Fake implements SharafRepository {
   Future<Map<String, dynamic>> getParliamentPipeline(String issueId) async => {};
   @override
   Future<Map<String, dynamic>> submitMpInquiry(String packetId, String questionText) async => {};
-  @override
   Future<String> askAi(String prompt) async => 'تحلیل هوش مصنوعی برای تست';
   @override
   Future<Map<String, dynamic>> generateAiPolicyDraft({required String issueId, required int mode, required String topic, required String text}) async => {};

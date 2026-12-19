@@ -89,16 +89,21 @@ try {
     $firstInv = $myInvs[0];
     $invId = (int) $firstInv['id'];
 
-    // 2. Accept invitation is idempotent for points and reflects in getMyCollaborations
+    // 2. Accept invitation awards +10 points once; a duplicate accept is rejected with 409
     $scoreBefore = (int) $user['impact_score'];
     $acc1 = $invService->respond($uid, $invId, 'accept');
     $scoreAfter1 = (int) ($userModel->findById($uid)['impact_score'] ?? 0);
-    $acc2 = $invService->respond($uid, $invId, 'accept');
+    $duplicateAcceptCode = 0;
+    try {
+        $invService->respond($uid, $invId, 'accept');
+    } catch (Throwable $e) {
+        $duplicateAcceptCode = (int) $e->getCode();
+    }
     $scoreAfter2 = (int) ($userModel->findById($uid)['impact_score'] ?? 0);
     assertCollabTest(
-        'Accept awards +10 points exactly once (idempotent)',
-        ($acc1['join_status'] ?? '') === 'accepted' && ($scoreAfter1 === $scoreBefore + 10) && ($scoreAfter2 === $scoreAfter1),
-        "before={$scoreBefore}, after1={$scoreAfter1}, after2={$scoreAfter2}"
+        'Accept awards +10 points exactly once; duplicate accept rejected with 409',
+        ($acc1['join_status'] ?? '') === 'accepted' && ($scoreAfter1 === $scoreBefore + 10) && ($duplicateAcceptCode === 409) && ($scoreAfter2 === $scoreAfter1),
+        "before={$scoreBefore}, after1={$scoreAfter1}, after2={$scoreAfter2}, dupCode={$duplicateAcceptCode}"
     );
 
     $collabs = $invService->getMyCollaborations($user);

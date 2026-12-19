@@ -206,7 +206,6 @@ class MockSection7Repository extends Fake implements SharafRepository {
   @override
   Future<Map<String, dynamic>> submitMpInquiry(String packetId, String questionText) async => {};
 
-  @override
   Future<String> askAi(String prompt) async => 'تحلیل هوش مصنوعی برای تست';
 
   @override
