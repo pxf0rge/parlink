@@ -56,6 +56,46 @@ final class SharafWorkgroupManagementService
         return $wg;
     }
 
+    public function getWorkgroupStats(array $currentUser, int $workgroupId): array
+    {
+        $this->assertAuthenticatedActor($currentUser);
+
+        $wg = $this->fetchWorkgroup($workgroupId);
+        if (!$wg) {
+            throw new RuntimeException('کارگروه مورد نظر یافت نشد.', 404);
+        }
+        $this->assertCanManage($wg, $currentUser);
+
+        $memStmt = $this->db->prepare(
+            'SELECT SUM(CASE WHEN status IN ("active", "suspended") THEN 1 ELSE 0 END) AS member_count,
+                    SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) AS active_count
+             FROM sharaf_workgroup_members
+             WHERE workgroup_id = :w'
+        );
+        $memStmt->execute(['w' => $workgroupId]);
+        $mem = $memStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $appStmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM sharaf_workgroup_applications WHERE workgroup_id = :w AND status = "pending"'
+        );
+        $appStmt->execute(['w' => $workgroupId]);
+        $pendingApplications = (int) $appStmt->fetchColumn();
+
+        $invStmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM sharaf_workgroup_invitations WHERE workgroup_id = :w AND status = "pending"'
+        );
+        $invStmt->execute(['w' => $workgroupId]);
+        $pendingInvitations = (int) $invStmt->fetchColumn();
+
+        return [
+            'workgroup_id' => $workgroupId,
+            'memberCount' => (int) ($mem['member_count'] ?? 0),
+            'activeCount' => (int) ($mem['active_count'] ?? 0),
+            'pendingApplications' => $pendingApplications,
+            'pendingInvitations' => $pendingInvitations,
+        ];
+    }
+
     public function updateWorkgroup(array $currentUser, int $workgroupId, array $body): array
     {
         $actorId = $this->assertAuthenticatedActor($currentUser);

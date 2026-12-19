@@ -43,6 +43,9 @@
     activityEventType: '',
     loadingActivity: false,
     activityError: null,
+    stats: null,
+    loadingStats: false,
+    statsError: null,
     mutating: false,
   };
 
@@ -306,6 +309,7 @@
       state.detail = res.data || null;
       state.loadingDetail = false;
       refreshIfVisible();
+      await loadStats();
       await loadCurrentDetailTab();
     } catch (e) {
       state.loadingDetail = false;
@@ -374,6 +378,28 @@
       if (e.isAuthBoundary) state.authBoundaryWarning = state.activityError;
     } finally {
       state.loadingActivity = false;
+      refreshIfVisible();
+    }
+  }
+
+  async function loadStats() {
+    if (!state.selectedId) return;
+    state.loadingStats = true;
+    state.statsError = null;
+    state.stats = null;
+    refreshIfVisible();
+    try {
+      const res = await sharafRequest(
+        'GET',
+        `/api/sharaf/workgroups/${state.selectedId}/stats`,
+      );
+      state.stats = res.data || null;
+      state.authBoundaryWarning = null;
+    } catch (e) {
+      state.statsError = e.message || 'خطا در دریافت آمار کارگروه.';
+      if (e.isAuthBoundary) state.authBoundaryWarning = state.statsError;
+    } finally {
+      state.loadingStats = false;
       refreshIfVisible();
     }
   }
@@ -1123,6 +1149,40 @@
     `;
   }
 
+  function renderStatsPanel(wg) {
+    const s = state;
+    const stats = s.stats;
+    const loading = s.loadingStats && stats == null;
+
+    return `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0 0;padding:12px;background:#f8fafc;border-radius:8px;">
+        <div>
+          <div style="font-size:12px;color:#64748b;">آمار کارگروه</div>
+          ${loading
+            ? '<div style="color:#0A6856;">در حال بارگذاری...</div>'
+            : stats == null
+            ? `<div style="color:#64748b;">آمار در دسترس نیست.</div><button class="btn btn-sm" style="margin-top:6px;" onclick="AdminSharafWorkgroups.loadStats()">بارگذاری مجدد</button>`
+            : `
+              <div style="font-size:15px;font-weight:700;color:#0A6856;">${toFa(stats.memberCount ?? 0)}</div>
+              <div style="font-size:12px;color:#64748b;">اعضای کل</div>
+            `}
+        </div>
+        <div>
+          <div style="font-size:12px;color:#64748b;">اعضای فعال</div>
+          ${loading ? '' : stats == null ? '' : `<div style="font-size:15px;font-weight:700;color:#0A6856;">${toFa(stats.activeCount ?? 0)}</div>`}
+        </div>
+        <div>
+          <div style="font-size:12px;color:#64748b;">درخواست‌های در انتظار</div>
+          ${loading ? '' : stats == null ? '' : `<div style="font-size:15px;font-weight:700;color:#0A6856;">${toFa(stats.pendingApplications ?? 0)}</div>`}
+        </div>
+        <div>
+          <div style="font-size:12px;color:#64748b;">دعوت‌نامه‌های در انتظار</div>
+          ${loading ? '' : stats == null ? '' : `<div style="font-size:15px;font-weight:700;color:#0A6856;">${toFa(stats.pendingInvitations ?? 0)}</div>`}
+        </div>
+      </div>
+    `;
+  }
+
   function renderDetailView() {
     const wg = state.detail;
     return `
@@ -1145,6 +1205,8 @@
               <div><small style="color:#64748b;">سرگروه</small><div><b>${esc(wg.lead_name || '—')}</b> (ID: ${wg.lead_user_id != null ? toFa(wg.lead_user_id) : '—'})</div></div>
               <div><small style="color:#64748b;">اعضای فعال</small><div><b>${toFa(wg.active_members_count ?? 0)}</b></div></div>
             </div>
+
+            ${renderStatsPanel(wg)}
 
             <form onsubmit="event.preventDefault(); AdminSharafWorkgroups.submitUpdateWorkgroup(this);"
               style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
@@ -1241,6 +1303,7 @@
     loadApplications,
     loadInvitations,
     loadActivity,
+    loadStats,
     setActivityEventType: (et) => {
       state.activityEventType = et;
       state.activityMeta.page = 1;

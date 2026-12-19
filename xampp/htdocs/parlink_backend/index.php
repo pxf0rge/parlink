@@ -1415,6 +1415,7 @@ $router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/suspend',
 $router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/restore', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->restoreMember((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
 $router->post('/api/sharaf/workgroups/{workgroup_id}/members/{user_id}/remove', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->removeMember((string) $params['workgroup_id'], (string) $params['user_id'], $user)));
 $router->get('/api/sharaf/workgroups/{workgroup_id}/activity', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->listActivity((string) $params['workgroup_id'], $user)));
+$router->get('/api/sharaf/workgroups/{workgroup_id}/stats', static fn (array $params) => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafWorkgroups->stats((string) $params['workgroup_id'], $user)));
 
 // Section 3: Records, Proposals & Versioning Endpoints
 $router->post('/api/sharaf/records', static fn () => $sharafAuthMiddleware->handle(static fn (array $user) => $sharafRecords->create($user)));

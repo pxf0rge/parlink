@@ -355,6 +355,16 @@ final class SharafWorkgroupsController
         }
     }
 
+    public function stats(string $workgroupId, array $currentUser): void
+    {
+        try {
+            $stats = $this->managementService->getWorkgroupStats($currentUser, (int) $workgroupId);
+            Response::success(['data' => $stats]);
+        } catch (Throwable $e) {
+            $this->handleException($e, 'WORKGROUP_STATS_FAILED');
+        }
+    }
+
     public function listActivity(string $workgroupId, array $currentUser): void
     {
         $query = [

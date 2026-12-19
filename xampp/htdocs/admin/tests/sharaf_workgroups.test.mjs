@@ -116,6 +116,53 @@ test('sharafRequest propagates 409 and 422 backend errors', async () => {
   );
 });
 
+test('detail view loads and renders workgroup stats from /stats endpoint', async () => {
+  setupGlobals(async (url) => {
+    if (url.includes('/workgroups/7/stats')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          data: { memberCount: 5, activeCount: 3, pendingApplications: 1, pendingInvitations: 2 },
+        }),
+      };
+    }
+    if (url.includes('/workgroups/7') && !url.includes('/stats')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          data: {
+            id: 7,
+            name_fa: 'کارگروه تست',
+            status: 'active',
+            lead_user_id: 1,
+            lead_name: 'نوید',
+            active_members_count: 3,
+            issue_title: 'تست',
+            commission_name: 'کمیسیون',
+          },
+        }),
+      };
+    }
+    return { ok: true, status: 200, json: async () => ({ success: true, data: [] }) };
+  });
+
+  await mod.openDetail(7);
+  const html = mod.render();
+  assert.match(html, /آمار کارگروه/);
+  assert.match(html, /اعضای کل/);
+  assert.match(html, /5/);
+  assert.match(html, /اعضای فعال/);
+  assert.match(html, /3/);
+  assert.match(html, /درخواست‌های در انتظار/);
+  assert.match(html, /1/);
+  assert.match(html, /دعوت‌نامه‌های در انتظار/);
+  assert.match(html, /2/);
+});
+
 test('detail rendering respects owner protection, pending-only application actions, and activity log notice', () => {
   setupGlobals();
   const s = mod._helpers.state;

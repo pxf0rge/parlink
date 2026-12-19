@@ -158,6 +158,42 @@ try {
         p14Assert($cSelf === 403, 'Expected 403 on self role change');
     });
 
+    $run('Stats: Manager sees accurate counts; outsider 403; missing workgroup 404; virtual admin allowed', function () use ($svc, $wgId, $lead1, $lead2, $outsiderId) {
+        $stats = $svc->getWorkgroupStats($lead1, $wgId);
+        p14Assert(($stats['memberCount'] ?? -1) === 3, 'Expected memberCount=3');
+        p14Assert(($stats['activeCount'] ?? -1) === 3, 'Expected activeCount=3');
+        p14Assert(($stats['pendingApplications'] ?? -1) === 0, 'Expected pendingApplications=0');
+        p14Assert(($stats['pendingInvitations'] ?? -1) === 0, 'Expected pendingInvitations=0');
+
+        $cOutsider = 0;
+        try {
+            $svc->getWorkgroupStats(['id' => $outsiderId, 'role_id' => 'student'], $wgId);
+        } catch (RuntimeException $e) {
+            $cOutsider = (int) $e->getCode();
+        }
+        p14Assert($cOutsider === 403, 'Outsider stats access must return 403');
+
+        $cCross = 0;
+        try {
+            $svc->getWorkgroupStats($lead2, $wgId);
+        } catch (RuntimeException $e) {
+            $cCross = (int) $e->getCode();
+        }
+        p14Assert($cCross === 403, 'Other workgroup lead stats access must return 403');
+
+        $cMissing = 0;
+        try {
+            $svc->getWorkgroupStats($lead1, 999999999);
+        } catch (RuntimeException $e) {
+            $cMissing = (int) $e->getCode();
+        }
+        p14Assert($cMissing === 404, 'Missing workgroup stats must return 404');
+
+        $virtualAdmin = ['id' => 0, 'main_user_id' => 1, 'role_id' => 'admin', 'is_admin_panel_actor' => true];
+        $adminStats = $svc->getWorkgroupStats($virtualAdmin, $wgId);
+        p14Assert(($adminStats['activeCount'] ?? -1) === 3, 'Virtual admin must be allowed stats access');
+    });
+
     // =========================================================================
     // SUSPENSION, RESTORATION, REMOVAL & LEAVING
     // =========================================================================
